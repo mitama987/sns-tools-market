@@ -1,5 +1,8 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-11-29 XTP3 の英語ページを検索に載せる（branch: `feature/en-xtp3-index`）
+- `en/xtp3/index.html` ver1.3: head の `noindex` の 1 行を外した（ゆうさんの最終確認「ページOK」のあと）。サイトマップと robots.txt はこのリポに無いので、足していない
+
 ## 2026-11-29 XTP3 の英語ページに紹介動画を埋め込み（branch: `feature/en-xtp3-video`）
 - `en/xtp3/index.html` ver1.2: 「What it does」の上に、紹介動画（YouTube 限定公開 `KuvodsmVn68`・44.8 秒・英語の声と BGM）の枠を足した（youtube-nocookie・16:9・最大幅 960px・遅延読み込み）
 - 確かめ: page-kit の `check_page.py`（1440・900・400 幅）で外れ 0／本番で 200 と埋め込みの再生
