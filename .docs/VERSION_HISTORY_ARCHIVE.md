@@ -1,5 +1,9 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-11-29 XTP3 の英語ページから「API 不要」の明言を外す（branch: `fix/en-xtp3-no-api-claim`）
+- ゆうさん「API 不要であることは明言しないでね」→ `en/xtp3/index.html` ver1.4: description・og・ヒーローの「No X API bill」→「No subscription」／手順 1 の「no API keys」を削除／危険の説明は残して API の語だけ外す／よくある質問「Do I need X API keys?」を削除
+- 確かめ: コメントの外に「API」の語 0 件／`check_page.py`（1440・900・400 幅）
+
 ## 2026-11-29 XTP3 の英語ページを検索に載せる（branch: `feature/en-xtp3-index`）
 - `en/xtp3/index.html` ver1.3: head の `noindex` の 1 行を外した（ゆうさんの最終確認「ページOK」のあと）。サイトマップと robots.txt はこのリポに無いので、足していない
 
