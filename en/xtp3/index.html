@@ -128,6 +128,8 @@ img { max-width: 100%; height: auto; }
 section.block { padding: 64px 0; border-bottom: 1px solid var(--line); }
 .block h2 { font-size: clamp(30px, 4.4vw, 44px); margin: 10px 0 30px; max-width: 18em; }
 .block .label { color: var(--accent); }
+.video { max-width: 960px; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #173d36; }
+.video iframe { display: block; width: 100%; height: 100%; border: 0; }
 .cards { display: grid; gap: 16px; }
 @media (min-width: 860px) { .cards { grid-template-columns: repeat(3, 1fr); } }
 .card { background: var(--panel); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); }
@@ -228,7 +230,12 @@ footer a { text-underline-offset: 3px; }
     <div><b>20 of 21</b><span>reviews are 5 stars on Coconala (October 2026)</span></div>
   </div></div>
 
-  <!-- VIDEO: 紹介動画（YouTube の埋め込み）は、ここ（What it does の上）に入れる。今は何も出さない -->
+  <!-- VIDEO: 紹介動画（YouTube 限定公開 KuvodsmVn68・45 秒）。動画を上げ直したら、下の src の ID を替える -->
+  <section class="block" id="video"><div class="wrap">
+    <div class="label">Watch it run</div>
+    <h2>The app, in 45 seconds.</h2>
+    <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/KuvodsmVn68?rel=0" title="XToolsPro3 in 45 seconds: scheduled posts, viral follow-up and auto-reply" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+  </div></section>
 
   <section class="block" id="features"><div class="wrap">
     <div class="label">What it does</div>
@@ -438,6 +445,7 @@ Version History
   アプリの絵を実画面（英語・見本データ）の WebP に（ヒーロー 800/1600・カード 3 枚 960・og.jpg 1200x630）。事前登録を Google フォームへ 2 回に分けて送る（s1＝メールと流入元／s2＝3 問の答え・1 人 1 回）＋見えない入力欄で自動の書き込みよけ。
   GA4（waitlist_signup・waitlist_answers・メールは送らない）。noindex のまま（ゆうさんの最終確認のあとで外す）。紹介動画の入れ場所はコメントの印だけ
 - ver1.1 (2026-11-29): 狭い幅で 1 語だけ次の行に落ちる所を直す（短い文は text-wrap: balance・札「English version in development」と手順の見出しはひとまとまりで折り返す）
+- ver1.2 (2026-11-29): 紹介動画（YouTube 限定公開 KuvodsmVn68・44.8 秒・英語の声と BGM）を「What it does」の上に埋め込み（youtube-nocookie・16:9・最大幅 960px・遅延読み込み）
 -->
 </body>
 </html>

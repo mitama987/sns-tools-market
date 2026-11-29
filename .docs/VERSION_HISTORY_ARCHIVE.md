@@ -1,5 +1,10 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-11-29 XTP3 の英語ページに紹介動画を埋め込み（branch: `feature/en-xtp3-video`）
+- `en/xtp3/index.html` ver1.2: 「What it does」の上に、紹介動画（YouTube 限定公開 `KuvodsmVn68`・44.8 秒・英語の声と BGM）の枠を足した（youtube-nocookie・16:9・最大幅 960px・遅延読み込み）
+- 確かめ: page-kit の `check_page.py`（1440・900・400 幅）で外れ 0／本番で 200 と埋め込みの再生
+- 動画を上げ直したら、`VIDEO:` の印の下の ID を替える
+
 ## 2026-11-29 XTP3 の英語の事前登録ページ `en/xtp3/`（branch: `feature/en-xtp3-page`）
 - 見本 `mock-en-xtp3/`（ゆうさん OK 済み）を本番の形にした `en/xtp3/index.html`（ver1.0）を新規。見本は同じ commit で削除
 - スタイルは B（walnut）だけ。黄色い切り替えの帯・`data-style`／`data-price` を削除し、値段は「Founding price / from $49」に固定。字は Fraunces・Schibsted Grotesk・Martian Mono だけ
