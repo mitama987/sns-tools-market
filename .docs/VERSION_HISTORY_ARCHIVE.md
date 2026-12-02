@@ -1,5 +1,11 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-02 XTP3 のアドオンを一律 +2,000 円（branch: `feature/addon-price-plus-2000`・main へは配る日まで出さない）
+- ゆうさん決定: AI生成パック・エンゲージメントパック・コミュニティパック 6,000 円／マルチアカウントパック 7,000 円／Amazon在庫復活パック 8,000 円（旧 4,000・4,000・4,000・5,000・6,000 円）。ベース 10,000 円・フル買切り 30,000 円は変更なし。手順の正本: `10_ClaudeCompany/.docs/xtp3-addon-price-up.md` の A4
+- `xtp3/index.html` ver2.8: アドオンのカードの alt 5 つ・購入リンクの文字 5 つを新しい値段に。フル買切りのカードの項目の先頭に「個別にそろえるより ¥5,000〜¥7,000 お得」（`plan-feats` の li の中を `<b>`・`<br>` で 2 行に固定。新しいクラスと色は足していない）
+- 画像: `xtp3/assets/images/items/addons_01_ai`〜`addons_05_amazon` の png（1024×1024・A3a で値段の数字だけ書き換えた物）を上書きし、webp を作り直し（Pillow・RGB・1024×1024・quality 85・method 4＝今の webp の大きさと容量から合わせた）。`xtp3/amazon/assets/images/addons_05_amazon.webp` は items の 05 と同じ物だったので同じ webp で上書き
+- 確かめ: 手元のサーバーで 1280・390 幅の before/after（`10_ClaudeCompany/outputs/20_xtp3/20261202_addon_price_up/a4/`）・横スクロールなし・フルのカードの 1 行は 2 行で 1 文字だけ落ちる所なし
+
 ## 2026-11-29 XTP3 の英語ページの紹介動画を作り直した版に差し替え（branch: `fix/en-xtp3-video-v4`）
 - `en/xtp3/index.html` ver1.5: 埋め込みを `RY8p1YD9Prg`（5 場面目の文を No subscription にした版）へ。ファイルの中の変更メモの言い回しも直した
 - 確かめ: 本番で 200・埋め込みの ID・再生
