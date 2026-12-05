@@ -355,6 +355,49 @@ def test_billing_compares_two_plans_and_has_cancel_tabs(pages):
     assert "stripe" not in text.lower()
 
 
+POST_PAGES.update({
+    "/ttp2/help/": (["login-google.png", "tester-approval.png", "tree-unsupported.png", "tree-resume.png",
+                     "support-page.png"], "/ttp2/"),
+})
+
+
+def test_no_page_is_draft_anymore(pages):
+    """P3c で 9 ページすべてに中身が入った。"""
+    for url, page in pages.items():
+        assert not page.data.get("draft"), url
+        assert "このページは準備中です" not in page.main.text(), url
+
+
+def test_help_has_symptoms_support_tabs_and_security(pages):
+    page = pages["/ttp2/help/"]
+    for sid in ("login-trouble", "connect-trouble", "not-posted", "tree-trouble", "support", "security",
+                "faq-thread-permission", "faq-thread-failed"):
+        assert page.root.by_id(sid) is not None, sid
+    sec = page.root.by_id("support")
+    tabs = [n for n in sec.walk() if n.attrs.get("role") == "tab"]
+    assert [t.text() for t in tabs] == ["有料版", "無料版"]
+    hrefs = [a.attrs["href"] for a in page.main.by_tag("a")]
+    assert any(h.startswith("https://line.me/") for h in hrefs), "無料版の窓口（オープンチャット）へのリンクが無い"
+    text = page.main.text()
+    for words in ("「Slackの #03_質問 を開く」", "「再開（3件目から）」", "「ツリー未対応」", "Instagram"):
+        assert words in text, words
+    # 安全のしくみは、ステップでなく、たたんだ項 1 つ
+    security = page.root.by_id("security")
+    assert not security.by_class("m-step")
+    assert len(security.by_class("m-more")) == 1 and security.by_tag("details")
+
+
+def test_section_level_more_part(build_mod):
+    ctx = build_mod.Ctx(slug="help", base="../")
+    html = build_mod.render_section({"id": "s", "no": "1", "title": "題", "blocks": [
+        {"type": "more", "id": "m1", "summary": "まとめ", "items": ["一つ目", "[先](billing/)"]}]}, ctx)
+    from conftest import parse_html
+    root = parse_html(html)
+    d = root.by_tag("details")
+    assert len(d) == 1 and d[0].attrs.get("id") == "m1" and "m-more" in d[0].classes
+    assert root.by_tag("a")[0].attrs["href"] == "../billing/"
+
+
 def test_legacy_hash_targets_exist_on_filled_pages(pages):
     """古い目印の送り先（accounts/#proxy など）の id が、仮でないページに実在する。"""
     for old, new in LEGACY.items():

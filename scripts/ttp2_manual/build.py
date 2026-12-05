@@ -11,6 +11,7 @@ ttp2/**/index.html を書き出す。見た目は ttp2/manual.css・動きは tt
     page   : slug・title・lead・description・draft・actions[{label, href}]・blocks[]
     blocks : overview{caption, items[{label, href}]} / section{id, no, title, blocks[]} / next{href, label}
     section の blocks : steps{steps[]} / tabs{label, end, tabs[{id, label, steps[]}]} / group{id, no, title, steps[]} / note{title, text}
+                       / more{id, summary, items[]}（ステップに付かない、たたんだ項。絵の要らない短い補足だけに使う）
     step   : title・text・media・info{label, lines[]}（ⓘ）・more{summary, items[]}（くわしく）・id
     media  : {shot, alt, ratio} スクショ（ttp2/shots/）／{flow[], variant: steps|path, label} 図／{video, poster, alt} 動画（ttp2/video/）
              ／{compare[{title, text, href, here}], label} 並べて比べる図（矢印なし・here＝このページの箱に印）
@@ -109,7 +110,8 @@ def render_info(info: dict, ctx: Ctx) -> str:
 
 def render_more(more: dict, ctx: Ctx) -> str:
     items = "".join(f"<li>{inline(t, ctx)}</li>" for t in more["items"])
-    return (f'<details class="m-more"><summary><span class="m-more-b"><span class="m-more-k">くわしく</span>'
+    mid = f' id="{esc(more["id"])}"' if more.get("id") else ""
+    return (f'<details class="m-more"{mid}><summary><span class="m-more-b"><span class="m-more-k">くわしく</span>'
             f'<span class="m-more-t">{inline(more["summary"], ctx)}</span></span></summary><ul>{items}</ul></details>')
 
 
@@ -239,6 +241,8 @@ def render_section(block: dict, ctx: Ctx) -> str:
             parts.append(render_group(b, ctx))
         elif kind == "note":
             parts.append(render_note(b, ctx))
+        elif kind == "more":
+            parts.append(render_more(b, ctx))
         else:
             raise ValueError(f"section の中に置けない: {kind}")
     sid = esc(block["id"])
@@ -428,3 +432,4 @@ if __name__ == "__main__":
 #   トップには古い目印（#regular-posts など）を新しいページへ送るスクリプト。--release で足りない絵があれば止める
 # ver1.1 (2026-12-05): タブで切り替わる範囲を 1 つの枠（m-tabs-frame）で囲み、枠の最後に「ここまで」の 1 行（tabs の end）を出す
 # ver1.2 (2026-12-05): 並べて比べる図（media の compare・矢印なし・このページの箱に印）を追加（P3a 定期投稿の「3 つの投稿方法のちがい」）
+# ver1.3 (2026-12-05): section の中に、ステップに付かない「くわしく」（blocks の more・id を付けられる）を置けるように（P3c 困ったときの「安全のしくみ」）
