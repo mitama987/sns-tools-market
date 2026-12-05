@@ -318,6 +318,28 @@ POST_PAGES = {
 }
 
 
+# P3b: ツリー投稿・一括取り込みも仮でなくなった
+POST_PAGES.update({
+    "/ttp2/tree/": (["tree-add.png", "tree-list.png", "tree-resume.png", "tree-unsupported.png"],
+                    "/ttp2/bulk-import/"),
+})
+
+
+def test_tree_shows_shape_paid_note_and_resume(pages):
+    page = pages["/ttp2/tree/"]
+    flows = page.main.by_class("m-flow")
+    assert len(flows) == 1 and "10 件目" in flows[0].text()
+    notes = page.main.by_class("m-note")
+    assert len(notes) == 1 and "有料プラン" in notes[0].text()
+    for sid in ("shape", "make", "list", "resume", "unsupported"):
+        assert page.root.by_id(sid) is not None, sid
+    text = page.main.text()
+    for words in ("「ツリーに投稿を追加」", "「追加（3件）」", "「再開（3件目から）」", "「再連携」"):
+        assert words in text, words
+    hrefs = [_resolve_url("/ttp2/tree/", a.attrs["href"]) for a in page.main.by_tag("a")]
+    assert "/ttp2/accounts/" in hrefs, "再連携のくわしい手順へのリンクが無い"
+
+
 def test_post_pages_are_filled_not_draft(pages):
     for url, (shots, nxt) in POST_PAGES.items():
         page = pages[url]
