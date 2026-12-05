@@ -13,6 +13,7 @@ ttp2/**/index.html を書き出す。見た目は ttp2/manual.css・動きは tt
     section の blocks : steps{steps[]} / tabs{label, end, tabs[{id, label, steps[]}]} / group{id, no, title, steps[]} / note{title, text}
     step   : title・text・media・info{label, lines[]}（ⓘ）・more{summary, items[]}（くわしく）・id
     media  : {shot, alt, ratio} スクショ（ttp2/shots/）／{flow[], variant: steps|path, label} 図／{video, poster, alt} 動画（ttp2/video/）
+             ／{compare[{title, text, href, here}], label} 並べて比べる図（矢印なし・here＝このページの箱に印）
     文の中 : [文字](行き先) リンク（行き先は ttp2/ から見た相対・https://…・@app＝アプリのログイン）／**太字**／ | で区切ると、そのまとまりの途中で折り返さない
 """
 from __future__ import annotations
@@ -125,6 +126,22 @@ def render_flow(media: dict, ctx: Ctx) -> str:
             f'<ol class="m-flow m-flow--{variant}">{"".join(lis)}</ol></figure>')
 
 
+def render_compare(media: dict, ctx: Ctx) -> str:
+    """並べて比べる図（矢印なし）。here＝このページの箱に印・href があれば題をリンクに。"""
+    lis = []
+    for it in media["compare"]:
+        title = inline(it["title"], ctx)
+        if it.get("href"):
+            title = f'<a href="{esc(ctx.href(it["href"]))}">{title}</a>'
+        here = '<span class="m-cmp-here">このページ</span>' if it.get("here") else ""
+        cls = ' class="is-here"' if it.get("here") else ""
+        lis.append(f'<li{cls}><span class="m-cmp-head"><span class="m-cmp-title">{title}</span>{here}</span>'
+                   f'<span class="m-cmp-text">{inline(it["text"], ctx)}</span></li>')
+    label = esc(media.get("label", "比べる"))
+    return (f'<figure class="m-diagram m-diagram--compare" aria-label="{label}">'
+            f'<ul class="m-compare">{"".join(lis)}</ul></figure>')
+
+
 def render_shot(media: dict, ctx: Ctx) -> str:
     name = media["shot"]
     rel = f"{SHOTS}/{name}"
@@ -154,6 +171,8 @@ def render_media(media: dict, ctx: Ctx) -> str:
         inner = render_shot(media, ctx)
     elif "flow" in media:
         inner = render_flow(media, ctx)
+    elif "compare" in media:
+        inner = render_compare(media, ctx)
     elif "video" in media:
         inner = render_video(media, ctx)
     else:
@@ -408,3 +427,4 @@ if __name__ == "__main__":
 #   部品: 左メニュー・ページの頭・ステップ・タブ・図（流れ／タップの道すじ）・スクショ（無ければ仮の箱）・動画・注意の箱・ⓘ・くわしく・次へ。
 #   トップには古い目印（#regular-posts など）を新しいページへ送るスクリプト。--release で足りない絵があれば止める
 # ver1.1 (2026-12-05): タブで切り替わる範囲を 1 つの枠（m-tabs-frame）で囲み、枠の最後に「ここまで」の 1 行（tabs の end）を出す
+# ver1.2 (2026-12-05): 並べて比べる図（media の compare・矢印なし・このページの箱に印）を追加（P3a 定期投稿の「3 つの投稿方法のちがい」）

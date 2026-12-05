@@ -307,6 +307,76 @@ def test_draft_pages(pages):
             assert not any(m.attrs.get("name") == "robots" for m in page.root.by_tag("meta")), url
 
 
+# P3a: 投稿の 3 ページは仮でなくなった（ページ → 使う絵・次へ の行き先）
+POST_PAGES = {
+    "/ttp2/regular-posts/": (["regular-tabs.png", "queue-add.png", "queue-add-dialog.png", "schedule-settings.png",
+                              "schedule-fixed-times.png", "queue-start.png", "queue-running.png", "queue-status.png",
+                              "queue-row-menu.png", "image-pool.png", "image-pool-mode.png"], "/ttp2/random-posts/"),
+    "/ttp2/random-posts/": (["random-overview.png", "random-add-dialog.png", "random-settings.png",
+                             "random-start.png"], "/ttp2/scheduled-posts/"),
+    "/ttp2/scheduled-posts/": (["scheduled-list.png", "scheduled-new.png", "scheduled-row.png"], "/ttp2/tree/"),
+}
+
+
+def test_post_pages_are_filled_not_draft(pages):
+    for url, (shots, nxt) in POST_PAGES.items():
+        page = pages[url]
+        assert not page.data.get("draft"), url
+        assert "このページは準備中です" not in page.main.text(), url
+        assert len(_steps(page)) >= 3, url
+        names = {Path(n.attrs.get("data-shot", "")).name for n in page.main.by_class("m-shot")}
+        for need in shots:
+            assert need in names, f"{url}: {need} を使っていない"
+        links = page.main.by_class("m-next")
+        assert len(links) == 1 and _resolve_url(url, links[0].attrs["href"]) == nxt, url
+        assert page.main.by_class("m-sec"), f"{url}: 章が無い"
+
+
+def test_post_pages_do_not_say_drag_to_reorder(pages):
+    """行の左のつまみは飾り（並びは変わらない）。「ドラッグで並べ替え」と書かない。"""
+    for url in POST_PAGES:
+        text = pages[url].main.text()
+        assert "並べ替え" not in text and "並び替え" not in text, url
+        assert "theapps" not in pages[url].file.read_text(encoding="utf-8").lower(), url
+
+
+def test_regular_posts_compares_three_ways_and_has_two_timing_tabs(pages):
+    page = pages["/ttp2/regular-posts/"]
+    cmp_ = page.main.by_class("m-compare")
+    assert len(cmp_) == 1
+    items = cmp_[0].by_tag("li")
+    assert [i.by_class("m-cmp-title")[0].text() for i in items] == ["定期投稿", "ランダム投稿", "予約投稿"]
+    here = [i for i in items if "is-here" in i.classes]
+    assert len(here) == 1 and here[0].by_class("m-cmp-title")[0].text() == "定期投稿"
+    sec = page.root.by_id("timing")
+    tabs = [n for n in sec.walk() if n.attrs.get("role") == "tab"]
+    assert [t.text() for t in tabs] == ["間隔で投稿", "時刻を指定"]
+
+
+def test_random_posts_has_cooldown_flow(pages):
+    page = pages["/ttp2/random-posts/"]
+    flows = page.main.by_class("m-flow")
+    assert len(flows) == 1
+    assert "クールダウン" in flows[0].text()
+
+
+def test_compare_part_renders_links_and_here(build_mod):
+    ctx = build_mod.Ctx(slug="regular-posts", base="../")
+    html = build_mod.render_media({"compare": [
+        {"title": "A", "text": "a", "here": True},
+        {"title": "B", "text": "b|c", "href": "random-posts/"},
+    ], "label": "見本"}, ctx)
+    from conftest import parse_html
+    root = parse_html(html)
+    fig = root.by_class("m-diagram")[0]
+    assert fig.attrs.get("aria-label") == "見本" and "role" not in fig.attrs  # 中にリンクがあるので img にしない
+    lis = root.by_tag("li")
+    assert "is-here" in lis[0].classes and lis[0].by_class("m-cmp-here")
+    assert not lis[1].by_class("m-cmp-here")
+    assert lis[1].by_tag("a")[0].attrs["href"] == "../random-posts/"
+    assert lis[1].by_class("nw"), "| の折り返さないまとまりが効いていない"
+
+
 def test_missing_shot_renders_placeholder_with_name(top):
     for shot in top.main.by_class("m-shot"):
         name = Path(shot.attrs["data-shot"]).name

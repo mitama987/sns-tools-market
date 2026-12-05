@@ -214,6 +214,19 @@ h4.m-step-title { font-size: 19px; }
 .m-flow--path li.is-goal .m-flow-label { background: var(--accent); padding: 6px 14px; border-radius: 8px; }
 .m-flow--path li.is-goal .m-flow-no { background: var(--accent); border-color: var(--accent); color: #fff; }
 
+/* 並べて比べる（矢印なし・このページの箱に印） */
+.m-compare { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.m-compare li {
+  display: flex; flex-direction: column; gap: 8px; padding: 14px 14px 16px;
+  border-radius: 10px; background: var(--raise); border: 1px solid var(--line2);
+}
+.m-compare li.is-here { border-color: var(--accent); background: rgba(99, 102, 241, .22); }
+.m-cmp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.m-cmp-title { font-weight: 700; font-size: 16px; line-height: 1.4; color: var(--ink); }
+.m-cmp-title a { color: var(--accent-ink); }
+.m-cmp-here { font-size: 12px; font-weight: 700; line-height: 1.6; color: #fff; background: var(--accent); border-radius: 999px; padding: 0 9px; }
+.m-cmp-text { font-size: 14.5px; line-height: 1.6; color: var(--sub); text-wrap: balance; }
+
 /* 動画（無音・押すと再生） */
 .m-video { margin: 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--line2); background: #000; }
 .m-video video { display: block; width: 100%; height: auto; }
@@ -332,6 +345,8 @@ h4.m-step-title { font-size: 19px; }
   .m-step-text { margin-left: 0; margin-top: 8px; }
   .m-step > .m-media, .m-step > .m-more { margin-left: 0; }
   .m-diagram { padding: 16px; }
+  .m-compare { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .m-compare li { gap: 4px; padding: 12px 14px; }
   .m-flow--steps { flex-direction: column; gap: 22px; }
   .m-flow--steps li { min-height: 52px; }
   .m-flow--steps li + li::before { left: 50%; top: -15px; transform: translateX(-50%) rotate(135deg); }
@@ -348,4 +363,5 @@ h4.m-step-title { font-size: 19px; }
                         640px 以下は文が左端から始まるので、絵も左端のまま
   ver1.2 (2026-12-05) - タブで切り替わる範囲を、色のついた 1 つの枠（.m-tabs-frame）で囲んだ。枠の中はタブの並び → 選んだ分の手順 → 「ここまで」の 1 行（.m-tabs-end）。
                         タブが 2 つになったので、狭い幅でも横に並べる（入らなければ折り返す）（ゆうさん指示「タブでどの範囲が変わってるかを分かるように」）
+  ver1.3 (2026-12-05) - 並べて比べる図（.m-compare）を追加。3 つの箱を横に並べ（矢印なし）、このページの箱に印。640px 以下は縦に 1 列。既存の部品の見た目は変えない
 */
