@@ -254,3 +254,4 @@ Chrome実機での再現・APIバイセクトにより、公開時検証の仕�
 - （P3a）scripts/ttp2_manual/build.py ver1.2・ttp2/manual.css ver1.3: 並べて比べる図（media の compare・.m-compare・矢印なし・このページの箱に印・640px 以下は 1 列）を追加。既存の部品の見た目は変えない。テスト 5 件を足した（3 ページが仮でない・使う絵・次へ・並べ替えの字が無い・比べる図とタイミングのタブ・クールダウンの図・compare の部品）＝ 47 件
 - （P3b）scripts/ttp2_manual/pages/tree.json ver1.1: ツリー投稿のページに中身を入れた（仮を外した）。5 ステップ（ツリーの形の図・作る・一覧で見る・途中で失敗したら再開・ツリー未対応のときの再連携）・絵 4 枚・注意の箱 1 つ（有料プランだけ）。数字（最大 10 件・1 件 500 文字・画像 10 枚）はアプリの origin/main の src/lib/threadPosts.ts で確かめた。テスト 1 件を足した ＝ 48 件
 - （P3b）scripts/ttp2_manual/pages/bulk-import.json ver1.1: 一括取り込みのページに中身を入れた（仮を外した）。3 ステップ（列の並び＝並べて比べる図で A 列・B 列・C〜K 列／貼り付けて「解析」／下見して「選択した3件を取り込む」）・絵 2 枚・注意の箱 1 つ（画像は先に画像プールへ）。数字（1 回 200 件・500 文字・C〜K＝2〜10 件目）は origin/main の src/components/SpreadsheetImportTab.tsx・src/lib/spreadsheetParser.ts で確かめた。build.py・manual.css は変えていない。テスト 1 件を足した ＝ 49 件
+- ttp2/shots/ に accounts-card（連携日と期限を見本の日付にして撮り直し・GET だけ）と billing-plan（Apps で契約中の人に出る解約の案内。ゆうさん決定「解約の案内だけ残す」）を足した
