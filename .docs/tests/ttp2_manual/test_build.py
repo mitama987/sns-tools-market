@@ -1,0 +1,316 @@
+"""TTP2 手順書: ビルドの出力（ttp2/**/index.html）を文字から確かめる。
+
+見張る決まり（計画 1-2・1-3）:
+- 9 ページが出る・左メニューに 9 ページが同じ順で並ぶ・今いるページに印
+- 内部リンク（a・img・script・link・video）が切れていない（# の先の id も）
+- 1 ステップ＝絵（スクショ・図・動画）1 つ＋見出し 24 字まで＋説明 1 行 70 字まで
+- 目立つ注意の箱は 1 ページ 2 つまで・本文に注釈（※）を並べない
+- 古い目印（#regular-posts など）の送り先の表が、ページのスクリプトの表と合う
+- 外からリンクされている id（#registration・#login・#accounts・#tester-approval）がトップにある
+"""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from conftest import REPO, SITE
+
+NAV_ORDER = [
+    "/ttp2/",
+    "/ttp2/regular-posts/",
+    "/ttp2/random-posts/",
+    "/ttp2/scheduled-posts/",
+    "/ttp2/tree/",
+    "/ttp2/bulk-import/",
+    "/ttp2/accounts/",
+    "/ttp2/billing/",
+    "/ttp2/help/",
+]
+
+# 古い目印 → 新しい行き先（/ttp2/ から見た相対）。"" はトップのまま（送らない）
+LEGACY = {
+    "regular-posts": "regular-posts/",
+    "thread-posts": "tree/",
+    "bulk-import": "bulk-import/",
+    "proxy": "accounts/#proxy",
+    "billing": "billing/",
+    "reconnect": "accounts/#reconnect",
+    "troubleshooting": "help/",
+    "support": "help/#support",
+    "faq-thread-permission": "help/#faq-thread-permission",
+    "faq-thread-failed": "help/#faq-thread-failed",
+    "settings": "billing/",
+    "dashboard": "",
+    "overview": "",
+}
+
+TOP_IDS = ["registration", "login", "accounts", "tester-approval"]
+
+TITLE_MAX = 24
+TEXT_MAX = 70
+NOTES_MAX = 2
+
+
+def test_nine_pages_are_built(pages):
+    assert sorted(pages) == sorted(NAV_ORDER)
+    for url, page in pages.items():
+        assert page.file.exists(), url
+        assert page.file == SITE / url[len("/ttp2/"):] / "index.html"
+
+
+def test_side_menu_lists_all_pages_in_order_and_marks_current(pages):
+    for url, page in pages.items():
+        nav = page.root.by_class("m-nav")
+        assert len(nav) == 1, url
+        top_links = [a for a in nav[0].by_tag("a") if "m-nav-page" in a.classes]
+        resolved = [_resolve_url(url, a.attrs["href"]) for a in top_links]
+        assert resolved == NAV_ORDER, url
+        current = [a for a in top_links if a.attrs.get("aria-current") == "page"]
+        assert len(current) == 1, url
+        assert _resolve_url(url, current[0].attrs["href"]) == url
+
+
+def test_menu_button_has_text_and_controls_side(pages):
+    for url, page in pages.items():
+        btns = page.root.by_class("m-menu-btn")
+        assert len(btns) == 1, url
+        assert btns[0].text() == "メニュー", url
+        assert btns[0].attrs.get("aria-controls") == "m-side"
+        assert page.root.by_id("m-side") is not None
+
+
+def test_market_band_footer_and_ref_js(pages):
+    for url, page in pages.items():
+        assert page.root.by_class("mk-back"), url
+        assert any("data-mk-footer" in n.attrs for n in page.root.walk()), url
+        srcs = [s.attrs.get("src", "") for s in page.root.by_tag("script")]
+        assert any(s.split("?")[0].endswith("assets/js/market-footer.js") for s in srcs), url
+        assert any(s.split("?")[0].endswith("assets/js/ref.js") for s in srcs), url
+
+
+def _resolve_url(page_url: str, href: str) -> str:
+    """ページの住所から見た href を、サイトの絶対の住所（# と ? を外す）に。"""
+    path = urlsplit(href).path
+    if not path:
+        return page_url
+    parts = page_url.rstrip("/").split("/")[1:] if page_url != "/" else []
+    stack = list(parts)
+    for seg in path.split("/"):
+        if seg in ("", "."):
+            continue
+        if seg == "..":
+            if stack:
+                stack.pop()
+        else:
+            stack.append(seg)
+    out = "/" + "/".join(stack)
+    if path.endswith("/") and not out.endswith("/"):
+        out += "/"
+    return out
+
+
+def _file_of(url: str) -> Path:
+    p = REPO / url.lstrip("/")
+    if url.endswith("/"):
+        p = p / "index.html"
+    return p
+
+
+def _refs(page):
+    for n in page.root.walk():
+        for attr in ("href", "src", "poster"):
+            v = n.attrs.get(attr)
+            if v is None or n.tag == "#root":
+                continue
+            if n.tag == "link" and n.attrs.get("rel") in ("canonical", "preconnect"):
+                continue
+            yield n, attr, v
+
+
+def test_internal_links_are_not_broken(pages):
+    broken = []
+    for url, page in pages.items():
+        for node, attr, v in _refs(page):
+            if re.match(r"^(https?:|mailto:|tel:|data:)", v) or v.startswith("//"):
+                continue
+            parts = urlsplit(v)
+            target_url = _resolve_url(url, v)
+            f = _file_of(target_url)
+            if parts.path and not f.exists():
+                broken.append(f"{url}: {node.tag}[{attr}]={v} → {f} が無い")
+                continue
+            if parts.fragment:
+                target = pages.get(target_url)
+                if target is None:
+                    broken.append(f"{url}: {v} の先は手順書の外（# を確かめられない）")
+                elif target.root.by_id(parts.fragment) is None:
+                    broken.append(f"{url}: {v} → id='{parts.fragment}' が無い")
+    assert not broken, "\n".join(broken)
+
+
+def test_ids_are_unique(pages):
+    for url, page in pages.items():
+        ids = [n.attrs["id"] for n in page.root.walk() if "id" in n.attrs]
+        dup = {i for i in ids if ids.count(i) > 1}
+        assert not dup, f"{url}: id が重複 {dup}"
+
+
+def _steps(page):
+    return page.main.by_class("m-step")
+
+
+def test_top_has_steps(top):
+    assert len(_steps(top)) >= 10
+
+
+def test_every_step_has_exactly_one_picture(pages):
+    bad = []
+    for url, page in pages.items():
+        for i, step in enumerate(_steps(page), 1):
+            media = [c for c in step.children if not isinstance(c, str) and "m-media" in c.classes]
+            if len(media) != 1:
+                bad.append(f"{url} ステップ{i}: m-media が {len(media)} 個")
+                continue
+            m = media[0]
+            kinds = (m.by_class("m-shot") + m.by_class("m-diagram") + m.by_class("m-video"))
+            if len(kinds) != 1:
+                bad.append(f"{url} ステップ{i}: 絵・図・動画が {len(kinds)} 個")
+    assert not bad, "\n".join(bad)
+
+
+def test_step_title_and_one_line_text_limits(pages):
+    bad = []
+    for url, page in pages.items():
+        for step in _steps(page):
+            titles = step.by_class("m-step-title")
+            texts = step.by_class("m-step-text")
+            if len(titles) != 1 or len(texts) != 1:
+                bad.append(f"{url}: 見出し {len(titles)}・説明 {len(texts)}（どちらも 1 つ）")
+                continue
+            t = titles[0].text()
+            d = texts[0].text(skip_classes=("info",))
+            if not t or len(t) > TITLE_MAX:
+                bad.append(f"{url}: 見出し {len(t)} 字（{TITLE_MAX} まで）: {t}")
+            if not d or len(d) > TEXT_MAX:
+                bad.append(f"{url}: 説明 {len(d)} 字（{TEXT_MAX} まで）: {d}")
+            if texts[0].by_tag("br"):
+                bad.append(f"{url}: 説明に改行がある: {d}")
+    assert not bad, "\n".join(bad)
+
+
+def test_notes_at_most_two_per_page(pages):
+    for url, page in pages.items():
+        n = len(page.main.by_class("m-note"))
+        assert n <= NOTES_MAX, f"{url}: 注意の箱が {n} 個（{NOTES_MAX} まで）"
+
+
+def test_no_kome_notes_in_body(pages):
+    for url, page in pages.items():
+        assert "※" not in page.main.text(), f"{url}: 本文に ※ がある"
+
+
+def test_legacy_hash_map_matches_table(top, pages):
+    node = top.root.by_id("legacy-hash")
+    assert node is not None and node.tag == "script"
+    assert node.attrs.get("type") == "application/json"
+    data = json.loads(node.raw_text())
+    assert data == LEGACY
+    for old, new in data.items():
+        assert top.root.by_id(old) is None or new == "", f"#{old} はトップに実在するのに送り先がある"
+        if not new:
+            continue
+        target_url = _resolve_url("/ttp2/", new)
+        assert target_url in pages, f"#{old} → {new} のページが無い"
+    # 送るスクリプトは JSON より後・同じ head の中
+    head = top.root.by_tag("head")[0]
+    scripts = head.by_tag("script")
+    idx = [s.attrs.get("id") for s in scripts].index("legacy-hash")
+    assert any("legacy-hash" in s.raw_text() and "location.replace" in s.raw_text() for s in scripts[idx + 1:])
+
+
+def test_required_ids_on_top(top):
+    for i in TOP_IDS:
+        assert top.root.by_id(i) is not None, f"#{i} がトップに無い"
+    for old in LEGACY:
+        if LEGACY[old]:
+            assert top.root.by_id(old) is None, f"#{old} はトップに残さない（送る）"
+
+
+def test_registration_has_three_tabs(top):
+    sec = top.root.by_id("registration")
+    tabs = [n for n in sec.walk() if n.attrs.get("role") == "tab"]
+    assert [t.text() for t in tabs] == ["無料版", "有料（Stripe）", "有料（theapps）"]
+    panels = [n for n in sec.walk() if n.attrs.get("role") == "tabpanel"]
+    assert len(panels) == 3
+    shown = [p for p in panels if "hidden" not in p.attrs]
+    assert len(shown) == 1
+    for t in tabs:
+        assert sec.by_id(t.attrs["aria-controls"]) is not None
+    for p in panels:
+        assert p.by_class("m-step"), "タブの中にステップが無い"
+        assert p.by_class("m-flow"), "タブの中に流れ図が無い"
+
+
+def test_top_page_shots_are_referenced(top):
+    names = {Path(n.attrs.get("data-shot", "")).name for n in top.main.by_class("m-shot")}
+    for need in ["login-free-form.png", "login-google.png", "tester-approval.png", "accounts-connect.png",
+                 "threads-permission.png", "queue-add.png", "queue-add-dialog.png",
+                 "schedule-settings.png", "queue-start.png"]:
+        assert need in names, f"{need} を使っていない"
+
+
+def test_overview_diagram_links_to_four_sections(top):
+    ov = top.main.by_class("m-overview")
+    assert len(ov) == 1
+    hrefs = [a.attrs["href"] for a in ov[0].by_tag("a")]
+    assert len(hrefs) == 4
+    for h in hrefs:
+        assert h.startswith("#") and top.root.by_id(h[1:]) is not None
+
+
+def test_next_link_on_top(top):
+    nxt = top.main.by_class("m-next")
+    assert len(nxt) == 1
+    assert _resolve_url("/ttp2/", nxt[0].attrs["href"]) == "/ttp2/regular-posts/"
+
+
+def test_draft_pages(pages):
+    for url, page in pages.items():
+        if page.data.get("draft"):
+            assert "このページは準備中です" in page.main.text(), url
+            assert not _steps(page), url
+            assert any(m.attrs.get("name") == "robots" for m in page.root.by_tag("meta")), url
+        else:
+            assert not any(m.attrs.get("name") == "robots" for m in page.root.by_tag("meta")), url
+
+
+def test_missing_shot_renders_placeholder_with_name(top):
+    for shot in top.main.by_class("m-shot"):
+        name = Path(shot.attrs["data-shot"]).name
+        has_img = bool(shot.by_tag("img"))
+        exists = (SITE / "shots" / name).exists()
+        assert has_img == exists, name
+        if not exists:
+            assert name in shot.text(), f"仮の箱にファイル名が無い: {name}"
+            assert "m-shot--todo" in shot.classes
+
+
+def test_video_part_renders_required_attrs(build_mod):
+    ctx = build_mod.Ctx(slug="", base="")
+    html = build_mod.render_media({"video": "demo.mp4", "poster": "demo.jpg", "alt": "見本"}, ctx)
+    from conftest import parse_html
+    v = parse_html(html).by_tag("video")[0]
+    for a in ("muted", "playsinline", "controls"):
+        assert a in v.attrs
+    assert v.attrs["preload"] == "none"
+    assert v.attrs["poster"].endswith("video/demo.jpg")
+
+
+def test_output_is_stable(build_mod, pages):
+    """2 回組み立てても同じ（commit した HTML がビルドと食い違わない）。"""
+    before = {u: p.html for u, p in pages.items()}
+    build_mod.build(release=False)
+    for u, p in pages.items():
+        assert p.file.read_text(encoding="utf-8") == before[u], u
