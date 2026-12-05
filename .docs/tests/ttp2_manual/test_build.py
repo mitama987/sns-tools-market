@@ -333,6 +333,28 @@ POST_PAGES.update({
 })
 
 
+POST_PAGES.update({
+    "/ttp2/billing/": (["billing-plan.png"], "/ttp2/help/"),
+})
+
+
+def test_billing_compares_two_plans_and_has_cancel_tabs(pages):
+    page = pages["/ttp2/billing/"]
+    for sid in ("plans", "upgrade", "cancel", "usage"):
+        assert page.root.by_id(sid) is not None, sid
+    cmp_ = page.main.by_class("m-compare")
+    assert len(cmp_) == 1
+    assert [i.by_class("m-cmp-title")[0].text() for i in cmp_[0].by_tag("li")] == ["無料版", "有料版"]
+    sec = page.root.by_id("cancel")
+    panels = [n.attrs["id"] for n in sec.walk() if n.attrs.get("role") == "tabpanel"]
+    assert panels == ["cancel-card", "cancel-apps"]
+    text = page.main.text()
+    for words in ("「有料プランを申し込む」", "「契約の管理（解約・カード変更・領収書）」", "500 件", "1,000 円"):
+        assert words in text, words
+    # 「Stripe」は書かない（有料版と書く・2026-12-05 ゆうさん決定）
+    assert "stripe" not in text.lower()
+
+
 def test_legacy_hash_targets_exist_on_filled_pages(pages):
     """古い目印の送り先（accounts/#proxy など）の id が、仮でないページに実在する。"""
     for old, new in LEGACY.items():
