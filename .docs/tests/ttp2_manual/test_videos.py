@@ -23,6 +23,7 @@ MAX_POSTER = 200_000
 # ページ → そのページに入れた動画（P4 で 1 本ずつ足す）
 VIDEO_PAGES = {
     "regular-posts": "regular-start.mp4",
+    "bulk-import": "bulk-import.mp4",
 }
 
 
