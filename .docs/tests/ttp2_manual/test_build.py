@@ -326,6 +326,41 @@ POST_PAGES.update({
 })
 
 
+# P3c: アカウント・プロキシも仮でなくなった
+POST_PAGES.update({
+    "/ttp2/accounts/": (["accounts-connect.png", "threads-permission.png", "tree-unsupported.png",
+                         "accounts-card.png", "regular-tabs.png", "proxy-tab.png"], "/ttp2/billing/"),
+})
+
+
+def test_legacy_hash_targets_exist_on_filled_pages(pages):
+    """古い目印の送り先（accounts/#proxy など）の id が、仮でないページに実在する。"""
+    for old, new in LEGACY.items():
+        if "#" not in new:
+            continue
+        path, frag = new.split("#", 1)
+        target = pages[_resolve_url("/ttp2/", path)]
+        if target.data.get("draft"):
+            continue
+        assert target.root.by_id(frag) is not None, f"#{old} → {new}: id='{frag}' が無い"
+
+
+def test_accounts_branches_reconnect_and_warns_on_disconnect(pages):
+    page = pages["/ttp2/accounts/"]
+    for sid in ("add", "reconnect", "disconnect", "proxy"):
+        assert page.root.by_id(sid) is not None, sid
+    sec = page.root.by_id("reconnect")
+    cmp_ = sec.by_class("m-compare")
+    assert len(cmp_) == 1
+    titles = [i.by_class("m-cmp-title")[0].text() for i in cmp_[0].by_tag("li")]
+    assert len(titles) == 2 and "ツリー未対応" in titles[0] and "期限切れ" in titles[1]
+    notes = page.main.by_class("m-note")
+    assert len(notes) == 1 and "消え" in notes[0].text(), "解除で投稿が消えることの注意が無い"
+    text = page.main.text()
+    for words in ("「新しいアカウントを連携」", "「再連携」", "「アカウント連携を解除」", "「接続テスト」", "「保存」"):
+        assert words in text, words
+
+
 def test_bulk_import_shows_columns_and_links_image_pool(pages):
     page = pages["/ttp2/bulk-import/"]
     cmp_ = page.main.by_class("m-compare")

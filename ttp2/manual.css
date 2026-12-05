@@ -226,6 +226,8 @@ h4.m-step-title { font-size: 19px; }
 .m-cmp-title a { color: var(--accent-ink); }
 .m-cmp-here { font-size: 12px; font-weight: 700; line-height: 1.6; color: #fff; background: var(--accent); border-radius: 999px; padding: 0 9px; }
 .m-cmp-text { font-size: 14.5px; line-height: 1.6; color: var(--sub); text-wrap: balance; }
+/* 箱が 2 つのときは 2 列（641px 以上・空きの列を作らない） */
+@media (min-width: 641px) { .m-compare:has(> li:nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* 動画（無音・押すと再生） */
 .m-video { margin: 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--line2); background: #000; }
@@ -364,4 +366,5 @@ h4.m-step-title { font-size: 19px; }
   ver1.2 (2026-12-05) - タブで切り替わる範囲を、色のついた 1 つの枠（.m-tabs-frame）で囲んだ。枠の中はタブの並び → 選んだ分の手順 → 「ここまで」の 1 行（.m-tabs-end）。
                         タブが 2 つになったので、狭い幅でも横に並べる（入らなければ折り返す）（ゆうさん指示「タブでどの範囲が変わってるかを分かるように」）
   ver1.3 (2026-12-05) - 並べて比べる図（.m-compare）を追加。3 つの箱を横に並べ（矢印なし）、このページの箱に印。640px 以下は縦に 1 列。既存の部品の見た目は変えない
+  ver1.4 (2026-12-05) - 並べて比べる図の箱が 2 つのときは 2 列に（641px 以上）。3 つのときと 640px 以下は今までどおり（P3c アカウントの分かれ道・プランのちがい）
 */
