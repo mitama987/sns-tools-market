@@ -244,3 +244,6 @@ Chrome実機での再現・APIバイセクトにより、公開時検証の仕�
 - ttp2/shots/tester-approval.png: 旧 screenshots/13-tester-approval.png の写し。ほかの絵 8 枚は撮影中（今は仮の箱）
 - テスト .docs/tests/ttp2_manual/（35 件）: 9 ページ・内部リンク切れ 0・1 ステップ＝絵 1 つ＋見出し 24 字＋説明 70 字・注意の箱 2 つまで・※ なし・古い目印の表・画面（375/1280 のはみ出し・1 字落ち・メニュー・タブ・ⓘ・送り先）
 - 旧 styles.css・script.js・screenshots/ は消さずに残した（新しいページは読まない。片付けは G2 の後）
+- ttp2/shots/ に絵 9 枚（login-free-form・login-google・accounts-connect・queue-add・queue-add-dialog・schedule-settings・schedule-fixed-times・queue-start・threads-permission）。今の本番の画面・赤枠と番号つき・本番への書き込み 0 件で撮った。トップの絵がそろった
+- scripts/ttp2_manual/screens.py ver1.1: 全体を撮る前に loading="lazy" の絵を全部読ませる
+- ttp2/manual.css ver1.1: ステップの中の絵・図・動画・「くわしく」の左端を、説明の文と同じ位置（番号の右・38px）にそろえた（ゆうさん指示「画像のインデントを合わせて。縮小してよい」）。640px 以下は文も絵も左端から。テストを 3 件足した（375・800・1280px で左端がそろう・右へはみ出さない）＝ 38 件

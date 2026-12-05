@@ -154,6 +154,42 @@ def test_no_horizontal_overflow_and_no_dropped_chars(server, browser, w, h):
     assert not errors, "\n".join(errors)
 
 
+INDENT_JS = """
+() => [...document.querySelectorAll('.m-step')].filter(s => s.offsetParent).flatMap(s => {
+  const text = s.querySelector(':scope > .m-step-text');
+  if (!text) return [];
+  const want = Math.round(text.getBoundingClientRect().left);
+  const edge = Math.round(s.getBoundingClientRect().right);
+  const name = s.querySelector('.m-step-title').textContent.trim().slice(0, 16);
+  return [...s.querySelectorAll(':scope > .m-media, :scope > .m-more')].flatMap(e => {
+    const r = e.getBoundingClientRect();
+    const out = [];
+    if (Math.round(r.left) !== want) out.push(`「${name}」の ${e.className}: 左端 ${Math.round(r.left)}（文は ${want}）`);
+    if (Math.round(r.right) > edge) out.push(`「${name}」の ${e.className}: 右へはみ出す`);
+    return out;
+  });
+})
+"""
+
+
+@pytest.mark.parametrize("w,h", [(375, 812), (800, 900), (1280, 900)])
+def test_step_media_starts_where_the_text_starts(server, browser, w, h):
+    """ステップの絵・図・動画・「くわしく」の左端は、説明の文の左端とそろう（番号の下に食い込まない）。"""
+    errors, problems = [], []
+    for url in URLS:
+        ctx, page = _open(browser, server, url, w, h, errors)
+        states = [None]
+        tabs = page.locator("[role=tab]")
+        if tabs.count():
+            states = list(range(tabs.count()))
+        for s in states:
+            if s is not None:
+                tabs.nth(s).click()
+            problems += [f"{url}@{w} タブ{s}: {p}" for p in page.evaluate(INDENT_JS)]
+        ctx.close()
+    assert not problems, "\n".join(sorted(set(problems)))
+
+
 def test_side_menu_desktop_visible_mobile_toggles(server, browser):
     errors = []
     ctx, page = _open(browser, server, "/ttp2/", 1280, 900, errors)

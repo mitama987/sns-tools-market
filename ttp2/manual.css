@@ -166,6 +166,8 @@ img { max-width: 100%; height: auto; display: block; }
 .m-step-title { margin: 0; font-size: 20px; line-height: 1.5; font-weight: 700; text-wrap: balance; min-width: 0; }
 h4.m-step-title { font-size: 19px; }
 .m-step-text { margin: 6px 0 14px 38px; color: var(--sub); }
+/* 絵・図・動画・「くわしく」も、説明の文と同じ位置（番号の右）から始める */
+.m-step > .m-media, .m-step > .m-more { margin-left: 38px; }
 .m-step-head .info { margin-top: 3px; }
 
 /* スクショ（白い画面を暗い地に置く: 白い台＋細い枠＋外側のうすい縁） */
@@ -320,6 +322,7 @@ h4.m-step-title { font-size: 19px; }
   .m-group-title { font-size: 19px; }
   .m-step-title, h4.m-step-title { font-size: 18px; }
   .m-step-text { margin-left: 0; margin-top: 8px; }
+  .m-step > .m-media, .m-step > .m-more { margin-left: 0; }
   .m-diagram { padding: 16px; }
   .m-flow--steps { flex-direction: column; gap: 22px; }
   .m-flow--steps li { min-height: 52px; }
@@ -333,4 +336,6 @@ h4.m-step-title { font-size: 19px; }
   Version History
   ver1.0 (2026-12-05) - 初版（P1a）。旧 styles.css の色（暗い地＋インディゴ→紫）・帯・ⓘ を引き継いで、9 ページ共通の見た目に。
                         左メニュー（最初から固定・狭い幅は「メニュー」で開く）・ステップ・タブ・図・スクショの枠と仮の箱・動画・注意の箱・くわしく・次へ・絵の拡大
+  ver1.1 (2026-12-05) - ステップの中の絵・図・動画・「くわしく」の左端を、説明の文と同じ位置（番号の右・38px）にそろえた（ゆうさん指示「画像のインデントを合わせて。縮小してよい」）。
+                        640px 以下は文が左端から始まるので、絵も左端のまま
 */
