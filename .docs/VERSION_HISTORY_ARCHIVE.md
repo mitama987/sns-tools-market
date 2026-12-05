@@ -263,3 +263,4 @@ Chrome実機での再現・APIバイセクトにより、公開時検証の仕�
 - （P4）操作動画 1 本目: ttp2/video/regular-start.mp4（定期投稿の開始・無音・1280x800・約 25 秒）と止め絵 regular-start.jpg。regular-posts.json ver1.2 の「開始と停止」の頭に動画のステップ。scripts/ttp2_manual/build.py ver1.4: 動画に止め絵の大きさ（width/height）・動画と止め絵が無ければ足りない絵に数える。テスト .docs/tests/ttp2_manual/test_videos.py（ページの <video>・3MB 以下・音声なし・H.264・止め絵 200KB 以下・横長）＝ 58 件。撮影は本番の画面で書き込み 0 件（POST/PUT は手元で見本の応答・GET は見本に差し替え）
 - （P4）操作動画 2 本目: ttp2/video/bulk-import.mp4（一括取り込み: 貼り付け→解析→下見→取り込み→投稿キューに 3 件・無音・1280x800・約 31 秒）と止め絵 bulk-import.jpg（下見の画面）。bulk-import.json ver1.2 の「貼り付けて解析」の頭に動画のステップ。テストの動画のページに bulk-import を足した
 - （P4）操作動画 3 本目: ttp2/video/tree-create.mp4（ツリーを作る: 1 件目→「ツリーに投稿を追加」→ 2 件目→「追加（2件）」→ 一覧で「ツリー 2件」を開く・無音・1280x800・約 26 秒）と止め絵 tree-create.jpg。tree.json ver1.2 の「作る」の頭に動画のステップ。テストの動画のページに tree を足した ＝ 64 件
+- （P5 の直し）操作動画の止め絵 3 枚（ttp2/video/regular-start.jpg・bulk-import.jpg・tree-create.jpg）を、各動画の最初のコマに差し替えた（寄せた途中のコマは右端が切れて見えたため。1280x800・70〜80KB）
