@@ -235,3 +235,12 @@ Chrome実機での再現・APIバイセクトにより、公開時検証の仕�
 - 2026-11-01 components ver3.9: XTP6・XTP4 の「有料版を購入する」も LP の最初へ（XTP6＝xtp6.youpapatools.com・XTP4＝/xtp4/）。4 つとも「無料＝登録／有料＝LP の最初」
 - 2026-11-01 market-footer ver1.2・xtp4 ver1.7: 共通フッターは本体（#root）が描き終わってから出す（data-mk-footer-wait）。XTP4 の LP で読み込み中にフッターだけが一瞬見えていた
 - 2026-11-01 xtp4 app.jsx ver1.7: 料金表の「Pro を始める」を Stripe 直販（/api/buy/xtp4_premium_monthly）に。components ver3.10: FAQ の支払い方法を更新
+
+## 2026-12-05 TTP2 の手順書を 9 ページに作り直す（P1a: 土台＋トップ 1 枚・ブランチ feature/ttp2-manual-v2・main には未反映）
+- scripts/ttp2_manual/ ver1.0（新規）: site.json（9 ページの並び・古い目印の送り先）・pages/*.json（ページごとの中身）・template.html（型 1 つ）・build.py（`uv run --no-project python scripts/ttp2_manual/build.py`・`--release` で絵が足りなければ止める）・screens.py（1280/375 の全体を撮る）
+- ttp2/manual.css・manual.js ver1.0（新規）: 旧 styles.css の色（暗い地＋インディゴ→紫）・帯・ⓘ を引き継ぎ。左メニューは最初から固定（狭い幅は「メニュー」で開く）・ステップ・タブ・図・スクショの枠／仮の箱・動画・注意の箱・くわしく・次へ・絵の拡大
+- ttp2/index.html ver2.0: 「はじめての 4 ステップ」（全体の流れ → ① 申し込み・登録＝無料版／有料（Stripe）／有料（theapps）のタブ ② ログイン ③ Threads をつなぐ＝3-1 テスター招待の承認（#tester-approval）・3-2 連携 ④ 最初の投稿を入れて開始 → 次へ: 定期投稿）。古い目印（#regular-posts・#thread-posts・#proxy・#support など 11 個）は新しいページへ送る
+- ttp2/{regular-posts,random-posts,scheduled-posts,tree,bulk-import,accounts,billing,help}/index.html: 仮（題＋「このページは準備中です」・noindex）
+- ttp2/shots/tester-approval.png: 旧 screenshots/13-tester-approval.png の写し。ほかの絵 8 枚は撮影中（今は仮の箱）
+- テスト .docs/tests/ttp2_manual/（35 件）: 9 ページ・内部リンク切れ 0・1 ステップ＝絵 1 つ＋見出し 24 字＋説明 70 字・注意の箱 2 つまで・※ なし・古い目印の表・画面（375/1280 のはみ出し・1 字落ち・メニュー・タブ・ⓘ・送り先）
+- 旧 styles.css・script.js・screenshots/ は消さずに残した（新しいページは読まない。片付けは G2 の後）
