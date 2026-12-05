@@ -322,7 +322,23 @@ POST_PAGES = {
 POST_PAGES.update({
     "/ttp2/tree/": (["tree-add.png", "tree-list.png", "tree-resume.png", "tree-unsupported.png"],
                     "/ttp2/bulk-import/"),
+    "/ttp2/bulk-import/": (["bulk-import-tab.png", "bulk-import-preview.png"], "/ttp2/accounts/"),
 })
+
+
+def test_bulk_import_shows_columns_and_links_image_pool(pages):
+    page = pages["/ttp2/bulk-import/"]
+    cmp_ = page.main.by_class("m-compare")
+    assert len(cmp_) == 1
+    titles = [i.by_class("m-cmp-title")[0].text() for i in cmp_[0].by_tag("li")]
+    assert titles == ["A 列", "B 列", "C〜K 列"]
+    assert not cmp_[0].by_class("m-cmp-here"), "列の図に「このページ」の印は付けない"
+    hrefs = [a.attrs["href"] for a in page.main.by_tag("a")]
+    assert any(_resolve_url("/ttp2/bulk-import/", h) == "/ttp2/regular-posts/" and h.endswith("#image-pool")
+               for h in hrefs), "画像プールへのリンクが無い"
+    text = page.main.text()
+    for words in ("「解析」", "「選択した3件を取り込む」", "「紐付けOK」", "200 件"):
+        assert words in text, words
 
 
 def test_tree_shows_shape_paid_note_and_resume(pages):
