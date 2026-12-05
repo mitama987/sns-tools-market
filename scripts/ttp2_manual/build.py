@@ -98,6 +98,27 @@ def png_size(path: Path):
     return struct.unpack(">II", head[16:24])
 
 
+def jpeg_size(path: Path):
+    """JPEG の幅と高さ（SOF の印を探す）。JPEG でなければ None"""
+    data = path.read_bytes()
+    if data[:2] != b"\xff\xd8":
+        return None
+    i = 2
+    while i + 9 < len(data):
+        if data[i] != 0xFF:
+            i += 1
+            continue
+        marker = data[i + 1]
+        if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+            h, w = struct.unpack(">HH", data[i + 5:i + 9])
+            return w, h
+        if marker in (0xD8, 0x01) or 0xD0 <= marker <= 0xD7:
+            i += 2
+            continue
+        i += 2 + struct.unpack(">H", data[i + 2:i + 4])[0]
+    return None
+
+
 # ---------- 部品 ----------
 def render_info(info: dict, ctx: Ctx) -> str:
     ctx.n_info += 1
@@ -161,10 +182,20 @@ def render_shot(media: dict, ctx: Ctx) -> str:
 
 
 def render_video(media: dict, ctx: Ctx) -> str:
+    """無音の動画。止め絵（poster）の大きさを width/height に入れて、読み込む前から枠の高さを決める。
+    動画か止め絵のファイルが無ければ「足りない絵」に数える（--release で止まる）。"""
     src = ctx.base + f"{VIDEO}/{media['video']}"
     poster = ctx.base + f"{VIDEO}/{media['poster']}" if media.get("poster") else ""
     p = f' poster="{esc(poster)}"' if poster else ""
-    return (f'<figure class="m-video"><video muted playsinline controls preload="none"{p} '
+    for name in (media["video"], media.get("poster")):
+        if name and not (SITE_DIR / VIDEO / name).exists():
+            ctx.missing.append({"file": f"ttp2/{VIDEO}/{name}", "page": "/ttp2/" + (ctx.slug + "/" if ctx.slug else "")})
+    wh = ""
+    ppath = SITE_DIR / VIDEO / media["poster"] if media.get("poster") else None
+    if ppath and ppath.exists():
+        size = png_size(ppath) or jpeg_size(ppath)
+        wh = f' width="{size[0]}" height="{size[1]}"' if size else ""
+    return (f'<figure class="m-video"><video muted playsinline controls preload="none"{p}{wh} '
             f'aria-label="{esc(media.get("alt", ""))}"><source src="{esc(src)}" type="video/mp4"></video></figure>')
 
 
@@ -433,3 +464,5 @@ if __name__ == "__main__":
 # ver1.1 (2026-12-05): タブで切り替わる範囲を 1 つの枠（m-tabs-frame）で囲み、枠の最後に「ここまで」の 1 行（tabs の end）を出す
 # ver1.2 (2026-12-05): 並べて比べる図（media の compare・矢印なし・このページの箱に印）を追加（P3a 定期投稿の「3 つの投稿方法のちがい」）
 # ver1.3 (2026-12-05): section の中に、ステップに付かない「くわしく」（blocks の more・id を付けられる）を置けるように（P3c 困ったときの「安全のしくみ」）
+# ver1.4 (2026-12-05): 動画の部品に止め絵の大きさ（width/height）を入れる（読み込む前から枠の高さが決まる）。動画・止め絵の
+#   ファイルが無ければ「足りない絵」に数える（--release で止まる）。JPEG の大きさを読む jpeg_size を足した（P4 操作動画）
