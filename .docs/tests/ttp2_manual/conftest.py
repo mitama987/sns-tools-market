@@ -13,6 +13,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import re
+import sys
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -124,6 +125,7 @@ class Page:
 def _load_build():
     spec = importlib.util.spec_from_file_location("ttp2_manual_build", BUILD_PY)
     mod = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = mod  # dataclass が自分のモジュールを引けるように
     spec.loader.exec_module(mod)
     return mod
 

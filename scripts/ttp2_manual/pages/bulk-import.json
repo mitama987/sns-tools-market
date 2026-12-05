@@ -1,0 +1,9 @@
+{
+  "slug": "bulk-import",
+  "title": "一括取り込み",
+  "description": "ThreadsToolsPro2 の使い方: スプレッドシートの投稿文と画像をまとめてキューに入れる。",
+  "draft": true,
+  "version_history": [
+    "ver1.0 (2026-12-05): 仮のページ（題と「このページは準備中です」の 1 行）。中身は P3 で入れる"
+  ]
+}

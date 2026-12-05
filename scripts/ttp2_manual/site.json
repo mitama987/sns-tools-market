@@ -1,0 +1,35 @@
+{
+  "brand": "ThreadsToolsPro2",
+  "brand_sub": "使い方",
+  "app_login": "https://threadtoolspro2.vercel.app/login",
+  "canonical_base": "https://market.youpapatools.com/ttp2/",
+  "nav": [
+    { "slug": "", "group": "はじめに", "title": "はじめての 4 ステップ" },
+    { "slug": "regular-posts", "group": "投稿する", "title": "定期投稿" },
+    { "slug": "random-posts", "group": "投稿する", "title": "ランダム投稿" },
+    { "slug": "scheduled-posts", "group": "投稿する", "title": "予約投稿" },
+    { "slug": "tree", "group": "投稿する", "title": "ツリー投稿" },
+    { "slug": "bulk-import", "group": "投稿する", "title": "一括取り込み" },
+    { "slug": "accounts", "group": "管理する", "title": "アカウント・プロキシ" },
+    { "slug": "billing", "group": "管理する", "title": "プラン・お支払い" },
+    { "slug": "help", "group": "管理する", "title": "困ったとき・お問い合わせ" }
+  ],
+  "legacy_hash": {
+    "regular-posts": "regular-posts/",
+    "thread-posts": "tree/",
+    "bulk-import": "bulk-import/",
+    "proxy": "accounts/#proxy",
+    "billing": "billing/",
+    "reconnect": "accounts/#reconnect",
+    "troubleshooting": "help/",
+    "support": "help/#support",
+    "faq-thread-permission": "help/#faq-thread-permission",
+    "faq-thread-failed": "help/#faq-thread-failed",
+    "settings": "billing/",
+    "dashboard": "",
+    "overview": ""
+  },
+  "version_history": [
+    "ver1.0 (2026-12-05): 初版。9 ページの並び（左メニュー）と、トップに残す古い目印の送り先の表"
+  ]
+}

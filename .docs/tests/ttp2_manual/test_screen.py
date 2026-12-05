@@ -37,7 +37,7 @@ LINES_JS = r"""
   const out = [];
   for (const el of document.querySelectorAll(SEL)) {
     if (!el.getClientRects().length) continue;
-    if (el.closest('.info-pop, [data-lines=off]')) continue;
+    if (el.closest('.info-pop, [data-lines=off], [data-mk-footer]')) continue;  // 共通フッターは market-footer.js の持ち物
     // 子に同じ種類の箱（li の中の p など）があるときは子で測る
     const chars = [];
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
@@ -235,7 +235,7 @@ def test_tester_approval_anchor_is_visible_below_band(server, browser):
         ctx, page = _open(browser, server, "/ttp2/#tester-approval", w, h, errors)
         page.wait_for_timeout(300)
         top = page.evaluate("document.getElementById('tester-approval').getBoundingClientRect().top")
-        band = 48 + (52 if w < 961 else 0)
+        band = 48 + (56 if w < 961 else 0)
         assert band <= top < h / 2, (w, top)
         ctx.close()
     assert not errors, errors
