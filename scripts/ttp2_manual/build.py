@@ -10,7 +10,7 @@ ttp2/**/index.html を書き出す。見た目は ttp2/manual.css・動きは tt
 中身の JSON の書き方（1 ステップ＝絵 1 つ＋見出し 24 字まで＋説明 1 行 70 字まで）:
     page   : slug・title・lead・description・draft・actions[{label, href}]・blocks[]
     blocks : overview{caption, items[{label, href}]} / section{id, no, title, blocks[]} / next{href, label}
-    section の blocks : steps{steps[]} / tabs{label, tabs[{id, label, steps[]}]} / group{id, no, title, steps[]} / note{title, text}
+    section の blocks : steps{steps[]} / tabs{label, end, tabs[{id, label, steps[]}]} / group{id, no, title, steps[]} / note{title, text}
     step   : title・text・media・info{label, lines[]}（ⓘ）・more{summary, items[]}（くわしく）・id
     media  : {shot, alt, ratio} スクショ（ttp2/shots/）／{flow[], variant: steps|path, label} 図／{video, poster, alt} 動画（ttp2/video/）
     文の中 : [文字](行き先) リンク（行き先は ttp2/ から見た相対・https://…・@app＝アプリのログイン）／**太字**／ | で区切ると、そのまとまりの途中で折り返さない
@@ -189,9 +189,12 @@ def render_tabs(block: dict, ctx: Ctx) -> str:
         hidden = "" if sel else " hidden"
         panels.append(f'<div class="m-tabpanel" role="tabpanel" id="{esc(t["id"])}" aria-labelledby="tab-{esc(t["id"])}"'
                       f' tabindex="0"{hidden}>{render_steps(t["steps"], ctx, 3)}</div>')
+    # 切り替わる範囲を 1 つの枠（m-tabs-frame）で囲む: タブの並び → 選んだ分の手順 → 「ここまで」の 1 行（end・どちらを選んでも出る）
+    end = f'<p class="m-tabs-end">{inline(block["end"], ctx)}</p>' if block.get("end") else ""
     return (f'<div class="m-tabs" data-tabs><p class="m-tabs-label" id="{lid}">{esc(block["label"])}</p>'
+            f'<div class="m-tabs-frame">'
             f'<div class="m-tablist" role="tablist" aria-labelledby="{lid}">{"".join(buttons)}</div>'
-            f'{"".join(panels)}</div>')
+            f'{"".join(panels)}{end}</div></div>')
 
 
 def render_group(block: dict, ctx: Ctx) -> str:
@@ -404,3 +407,4 @@ if __name__ == "__main__":
 # ver1.0 (2026-12-05): 初版（P1a）。site.json・pages/*.json・template.html から ttp2/**/index.html を書き出す。
 #   部品: 左メニュー・ページの頭・ステップ・タブ・図（流れ／タップの道すじ）・スクショ（無ければ仮の箱）・動画・注意の箱・ⓘ・くわしく・次へ。
 #   トップには古い目印（#regular-posts など）を新しいページへ送るスクリプト。--release で足りない絵があれば止める
+# ver1.1 (2026-12-05): タブで切り替わる範囲を 1 つの枠（m-tabs-frame）で囲み、枠の最後に「ここまで」の 1 行（tabs の end）を出す

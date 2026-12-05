@@ -241,11 +241,19 @@ h4.m-step-title { font-size: 19px; }
 .m-more ul { margin: 0; padding: 0 18px 14px 40px; color: var(--sub); }
 .m-more li { margin: 4px 0; text-wrap: pretty; }
 
-/* タブ（選んだ分だけ出す） */
+/* タブ（選んだ分だけ出す）。切り替わる範囲は色のついた 1 つの枠（m-tabs-frame）で囲む: タブの並び → 選んだ分の手順 → 「ここまで」の 1 行 */
 .m-tabs-label { margin: 0 0 8px; font-size: 14px; color: var(--sub); font-weight: 700; }
-.m-tablist { display: flex; gap: 6px; padding: 5px; background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 26px; }
+.m-tabs-frame {
+  padding: 14px 20px 16px; border: 1.5px solid rgba(129, 140, 248, .62); border-radius: 16px;
+  background: rgba(99, 102, 241, .07);
+}
+.m-tabs-end {
+  margin: 28px 0 0; padding-top: 14px; border-top: 1px dashed rgba(165, 180, 252, .45);
+  font-size: 14.5px; line-height: 1.7; color: var(--accent-ink); text-wrap: pretty;
+}
+.m-tablist { display: flex; flex-wrap: wrap; gap: 6px; padding: 5px; background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 26px; }
 .m-tab {
-  flex: 1 1 0; min-height: 46px; padding: 8px 12px; border: 1px solid var(--line2); border-radius: 8px;
+  flex: 1 1 120px; min-height: 46px; padding: 8px 12px; border: 1px solid var(--line2); border-radius: 8px;
   background: transparent; color: var(--sub); font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; white-space: nowrap;
 }
 .m-tab:hover { color: var(--ink); border-color: var(--accent-ink); }
@@ -327,8 +335,8 @@ h4.m-step-title { font-size: 19px; }
   .m-flow--steps { flex-direction: column; gap: 22px; }
   .m-flow--steps li { min-height: 52px; }
   .m-flow--steps li + li::before { left: 50%; top: -15px; transform: translateX(-50%) rotate(135deg); }
-  .m-tablist { flex-direction: column; }
-  .m-tab { flex: none; }
+  .m-tabs-frame { padding: 10px 12px 14px; border-radius: 14px; }
+  .m-tabs-end { margin-top: 22px; font-size: 14px; }
   .m-shot { border-radius: 10px; box-shadow: 0 0 0 3px rgba(255, 255, 255, .035); }
 }
 
@@ -338,4 +346,6 @@ h4.m-step-title { font-size: 19px; }
                         左メニュー（最初から固定・狭い幅は「メニュー」で開く）・ステップ・タブ・図・スクショの枠と仮の箱・動画・注意の箱・くわしく・次へ・絵の拡大
   ver1.1 (2026-12-05) - ステップの中の絵・図・動画・「くわしく」の左端を、説明の文と同じ位置（番号の右・38px）にそろえた（ゆうさん指示「画像のインデントを合わせて。縮小してよい」）。
                         640px 以下は文が左端から始まるので、絵も左端のまま
+  ver1.2 (2026-12-05) - タブで切り替わる範囲を、色のついた 1 つの枠（.m-tabs-frame）で囲んだ。枠の中はタブの並び → 選んだ分の手順 → 「ここまで」の 1 行（.m-tabs-end）。
+                        タブが 2 つになったので、狭い幅でも横に並べる（入らなければ折り返す）（ゆうさん指示「タブでどの範囲が変わってるかを分かるように」）
 */

@@ -247,3 +247,4 @@ Chrome実機での再現・APIバイセクトにより、公開時検証の仕�
 - ttp2/shots/ に絵 9 枚（login-free-form・login-google・accounts-connect・queue-add・queue-add-dialog・schedule-settings・schedule-fixed-times・queue-start・threads-permission）。今の本番の画面・赤枠と番号つき・本番への書き込み 0 件で撮った。トップの絵がそろった
 - scripts/ttp2_manual/screens.py ver1.1: 全体を撮る前に loading="lazy" の絵を全部読ませる
 - ttp2/manual.css ver1.1: ステップの中の絵・図・動画・「くわしく」の左端を、説明の文と同じ位置（番号の右・38px）にそろえた（ゆうさん指示「画像のインデントを合わせて。縮小してよい」）。640px 以下は文も絵も左端から。テストを 3 件足した（375・800・1280px で左端がそろう・右へはみ出さない）＝ 38 件
+- ttp2/index.html ver2.1・scripts/ttp2_manual/build.py ver1.1・ttp2/manual.css ver1.2: 申し込み・登録のタブを「無料版／有料版」の 2 つに（theapps での申し込みの案内を消した・ゆうさん「もう消していい」）。タブで切り替わる範囲を色のついた 1 つの枠（.m-tabs-frame）で囲み、枠の最後に「切り替わるのは、この枠の中だけです。② ログインから先は、無料版も有料版も同じです。」の 1 行（tabs の end）。タブの目印は reg-free・reg-paid。テスト 42 件（枠がタブの並びと手順を囲む・② ログインは枠の外・theapps の字が無い）

@@ -3,7 +3,7 @@
 - 375px と 1280px で横にはみ出さない
 - 1〜2 字だけ次の行に落ちる行・行の頭が「、。」を」などで始まる短い文が無い（タブを 1 つずつ開いて、くわしくも開いて測る）
 - 左メニュー: 1280px は最初から出ている／375px は「メニュー」で開いて、Esc で閉じる
-- タブ: 押した分だけ出る・#reg-stripe で開くとそのタブ
+- タブ: 押した分だけ出る・#reg-paid で開くとそのタブ・切り替わる範囲を枠が囲む
 - 古い目印: #thread-posts → tree/、#support → help/#support、#tester-approval はトップのまま
 - ⓘ: 押すと開き、Esc で閉じる
 - コンソールのエラー 0
@@ -230,7 +230,8 @@ def test_side_menu_desktop_visible_mobile_toggles(server, browser):
 def test_tabs_show_only_selected(server, browser):
     errors = []
     ctx, page = _open(browser, server, "/ttp2/", 1280, 900, errors)
-    panels = ["reg-free", "reg-stripe", "reg-theapps"]
+    panels = ["reg-free", "reg-paid"]
+    assert page.locator("[role=tab]").count() == len(panels)
     for i, pid in enumerate(panels):
         page.locator("[role=tab]").nth(i).click()
         for other in panels:
@@ -239,11 +240,54 @@ def test_tabs_show_only_selected(server, browser):
     # 矢印キーで次のタブへ
     page.locator("[role=tab]").nth(0).click()
     page.keyboard.press("ArrowRight")
-    assert page.locator("#reg-stripe").is_visible()
+    assert page.locator("#reg-paid").is_visible()
     ctx.close()
-    ctx, page = _open(browser, server, "/ttp2/#reg-theapps", 1280, 900, errors)
-    assert page.locator("#reg-theapps").is_visible()
+    ctx, page = _open(browser, server, "/ttp2/#reg-paid", 1280, 900, errors)
+    assert page.locator("#reg-paid").is_visible()
     assert not page.locator("#reg-free").is_visible()
+    ctx.close()
+    assert not errors, errors
+
+
+FRAME_JS = """
+() => {
+  const f = document.querySelector('#registration .m-tabs-frame');
+  if (!f) return { missing: true };
+  const box = e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top + scrollY, b: r.bottom + scrollY, h: r.height }; };
+  const cs = getComputedStyle(f);
+  const panel = [...f.querySelectorAll('[role=tabpanel]')].find(p => !p.hidden);
+  const alpha = c => { const m = c.match(/rgba?\\(([^)]+)\\)/); if (!m) return 0; const p = m[1].split(',').map(Number); return p.length < 4 ? 1 : p[3]; };
+  return {
+    frame: box(f), panel: box(panel), list: box(f.querySelector('[role=tablist]')), end: box(f.querySelector('.m-tabs-end')),
+    login: box(document.querySelector('#login')),
+    border: Math.min(...['Top', 'Right', 'Bottom', 'Left'].map(s => parseFloat(cs['border' + s + 'Width']))),
+    borderAlpha: alpha(cs.borderTopColor), bgAlpha: alpha(cs.backgroundColor),
+  };
+}
+"""
+
+
+@pytest.mark.parametrize("w,h", [(375, 812), (1280, 900)])
+def test_tab_frame_encloses_what_switches(server, browser, w, h):
+    """タブで切り替わる範囲が目で分かる: 色のついた枠がタブの並びと選んだ分の手順を囲み、枠の下（② ログイン）は外にある。"""
+    errors = []
+    ctx, page = _open(browser, server, "/ttp2/", w, h, errors)
+    heights = []
+    for i in range(page.locator("[role=tab]").count()):
+        page.locator("[role=tab]").nth(i).click()
+        m = page.evaluate(FRAME_JS)
+        assert not m.get("missing"), "切り替わる範囲の枠（.m-tabs-frame）が無い"
+        f = m["frame"]
+        assert m["border"] >= 1 and m["borderAlpha"] >= 0.4, f"枠の線が見えない: {m['border']}px・濃さ {m['borderAlpha']}"
+        assert m["bgAlpha"] > 0, "枠の中に地の色が無い（まわりと区別がつかない）"
+        for name in ("list", "panel", "end"):
+            b = m[name]
+            assert b["h"] > 0, f"{name} が出ていない"
+            assert f["l"] <= b["l"] and b["r"] <= f["r"] and f["t"] <= b["t"] and b["b"] <= f["b"], f"{name} が枠の外"
+        assert m["list"]["b"] <= m["panel"]["t"] and m["panel"]["b"] <= m["end"]["t"], "並びが タブ → 手順 → ここまで になっていない"
+        assert m["login"]["t"] >= f["b"], "② ログインが枠の中に入っている"
+        heights.append(round(f["h"]))
+    assert len(set(heights)) > 1, "タブを替えても枠の大きさが変わらない（中身が替わっていない）"
     ctx.close()
     assert not errors, errors
 
@@ -280,7 +324,7 @@ def test_tester_approval_anchor_is_visible_below_band(server, browser):
 def test_info_opens_and_closes(server, browser):
     errors = []
     ctx, page = _open(browser, server, "/ttp2/", 375, 812, errors)
-    info = page.locator("#reg-stripe").locator(".info-btn")
+    info = page.locator("#reg-paid").locator(".info-btn")
     page.locator("[role=tab]").nth(1).click()
     assert info.count() >= 1
     btn = info.first

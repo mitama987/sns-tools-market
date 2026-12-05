@@ -238,12 +238,33 @@ def test_required_ids_on_top(top):
             assert top.root.by_id(old) is None, f"#{old} はトップに残さない（送る）"
 
 
-def test_registration_has_three_tabs(top):
+def test_top_does_not_mention_theapps(top):
+    """theapps（Apps）での申し込みの案内は載せない（2026-12-05 ゆうさん「もう消していい」）。"""
+    assert "theapps" not in top.file.read_text(encoding="utf-8").lower()
+
+
+def test_tabs_frame_shows_the_range_that_switches(top):
+    """切り替わる範囲を 1 つの枠で囲む: 枠の中にタブの並び・全部のパネル・「ここまで」の 1 行がある。"""
+    sec = top.root.by_id("registration")
+    frames = sec.by_class("m-tabs-frame")
+    assert len(frames) == 1
+    frame = frames[0]
+    assert [n for n in frame.walk() if n.attrs.get("role") == "tablist"], "タブの並びが枠の外"
+    in_frame = [n for n in frame.walk() if n.attrs.get("role") == "tabpanel"]
+    assert len(in_frame) == len([n for n in sec.walk() if n.attrs.get("role") == "tabpanel"]), "枠の外にパネルがある"
+    end = frame.by_class("m-tabs-end")
+    assert len(end) == 1
+    assert "この枠の中だけ" in end[0].text() and "同じ" in end[0].text()
+    # 「ここまで」の 1 行は、どのパネルにも入れない（どちらを選んでも出る）
+    assert not [p for p in in_frame if p.by_class("m-tabs-end")]
+
+
+def test_registration_has_two_tabs_free_and_paid(top):
     sec = top.root.by_id("registration")
     tabs = [n for n in sec.walk() if n.attrs.get("role") == "tab"]
-    assert [t.text() for t in tabs] == ["無料版", "有料（Stripe）", "有料（theapps）"]
+    assert [t.text() for t in tabs] == ["無料版", "有料版"]
     panels = [n for n in sec.walk() if n.attrs.get("role") == "tabpanel"]
-    assert len(panels) == 3
+    assert [p.attrs["id"] for p in panels] == ["reg-free", "reg-paid"]
     shown = [p for p in panels if "hidden" not in p.attrs]
     assert len(shown) == 1
     for t in tabs:
