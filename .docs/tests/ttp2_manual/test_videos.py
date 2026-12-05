@@ -24,6 +24,7 @@ MAX_POSTER = 200_000
 VIDEO_PAGES = {
     "regular-posts": "regular-start.mp4",
     "bulk-import": "bulk-import.mp4",
+    "tree": "tree-create.mp4",
 }
 
 
