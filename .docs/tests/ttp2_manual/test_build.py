@@ -424,6 +424,12 @@ def test_accounts_branches_reconnect_and_warns_on_disconnect(pages):
     text = page.main.text()
     for words in ("「新しいアカウントを連携」", "「再連携」", "「アカウント連携を解除」", "「接続テスト」", "「保存」"):
         assert words in text, words
+    # 期限切れもカードの「再連携」で直る（アプリ 2026-12-06〜・無料版で 1 つでも）。お問い合わせへ逃がさない
+    rec = sec.text()
+    assert "お問い合わせ" not in rec, "期限切れをお問い合わせへ回している"
+    cmp_texts = [i.by_class("m-cmp-text")[0].text() for i in cmp_[0].by_tag("li")]
+    assert all("「再連携」" in t for t in cmp_texts), cmp_texts
+    assert "無料版" in rec and "1 つ" in rec, "無料版で 1 つでもつなぎ直せることが書いていない"
 
 
 def test_bulk_import_shows_columns_and_links_image_pool(pages):
