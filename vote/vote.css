@@ -3,17 +3,17 @@
 
 :root {
   --ink: #23201c;
-  --sub: #5c564f;
+  --sub: #63584d;
   --mute: #7d766e;
-  --line: #e3ded7;
-  --bg: #f4f3f1;
+  --line: #e7d9c8;
+  --bg: #fbf6ef;
   --card: #ffffff;
-  --card-edge: transparent;
-  --card-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 4px 16px rgba(0, 0, 0, .06);
-  --accent: #23201c;      /* 選んだボタン・送る・残りの票の数 */
+  --card-edge: #ecdfd0;
+  --card-shadow: none;
+  --accent: #b4472f;      /* 選んだボタン・送る・残りの票の数（テラコッタ＝マーケットの色） */
   --on-accent: #ffffff;
-  --bar: #9a938b;         /* 票の棒（押すボタンと同じ色にしない） */
-  --bar-track: #ebe8e4;
+  --bar: #c9ae93;         /* 票の棒（砂色・押すボタンと同じ色にしない） */
+  --bar-track: #f1e6da;
   --ok: #1f7a4a;
   --err: #b3261e;
   --font: "LINE Seed JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, sans-serif;
@@ -182,5 +182,6 @@ button, textarea { font: inherit; letter-spacing: inherit; color: inherit; }
 /*
 Version History
 - ver1.0 (2026-12-07): 新規。見出し・締切・残りの票（上に残る）・候補の行（票の棒と「欲しい／選択中」）・ⓘ の補足・追加の案・締切後・読み込み中・読み込めない・失敗のお知らせ。
+- ver1.1 (2026-12-07): テラコッタに決定。既定の色（:root）をテラコッタに（地 #fbf6ef・強い色 #b4472f・票の棒 砂色 #c9ae93）。切り替えなしで本番のページがこの色になる
                        色は変数にまとめ、見本（vote/mock/）では html[data-tone] で 3 案を差し替える
 */

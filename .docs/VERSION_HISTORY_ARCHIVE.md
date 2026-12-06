@@ -284,3 +284,8 @@ Chrome実機での再現・APIバイセクトにより、公開時検証の仕�
 - （P5 の直し）操作動画の止め絵 3 枚（ttp2/video/regular-start.jpg・bulk-import.jpg・tree-create.jpg）を、各動画の最初のコマに差し替えた（寄せた途中のコマは右端が切れて見えたため。1280x800・70〜80KB）
 - 2026-12-06: TTP2 手順書の作り直し（feature/ttp2-manual-v2・fc522a8）を main に入れて本番へ。本番の確かめ: 9 ページ 200／絵 33・動画 3・止め絵 3 が 200 で手元とサイズ一致／アプリの /docs#tester-approval から /ttp2/#tester-approval に着く／古い目印 15 個が表どおり（#dashboard・#overview は /ttp2/ の先頭のまま）／375px の横はみ出し 0
 - 2026-12-06: TTP2 の旧手順書の残り（ttp2/styles.css・script.js・screenshots/ の 8 枚）を消した。新しい 9 ページは manual.css・manual.js・shots/ を使い、どこからも参照されていないのを grep で確かめた（ゆうさん OK）
+## 2026-12-07 機能投票ページ（vote/）を本番へ・色はテラコッタに決定
+- vote/vote.css ver1.1: 既定の色（:root）をテラコッタに（地 #fbf6ef・強い色 #b4472f・票の棒 砂色 #c9ae93・カードは影なしで縁 #ecdfd0）。本番のページは切り替えなしでこの色
+- vote/ttp2/index.html ver1.1: テラコッタ（vote.css の既定）。vote.css / vote.js の読み込みを ?v=20261207b に
+- vote/mock/index.html ver1.1: グレーの値を見本の中に移した（切り替えはそのまま動く）。.vercelignore に vote/mock/ を足し、見本は本番に出さない
+- .docs/vote-design.md ver1.0（新規）: 何か・URL・シート・候補の足し方（候補タブに 1 行）・ほかの製品で開く手順（設定 1 行＋候補の行＋vote/ttp2/index.html を写して data-product）
