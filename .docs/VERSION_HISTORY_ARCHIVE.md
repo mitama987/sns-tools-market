@@ -264,3 +264,4 @@ Chrome実機での再現・APIバイセクトにより、公開時検証の仕�
 - （P4）操作動画 2 本目: ttp2/video/bulk-import.mp4（一括取り込み: 貼り付け→解析→下見→取り込み→投稿キューに 3 件・無音・1280x800・約 31 秒）と止め絵 bulk-import.jpg（下見の画面）。bulk-import.json ver1.2 の「貼り付けて解析」の頭に動画のステップ。テストの動画のページに bulk-import を足した
 - （P4）操作動画 3 本目: ttp2/video/tree-create.mp4（ツリーを作る: 1 件目→「ツリーに投稿を追加」→ 2 件目→「追加（2件）」→ 一覧で「ツリー 2件」を開く・無音・1280x800・約 26 秒）と止め絵 tree-create.jpg。tree.json ver1.2 の「作る」の頭に動画のステップ。テストの動画のページに tree を足した ＝ 64 件
 - （P5 の直し）操作動画の止め絵 3 枚（ttp2/video/regular-start.jpg・bulk-import.jpg・tree-create.jpg）を、各動画の最初のコマに差し替えた（寄せた途中のコマは右端が切れて見えたため。1280x800・70〜80KB）
+- 2026-12-06: TTP2 手順書の作り直し（feature/ttp2-manual-v2・fc522a8）を main に入れて本番へ。本番の確かめ: 9 ページ 200／絵 33・動画 3・止め絵 3 が 200 で手元とサイズ一致／アプリの /docs#tester-approval から /ttp2/#tester-approval に着く／古い目印 15 個が表どおり（#dashboard・#overview は /ttp2/ の先頭のまま）／375px の横はみ出し 0
