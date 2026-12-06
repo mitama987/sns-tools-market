@@ -1,5 +1,10 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-07 機能投票のページ（段 2/3・見本・branch: `feature/vote`・main には未反映・未配備）
+- `vote/vote.css`・`vote/vote.js` ver1.0（新規・製品に依らない共通部品）: 見出し・締切（日本時間・あと N日 N時間）・残りの票（上に残る・3 つの丸）・候補の行（票の多い順に読み込み時だけ並べる・押しても動かない・「欲しい／選択中」・3 票で他を押せなくして「どれかを外すと選び直せます」）・ⓘ「作る順番について」・追加の案（200 字・文字数・「受け取りました！」・公開されない旨）・締切後（順位と票数のみ）・読み込み中・読み込めない→もう一度・失敗のお知らせ。押した時点で数を変え、返事で合わせる（順番に送る・失敗は戻す）。投票者 ID は localStorage `vote_voter_id`
+- `vote/ttp2/index.html` ver1.0（新規・product ttp2・noindex）
+- `vote/mock/index.html` ver1.0（新規・見本・product test／?product=test-closed）: 上の帯で色の案 3 つ（グレー／テラコッタ／藍）と画面（受付中／締切後）を切り替え
+
 ## 2026-12-06 機能投票の GAS バックエンド（段 1/3・branch: `feature/vote`・main には未反映）
 - `gas/vote/` ver1.0（新規）: `Code.js`（doGet state／doPost vote・idea・ensureSheets_ で 4 タブと SEED・スクリプトロック）・`logic.js`（UUID v4・締切・表示と並び・上限・冪等・追加の案 1〜200 字／1 日 5 件・数式エスケープ）・`appsscript.json`（Asia/Tokyo・V8・匿名アクセス／自分で実行）・`.claspignore`（テストと README は送らない）・README
 - スプレッドシート「機能投票」にバインドしたスクリプトを clasp で作成・push・デプロイ（ID は `gas/vote/README.md`）

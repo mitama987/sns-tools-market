@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja" data-tone="gray">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>見本: 機能投票ページ（色の案つき）</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700&family=LINE+Seed+JP:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../vote.css?v=20261207">
+<style>
+  /* 色の案（見本だけ）。1 案 = 地・強い色（選んだボタン・送る・残りの票）・票の棒。棒と押すボタンは同じ色にしない */
+  html[data-tone="gray"] { }  /* グレー＝vote.css の既定 */
+  html[data-tone="terracotta"] {
+    --bg: #fbf6ef; --card-edge: #ecdfd0; --card-shadow: none; --line: #e7d9c8;
+    --accent: #b4472f; --bar: #c9ae93; --bar-track: #f1e6da; --sub: #63584d;
+  }
+  html[data-tone="ai"] {
+    --bg: #f3f4f8; --card-edge: #dde0ea; --card-shadow: none; --line: #dcdfe9;
+    --accent: #3a44b0; --bar: #a2a8bd; --bar-track: #e6e8f0; --sub: #545a6b;
+  }
+
+  /* 見本のための帯（ページの外） */
+  .mockbar { background: #fff; border-bottom: 1px solid #d8d4ce; font-family: var(--font); }
+  .mockbar-in { max-width: 600px; margin: 0 auto; padding: 10px 16px; display: grid; gap: 8px; }
+  .mockbar-k { font-size: 12px; font-weight: 700; color: #5c564f; letter-spacing: .06em; margin-right: 4px; }
+  .mock-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .mock-row button, .mock-row a {
+    min-height: 36px; padding: 0 12px; display: inline-flex; align-items: center;
+    border: 1px solid #8c8588; border-radius: 6px; background: #fff; color: #23201c;
+    font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer;
+  }
+  .mock-row button[aria-pressed="true"], .mock-row a[aria-current="page"] { background: #23201c; border-color: #23201c; color: #fff; }
+  .mock-row .sw { width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; border: 1px solid rgba(0,0,0,.15); }
+  .mock-row button[aria-pressed="true"] .sw { border-color: #fff; }
+  .mock-small { font-size: 12px; color: #6b655e; }
+</style>
+</head>
+<body data-product="test" data-product-param>
+<div class="mockbar"><div class="mockbar-in">
+  <div class="mock-row mock-tone" role="group" aria-label="色の案"><span class="mockbar-k">色の案</span>
+    <button type="button" data-tone="gray" aria-pressed="true"><span class="sw" style="background:#23201c"></span>グレー</button>
+    <button type="button" data-tone="terracotta" aria-pressed="false"><span class="sw" style="background:#b4472f"></span>テラコッタ</button>
+    <button type="button" data-tone="ai" aria-pressed="false"><span class="sw" style="background:#3a44b0"></span>藍</button>
+  </div>
+  <div class="mock-row" aria-label="画面"><span class="mockbar-k">画面</span>
+    <a href="./" id="mock-open">受付中</a>
+    <a href="./?product=test-closed" id="mock-closed">締切後</a>
+    <span class="mock-small">見本の帯です。本番のページには入りません</span>
+  </div>
+</div></div>
+<div class="mk-back"><div class="mk-in"><a href="../../" title="Youパパツールマーケット（ほかのツール）"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="1.5" y="1.5" width="19" height="19" rx="4" fill="#C2533C"/><path d="M6 15V7l3 5 3-5v8" fill="none" stroke="#FBEDD9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15.5" cy="15" r="1.2" fill="#FBEDD9"/></svg><span class="mk-t"><span class="mk-name">Youパパツールマーケット</span><span class="mk-sub">SNS Tools · 9 items</span></span></a></div></div>
+<main class="v-wrap" id="vote" aria-busy="true">
+  <div class="v-head"><span class="v-skel v-skel-title"></span><span class="v-skel v-skel-line"></span><span class="v-skel v-skel-line short"></span></div>
+  <div class="v-list"><div class="v-skel-row"></div><div class="v-skel-row"></div><div class="v-skel-row"></div></div>
+</main>
+<div data-mk-footer></div>
+<div class="v-toast" id="v-toast" role="status" aria-live="polite" hidden></div>
+<script>
+  (function () {
+    var root = document.documentElement, buttons = document.querySelectorAll('.mock-tone button');
+    var tones = [].map.call(buttons, function (b) { return b.dataset.tone; });
+    function set(tone) {
+      root.dataset.tone = tone;
+      [].forEach.call(buttons, function (b) { b.setAttribute('aria-pressed', String(b.dataset.tone === tone)); });
+      try { localStorage.setItem('vote-mock-tone', tone); } catch (e) {}
+    }
+    [].forEach.call(buttons, function (b) { b.addEventListener('click', function () { set(b.dataset.tone); }); });
+    var q = new URLSearchParams(location.search), saved = q.get('tone');
+    if (!saved) { try { saved = localStorage.getItem('vote-mock-tone'); } catch (e) {} }
+    set(tones.indexOf(saved) >= 0 ? saved : tones[0]);
+    var closed = q.get('product') === 'test-closed';
+    document.getElementById(closed ? 'mock-closed' : 'mock-open').setAttribute('aria-current', 'page');
+  })();
+</script>
+<script src="../vote.js?v=20261207"></script>
+<script src="../../assets/js/market-footer.js?v=20261101c"></script>
+<!--
+  Version History
+  ver1.0 (2026-12-07) - 新規。機能投票ページの見本（product test・?product=test-closed で締切後）。上の帯で色の案 3 つ（グレー／テラコッタ／藍）と画面を切り替える。
+                        帯は見本だけ。本番（vote/ttp2/）には入れない
+-->
+</body>
+</html>

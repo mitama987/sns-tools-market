@@ -1,0 +1,186 @@
+/* 機能投票ページ（vote/<製品>/）の見た目。製品に依らない共通部品。動きは vote.js
+   スマホ（LINE のアプリ内ブラウザ・幅 360px）が主役。押す所は 44px 以上・横スクロールなし */
+
+:root {
+  --ink: #23201c;
+  --sub: #5c564f;
+  --mute: #7d766e;
+  --line: #e3ded7;
+  --bg: #f4f3f1;
+  --card: #ffffff;
+  --card-edge: transparent;
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 4px 16px rgba(0, 0, 0, .06);
+  --accent: #23201c;      /* 選んだボタン・送る・残りの票の数 */
+  --on-accent: #ffffff;
+  --bar: #9a938b;         /* 票の棒（押すボタンと同じ色にしない） */
+  --bar-track: #ebe8e4;
+  --ok: #1f7a4a;
+  --err: #b3261e;
+  --font: "LINE Seed JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, sans-serif;
+  --num: "Inter", "LINE Seed JP", "Hiragino Sans", sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--font); font-size: 16px; line-height: 1.7; letter-spacing: .04em;
+  -webkit-font-smoothing: antialiased;
+  line-break: strict; overflow-wrap: anywhere;
+}
+button, textarea { font: inherit; letter-spacing: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.nw { display: inline-block; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* マーケットへ戻る帯（ttp2/ の手順書と同じ見た目） */
+.mk-back { background: #1F1B16; }
+.mk-back .mk-in { max-width: 600px; margin: 0 auto; height: 48px; padding: 0 12px; display: flex; align-items: center; justify-content: flex-end; }
+.mk-back a { display: inline-flex; align-items: center; gap: 8px; color: #fff; text-decoration: none; padding: 4px 6px; margin-right: -6px; border: 1px solid transparent; border-radius: 4px; min-height: 44px; }
+.mk-back a:hover { border-color: rgba(255, 255, 255, .6); }
+.mk-back a:focus-visible { outline-color: #fff; }
+.mk-back svg { width: 26px; height: 26px; flex-shrink: 0; display: block; }
+.mk-back .mk-t { display: flex; flex-direction: column; gap: 3px; line-height: 1; letter-spacing: 0; }
+.mk-back .mk-name { font-size: 16px; font-weight: 700; white-space: nowrap; }
+.mk-back .mk-sub { font-size: 9px; color: #D1D5DB; letter-spacing: .18em; text-transform: uppercase; white-space: nowrap; }
+
+/* 中身の枠 */
+.v-wrap { max-width: 600px; margin: 0 auto; padding: 28px 16px 56px; }
+
+/* 1) 見出し・一言・締切 */
+.v-head { padding: 0 4px 20px; }
+.v-title { margin: 0 0 10px; font-size: 24px; line-height: 1.4; font-weight: 700; letter-spacing: .02em; text-wrap: balance; font-feature-settings: "palt"; }
+.v-title span { display: inline-block; }
+.v-lead { margin: 0 0 12px; color: var(--sub); font-size: 15px; line-height: 1.75; text-wrap: pretty; }
+.v-due { margin: 0; display: flex; flex-wrap: wrap; column-gap: 2px; font-size: 14px; color: var(--ink); line-height: 1.6; }
+.v-due span { display: inline-block; }
+.v-due .v-due-left { font-weight: 700; }
+.v-num { font-family: var(--num); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+
+/* 2) 残りの票（スクロールしても上に残る） */
+.v-left {
+  position: sticky; top: 0; z-index: 20;
+  margin: 0 -16px; padding: 10px 20px;
+  background: var(--bg); border-bottom: 1px solid var(--line);
+  display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px;
+}
+.v-left-main { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.3; }
+.v-left-main .v-num { font-size: 30px; font-weight: 700; color: var(--accent); margin: 0 3px; vertical-align: -2px; }
+.v-left-note { grid-column: 1 / -1; margin: 2px 0 0; font-size: 13px; color: var(--sub); line-height: 1.6; min-height: 1.6em; }
+.v-left.is-full .v-left-note { color: var(--ink); font-weight: 700; }
+.v-pips { display: flex; gap: 6px; }
+.v-pip { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--accent); background: transparent; transition: background-color .15s; }
+.v-pip.is-used { background: var(--accent); }
+
+/* 3) 候補の一覧 */
+.v-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }
+.v-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 14px; row-gap: 4px;
+  background: var(--card); border: 1px solid var(--card-edge); border-radius: 12px; box-shadow: var(--card-shadow);
+  padding: 12px 12px 12px 16px;
+}
+.v-row.is-mine { box-shadow: inset 0 0 0 2px var(--accent), var(--card-shadow); }
+/* 名前は行の幅いっぱい（ボタンと並べると 1〜2 字で折れる）。棒・票の数・ボタンはその下に並べる */
+.v-name { grid-column: 1 / -1; display: block; font-size: 16px; font-weight: 700; line-height: 1.5; text-wrap: pretty; word-break: auto-phrase; }
+.v-rank { display: inline-block; min-width: 1.9em; margin-right: 4px; font-family: var(--num); font-weight: 700; color: var(--mute); letter-spacing: 0; }
+.v-meter { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.v-row.is-closed .v-meter { grid-column: 1 / -1; margin-top: 4px; }
+.v-track { height: 6px; border-radius: 3px; background: var(--bar-track); overflow: hidden; }
+.v-bar { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--bar); transition: width .25s ease; }
+.v-count { font-size: 13px; color: var(--sub); white-space: nowrap; min-width: 3.4em; text-align: right; }
+.v-count .v-num { font-size: 15px; font-weight: 600; color: var(--ink); margin-right: 1px; }
+.v-mine-tag { display: inline-block; margin-left: 6px; padding: 0 8px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 700; line-height: 1.7; vertical-align: 2px; letter-spacing: .04em; }
+
+.v-toggle {
+  min-width: 92px; min-height: 44px; padding: 0 14px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  border: 1.5px solid var(--ink); border-radius: 999px; background: var(--card); color: var(--ink);
+  font-size: 15px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  transition: background-color .12s, color .12s, border-color .12s;
+}
+.v-toggle svg { width: 16px; height: 16px; display: none; }
+.v-toggle[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.v-toggle[aria-pressed="true"] svg { display: block; }
+.v-toggle:disabled { border-color: var(--line); color: var(--mute); background: var(--bg); cursor: not-allowed; }
+@media (hover: hover) and (pointer: fine) {
+  .v-toggle:not(:disabled):not([aria-pressed="true"]):hover { background: var(--bg); }
+}
+
+/* 4) 作る順番の補足（ⓘ・押すと開く） */
+.v-info { margin: 14px 0 0; }
+.v-info-btn {
+  min-height: 44px; padding: 0 6px; margin-left: -6px;
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 0; background: transparent; color: var(--sub); font-size: 14px; cursor: pointer;
+}
+.v-info-btn svg { width: 18px; height: 18px; flex: none; }
+.v-info-btn[aria-expanded="true"] { color: var(--ink); }
+.v-info-pop { margin: 0 0 4px; padding: 10px 14px; border-left: 3px solid var(--bar); background: var(--card); border-radius: 0 8px 8px 0; font-size: 14px; line-height: 1.7; color: var(--ink); }
+
+/* 5) 追加の案 */
+.v-idea { margin-top: 32px; background: var(--card); border: 1px solid var(--card-edge); border-radius: 12px; box-shadow: var(--card-shadow); padding: 18px 16px 16px; }
+.v-idea-label { display: block; font-size: 17px; font-weight: 700; line-height: 1.5; }
+.v-idea-sub { margin: 2px 0 10px; font-size: 13px; color: var(--sub); line-height: 1.6; }
+.v-idea textarea {
+  display: block; width: 100%; min-height: 96px; padding: 10px 12px; resize: vertical;
+  border: 1.5px solid var(--line); border-radius: 10px; background: #fff; font-size: 16px; line-height: 1.6;
+}
+.v-idea textarea:focus-visible { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px var(--bar-track); }
+.v-idea-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.v-idea-counter { font-size: 13px; color: var(--mute); }
+.v-idea-counter.is-over { color: var(--err); font-weight: 700; }
+.v-send {
+  min-width: 112px; min-height: 48px; padding: 0 22px; border: 0; border-radius: 999px;
+  background: var(--accent); color: var(--on-accent); font-size: 16px; font-weight: 700; cursor: pointer;
+  touch-action: manipulation;
+}
+.v-send:disabled { background: var(--bar-track); color: var(--mute); cursor: not-allowed; }
+.v-idea-msg { margin: 10px 0 0; font-size: 14px; font-weight: 700; min-height: 0; }
+.v-idea-msg:empty { display: none; }
+.v-idea-msg.is-ok { color: var(--ok); }
+.v-idea-msg.is-err { color: var(--err); }
+
+/* 締切後 */
+.v-closed-note { margin: 0 -16px; padding: 14px 20px; background: var(--ink); color: #fff; font-size: 16px; font-weight: 700; text-align: center; letter-spacing: .06em; }
+
+/* 読み込み中・読み込めない */
+.v-skel { display: block; background: var(--bar-track); border-radius: 6px; }
+.v-skel-title { height: 30px; width: 80%; margin-bottom: 12px; }
+.v-skel-line { height: 16px; width: 92%; margin-bottom: 8px; }
+.v-skel-line.short { width: 55%; }
+.v-skel-row { height: 82px; border-radius: 12px; background: var(--card); box-shadow: var(--card-shadow); position: relative; overflow: hidden; }
+.v-skel-row::after { content: ""; position: absolute; left: 16px; top: 18px; width: 52%; height: 14px; border-radius: 4px; background: var(--bar-track); box-shadow: 0 28px 0 var(--bar-track); }
+@media (prefers-reduced-motion: no-preference) {
+  .v-skel, .v-skel-row::after { animation: v-pulse 1.4s ease-in-out infinite; }
+  @keyframes v-pulse { 50% { opacity: .55; } }
+}
+.v-error { margin: 8px 0 0; padding: 28px 20px; text-align: center; background: var(--card); border-radius: 12px; box-shadow: var(--card-shadow); }
+.v-error-title { margin: 0 0 6px; font-size: 17px; font-weight: 700; }
+.v-error-text { margin: 0 0 16px; font-size: 14px; color: var(--sub); }
+.v-retry { min-height: 48px; padding: 0 24px; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--card); font-size: 15px; font-weight: 700; cursor: pointer; }
+
+/* 共通フッターは本文の字間を受け継がない（ほかのページと同じ見た目に） */
+.mkf { letter-spacing: normal; }
+
+/* 失敗のお知らせ（画面の下に少し出す） */
+.v-toast {
+  position: fixed; left: 50%; bottom: 20px; z-index: 100; transform: translateX(-50%);
+  width: max-content; max-width: calc(100vw - 32px);
+  padding: 12px 18px; border-radius: 10px; background: var(--ink); color: #fff;
+  font-size: 14px; font-weight: 700; line-height: 1.6; box-shadow: 0 6px 20px rgba(0, 0, 0, .2);
+}
+.v-toast[hidden] { display: none; }
+
+@media (min-width: 720px) {
+  .v-wrap { padding-top: 44px; }
+  .v-title { font-size: 30px; }
+  .v-left { margin: 0; padding: 12px 16px; border-radius: 0 0 12px 12px; }
+  .v-closed-note { margin: 0; border-radius: 12px; }
+}
+
+/*
+Version History
+- ver1.0 (2026-12-07): 新規。見出し・締切・残りの票（上に残る）・候補の行（票の棒と「欲しい／選択中」）・ⓘ の補足・追加の案・締切後・読み込み中・読み込めない・失敗のお知らせ。
+                       色は変数にまとめ、見本（vote/mock/）では html[data-tone] で 3 案を差し替える
+*/
