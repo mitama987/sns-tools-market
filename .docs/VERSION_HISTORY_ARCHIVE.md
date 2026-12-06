@@ -1,5 +1,12 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-06 機能投票の GAS バックエンド（段 1/3・branch: `feature/vote`・main には未反映）
+- `gas/vote/` ver1.0（新規）: `Code.js`（doGet state／doPost vote・idea・ensureSheets_ で 4 タブと SEED・スクリプトロック）・`logic.js`（UUID v4・締切・表示と並び・上限・冪等・追加の案 1〜200 字／1 日 5 件・数式エスケープ）・`appsscript.json`（Asia/Tokyo・V8・匿名アクセス／自分で実行）・`.claspignore`（テストと README は送らない）・README
+- スプレッドシート「機能投票」にバインドしたスクリプトを clasp で作成・push・デプロイ（ID は `gas/vote/README.md`）
+- テスト `gas/vote/tests/vote.test.js`（node:vm＋インメモリのスタブ）31 件通過。本番確認用 `live_check.py`・`browser_check.py`
+- `.vercelignore` に `gas/` を追加
+- 本番の確かめは持ち主の初回承認（OAuth）待ち。承認前の /exec は 403
+
 ## 2026-12-06 TTP2 手順書: 期限切れ・要更新もカードの「再連携」で（branch: `docs/ttp2-reconnect`）
 - アプリ（TTP2 main `3d7ac3b`）で要更新・期限切れのカードに「再連携」が出て、無料版で 1 つつないでいてもつなぎ直せるようになったのに合わせた → main `3e3082a`
 - `scripts/ttp2_manual/pages/accounts.json` ver1.2: 分かれ道の図を「どちらもカードの「再連携」」に／期限切れのステップから「お問い合わせへ」を外し、無料版でも直せる・別のアカウントだと上限で止まる、に／流れ図を「カードの「再連携」」に／「残るもの」の別アカウントの行に無料版の注

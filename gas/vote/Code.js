@@ -4,6 +4,8 @@
  *   POST (text/plain JSON) {action:'vote', product, voter, option, on} | {action:'idea', product, voter, text}
  * All responses are JSON: {ok:true,...} or {ok:false, error:'<code>'}.
  * Pure rules live in logic.js.
+ *
+ * @OnlyCurrentDoc  (scope limited to the bound spreadsheet)
  */
 
 var SHEETS_ = { settings: '設定', options: '候補', votes: '票', ideas: '追加の案' };
