@@ -75,8 +75,9 @@ def main():
         srv.shutdown()
     print(json.dumps(res, ensure_ascii=False, indent=1))
     a, bb = res['A_get_state'], res['B_post_text_plain']
-    ok = (a.get('status') == 200 and json.loads(a['body']).get('ok') is True and
-          bb.get('status') == 200 and json.loads(bb['body']).get('ok') is True)
+    # body is cut to 300 chars in JS, so check the head instead of parsing it
+    ok = (a.get('status') == 200 and a.get('body', '').startswith('{"ok":true') and
+          bb.get('status') == 200 and bb.get('body', '').startswith('{"ok":true'))
     print('\nRESULT:', 'GET and text/plain POST readable from a page' if ok else 'FAILED')
     sys.exit(0 if ok else 1)
 
