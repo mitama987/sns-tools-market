@@ -334,7 +334,7 @@ POST_PAGES.update({
 
 
 POST_PAGES.update({
-    "/ttp2/billing/": (["billing-plan.png"], "/ttp2/help/"),
+    "/ttp2/billing/": (["billing-free.png", "billing-plan.png", "usage-free.png"], "/ttp2/help/"),
 })
 
 
