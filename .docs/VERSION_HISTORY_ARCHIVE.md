@@ -1,5 +1,17 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-07 機能投票のページ（段 2/3・見本・branch: `feature/vote`・main には未反映・未配備）
+- `vote/vote.css`・`vote/vote.js` ver1.0（新規・製品に依らない共通部品）: 見出し・締切（日本時間・あと N日 N時間）・残りの票（上に残る・3 つの丸）・候補の行（票の多い順に読み込み時だけ並べる・押しても動かない・「欲しい／選択中」・3 票で他を押せなくして「どれかを外すと選び直せます」）・ⓘ「作る順番について」・追加の案（200 字・文字数・「受け取りました！」・公開されない旨）・締切後（順位と票数のみ）・読み込み中・読み込めない→もう一度・失敗のお知らせ。押した時点で数を変え、返事で合わせる（順番に送る・失敗は戻す）。投票者 ID は localStorage `vote_voter_id`
+- `vote/ttp2/index.html` ver1.0（新規・product ttp2・noindex）
+- `vote/mock/index.html` ver1.0（新規・見本・product test／?product=test-closed）: 上の帯で色の案 3 つ（グレー／テラコッタ／藍）と画面（受付中／締切後）を切り替え
+
+## 2026-12-06 機能投票の GAS バックエンド（段 1/3・branch: `feature/vote`・main には未反映）
+- `gas/vote/` ver1.0（新規）: `Code.js`（doGet state／doPost vote・idea・ensureSheets_ で 4 タブと SEED・スクリプトロック）・`logic.js`（UUID v4・締切・表示と並び・上限・冪等・追加の案 1〜200 字／1 日 5 件・数式エスケープ）・`appsscript.json`（Asia/Tokyo・V8・匿名アクセス／自分で実行）・`.claspignore`（テストと README は送らない）・README
+- スプレッドシート「機能投票」にバインドしたスクリプトを clasp で作成・push・デプロイ（ID は `gas/vote/README.md`）
+- テスト `gas/vote/tests/vote.test.js`（node:vm＋インメモリのスタブ）31 件通過。本番確認用 `live_check.py`・`browser_check.py`
+- `.vercelignore` に `gas/` を追加
+- 本番の確かめは持ち主の初回承認（OAuth）待ち。承認前の /exec は 403
+
 ## 2026-12-06 TTP2 手順書: 期限切れ・要更新もカードの「再連携」で（branch: `docs/ttp2-reconnect`）
 - アプリ（TTP2 main `3d7ac3b`）で要更新・期限切れのカードに「再連携」が出て、無料版で 1 つつないでいてもつなぎ直せるようになったのに合わせた → main `3e3082a`
 - `scripts/ttp2_manual/pages/accounts.json` ver1.2: 分かれ道の図を「どちらもカードの「再連携」」に／期限切れのステップから「お問い合わせへ」を外し、無料版でも直せる・別のアカウントだと上限で止まる、に／流れ図を「カードの「再連携」」に／「残るもの」の別アカウントの行に無料版の注
@@ -272,3 +284,8 @@ Chrome実機での再現・APIバイセクトにより、公開時検証の仕�
 - （P5 の直し）操作動画の止め絵 3 枚（ttp2/video/regular-start.jpg・bulk-import.jpg・tree-create.jpg）を、各動画の最初のコマに差し替えた（寄せた途中のコマは右端が切れて見えたため。1280x800・70〜80KB）
 - 2026-12-06: TTP2 手順書の作り直し（feature/ttp2-manual-v2・fc522a8）を main に入れて本番へ。本番の確かめ: 9 ページ 200／絵 33・動画 3・止め絵 3 が 200 で手元とサイズ一致／アプリの /docs#tester-approval から /ttp2/#tester-approval に着く／古い目印 15 個が表どおり（#dashboard・#overview は /ttp2/ の先頭のまま）／375px の横はみ出し 0
 - 2026-12-06: TTP2 の旧手順書の残り（ttp2/styles.css・script.js・screenshots/ の 8 枚）を消した。新しい 9 ページは manual.css・manual.js・shots/ を使い、どこからも参照されていないのを grep で確かめた（ゆうさん OK）
+## 2026-12-07 機能投票ページ（vote/）を本番へ・色はテラコッタに決定
+- vote/vote.css ver1.1: 既定の色（:root）をテラコッタに（地 #fbf6ef・強い色 #b4472f・票の棒 砂色 #c9ae93・カードは影なしで縁 #ecdfd0）。本番のページは切り替えなしでこの色
+- vote/ttp2/index.html ver1.1: テラコッタ（vote.css の既定）。vote.css / vote.js の読み込みを ?v=20261207b に
+- vote/mock/index.html ver1.1: グレーの値を見本の中に移した（切り替えはそのまま動く）。.vercelignore に vote/mock/ を足し、見本は本番に出さない
+- .docs/vote-design.md ver1.0（新規）: 何か・URL・シート・候補の足し方（候補タブに 1 行）・ほかの製品で開く手順（設定 1 行＋候補の行＋vote/ttp2/index.html を写して data-product）
