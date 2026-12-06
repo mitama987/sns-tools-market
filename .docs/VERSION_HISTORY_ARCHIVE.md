@@ -1,5 +1,11 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-06 TTP2 手順書: 期限切れ・要更新もカードの「再連携」で（branch: `docs/ttp2-reconnect`）
+- アプリ（TTP2 main `3d7ac3b`）で要更新・期限切れのカードに「再連携」が出て、無料版で 1 つつないでいてもつなぎ直せるようになったのに合わせた → main `3e3082a`
+- `scripts/ttp2_manual/pages/accounts.json` ver1.2: 分かれ道の図を「どちらもカードの「再連携」」に／期限切れのステップから「お問い合わせへ」を外し、無料版でも直せる・別のアカウントだと上限で止まる、に／流れ図を「カードの「再連携」」に／「残るもの」の別アカウントの行に無料版の注
+- テスト `test_accounts_branches_reconnect_and_warns_on_disconnect` に「reconnect の節にお問い合わせが無い・図の 2 つとも「再連携」・無料版で 1 つ」を足した。64 件通過
+- 確かめ: 本番 `/ttp2/accounts/` 200・新しい文が出ている・「期限が切れたら…お問い合わせ」0 件
+
 ## 2026-11-29 XTP3 の英語ページの紹介動画を作り直した版に差し替え（branch: `fix/en-xtp3-video-v4`）
 - `en/xtp3/index.html` ver1.5: 埋め込みを `RY8p1YD9Prg`（5 場面目の文を No subscription にした版）へ。ファイルの中の変更メモの言い回しも直した
 - 確かめ: 本番で 200・埋め込みの ID・再生
