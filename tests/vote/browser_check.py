@@ -6,6 +6,8 @@
     --seed-closed                (test-closed) put counts into Redis first (needs --env), delete them afterwards
     --mock-closed                (test-closed, local) answer GET /api/vote with fixed counts in the browser instead
     --shot FILE                  full-page screenshot
+    --delay-api MS               hold every /api/vote answer MS ms in the browser (shows the list does not wait for counts
+                                 even when the API is fast in reality)
     --env FILE / --bypass SECRET as in live_check.py
 Uses an already installed Chromium. Do NOT run `playwright install` (it removes other projects' builds).
 """
@@ -27,6 +29,7 @@ ap.add_argument('--mock-closed', action='store_true')
 ap.add_argument('--shot')
 ap.add_argument('--env')
 ap.add_argument('--bypass', default=os.environ.get('VERCEL_BYPASS'))
+ap.add_argument('--delay-api', type=int, default=0)
 a = ap.parse_args()
 BASE = a.base.rstrip('/')
 fails = []
@@ -54,6 +57,16 @@ new MutationObserver(function () {
   if (!__t.counts && document.querySelector('.v-count .v-num')) __t.counts = performance.now();
 }).observe(document, { subtree: true, childList: true });
 """
+DELAY = """
+(function (ms) {
+  var f = window.fetch;
+  window.fetch = function (u, o) {
+    var p = f.apply(this, arguments);
+    if (String(u).indexOf('/api/vote') < 0) return p;
+    return p.then(function (r) { return new Promise(function (ok) { setTimeout(function () { ok(r); }, ms); }); });
+  };
+})(%d);
+"""
 
 with sync_playwright() as p:
     b = p.chromium.launch()
@@ -61,6 +74,8 @@ with sync_playwright() as p:
                         extra_http_headers={'x-vercel-protection-bypass': a.bypass} if a.bypass else {})
     page = ctx.new_page()
     page.add_init_script(TIMING)
+    if a.delay_api:
+        page.add_init_script(DELAY % a.delay_api)
     reqs = []
     page.on('request', lambda r: reqs.append(r.url))
     inflight = {'n': 0}
@@ -111,9 +126,14 @@ with sync_playwright() as p:
     api = page.evaluate("(() => { const e = performance.getEntriesByType('resource').filter(r => r.name.includes('/api/vote'))[0]; return e ? {start: e.startTime, end: e.responseEnd} : null; })()")
     print('timing ms: ttfb %.0f / numbered list %.0f / counts %.0f / api %s' % (
         nav['ttfb'], t['list'], t['counts'], ('%.0f→%.0f' % (api['start'], api['end'])) if api else '-'))
-    check('numbered list shown before counts', t['list'] < t['counts'])
-    if api:
-        check('numbered list shown before the API answered', t['list'] < api['end'], '%.0f < %.0f' % (t['list'], api['end']))
+    # The list never waits for counts. When the real API answers before the config (it is that fast),
+    # both appear in the same frame; --delay-api makes the order visible.
+    check('numbered list not later than counts', t['list'] <= t['counts'])
+    if a.delay_api:
+        check('with the API held %d ms: list shown first' % a.delay_api, t['counts'] - t['list'] >= a.delay_api * 0.5,
+              'gap %.0f ms' % (t['counts'] - t['list']))
+    elif api and api['end'] < t['list']:
+        print('note  API answered (%.0f) before the list was drawn (%.0f): same frame' % (api['end'], t['list']))
     check('no Google Fonts / GAS requests', not any(('fonts.g' in u) or ('script.google' in u) for u in reqs))
 
     nos = page.eval_on_selector_all('.v-no', 'els => els.map(e => e.textContent)')
@@ -177,4 +197,5 @@ print('\n%d failed' % len(fails) if fails else '\nall ok')
 sys.exit(1 if fails else 0)
 
 # Version History
+# ver2.1 (2026-12-07): 「一覧が数より先」の判定を「数より後にならない」に（本物の API は設定より先に返ることがある）。--delay-api を足した
 # ver2.0 (2026-12-07): 新規。360px で番号つき一覧が数より先に出る・押す／外す・3 票・締切後の並び・横はみ出し・Web フォントと GAS を読まない
