@@ -4,6 +4,13 @@
     "api/vote.js": {
       "includeFiles": "vote/config/**",
       "maxDuration": 10
+    },
+    "api/slot.js": {
+      "includeFiles": "slot/config/**",
+      "maxDuration": 10
     }
-  }
+  },
+  "redirects": [
+    { "source": "/slot/config/:path*", "destination": "/", "permanent": false }
+  ]
 }

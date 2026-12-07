@@ -497,6 +497,34 @@ test('stripeRest: 送る形（form・Bearer・版）と失敗の扱い', async (
   await assert.rejects(() => c.createPromotionCode({ coupon: 'x', code: 'y', expiresAt: 1, metadata: {} }), (e) => !String(e.message).includes(KEY));
 });
 
+/* ---------- scripts/slot/stripe-setup.js ---------- */
+test('setup: 既にあるクーポンの確かめ（金額・円・once・フル買切りだけ）', () => {
+  const { couponProblems } = require('../../scripts/slot/stripe-setup.js');
+  const prize = BASE.prizes[0];
+  const good = { amount_off: 20000, currency: 'jpy', duration: 'once', valid: true, applies_to: { products: ['prod_full'] } };
+  assert.deepEqual(couponProblems(good, prize, 'prod_full'), []);
+  assert.equal(couponProblems(Object.assign({}, good, { amount_off: 10000 }), prize, 'prod_full').length, 1);
+  assert.equal(couponProblems(Object.assign({}, good, { applies_to: null }), prize, 'prod_full').length, 1);
+  assert.equal(couponProblems(Object.assign({}, good, { applies_to: { products: ['prod_full', 'prod_base'] } }), prize, 'prod_full').length, 1);
+});
+
+test('setup: フル買切りの商品は Price の lookup_key で探す（GET の形）', async () => {
+  const { findProductId } = require('../../scripts/slot/stripe-setup.js');
+  const seen = [];
+  const api = S.stripeRest(KEY, async (url, init) => {
+    seen.push({ url, init });
+    return { ok: true, status: 200, json: async () => ({ data: [{ id: 'price_x', lookup_key: 'xtp3_full', product: 'prod_full', unit_amount: 30000 }] }) };
+  });
+  const r = await findProductId(api, 'xtp3_full');
+  assert.deepEqual(r, { productId: 'prod_full', priceId: 'price_x', amount: 30000 });
+  const u = new URL(seen[0].url);
+  assert.equal(u.pathname, '/v1/prices');
+  assert.equal(u.searchParams.get('lookup_keys[0]'), 'xtp3_full');
+  assert.equal(u.searchParams.get('active'), 'true');
+  assert.equal(seen[0].init.method, 'GET');
+  assert.equal(seen[0].init.body, undefined);
+});
+
 /*
 Version History
 - ver1.0 (2026-12-07): 新規
