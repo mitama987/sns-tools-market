@@ -324,3 +324,10 @@ Chrome実機での再現・APIバイセクトにより、公開時検証の仕�
 - tests/vote/vote.test.js ver2.1: 絵 10 件の大きさと重さ・確かめ用の設定には絵が無い（32 → 33 件）
 - .vercelignore: vote/mock-img/（見本）を本番に出さない
 - .docs/vote-design.md ver2.2: 候補の絵の節
+
+## 2026-12-07 投票ページ ver2.2 — 絵の解像度と候補の区切り（本番 922b794）
+- ゆうさん「解像度が荒い」「機能ごとの区切りがもっとわかるように」
+- scripts/vote_screens/render.py ver1.1: 2 倍で描いて 1280x720 WebP（q90・25〜53KB・120KB 未満）
+- vote/vote.js・vote/vote.css・vote/ttp2/index.html ver2.2（?v=20261207e）: 名前 → 絵 → 票の順・絵のある行に .has-fig（候補の間 26px・縁を濃く＋薄い影・名前 17px）
+- tests/vote/vote.test.js ver2.2: 絵は 1280x720・120KB 未満（33 件）
+- 本番の確かめ: API 10 回 61／245／469ms（最小／中央／最大）・360px で一覧 142〜146ms・票数 152〜156ms・1 枚目の絵 154〜157ms（配備直後の 1 回目だけ 3.4 秒＝キャッシュが空）・10 件とも絵つき・横はみ出し 0・ttp2 に 1 票付けて外して全部 0
