@@ -203,7 +203,55 @@ h1 .title{
 .flash.on{animation:flash .5s ease-out}
 @keyframes flash{0%{opacity:.45} 100%{opacity:0}}
 
+/* ── リーチの演出（XTP5 のカード演出にならって、ため＝光の段が上がる・前ぶれ・確定の白い光） ── */
+.machine{--tier:#cfd6de}
+.machine[data-tier="1"]{--tier:#cfd6de}
+.machine[data-tier="2"]{--tier:#3d8bff}
+.machine[data-tier="3"]{--tier:#ffcc33}
+.machine[data-tier="4"]{--tier:#b04dff}
+.machine[data-tier="5"]{--tier:#ffffff}
+.machine.fx{z-index:31}
+.cabinet{z-index:1}
+.lever{z-index:1}
+.scrim{position:fixed; inset:0; background:rgba(0,0,0,.84); opacity:0; pointer-events:none; transition:opacity .3s; z-index:30}
+.scrim.on{opacity:1}
+.aura,.rays{position:absolute; left:calc(50% - 15px); top:44%; aspect-ratio:1; border-radius:50%; pointer-events:none; z-index:0; opacity:0}
+.aura{width:150%; transform:translate(-50%,-50%) scale(.6); background:radial-gradient(closest-side, var(--tier) 0%, color-mix(in srgb, var(--tier) 45%, transparent) 40%, transparent 100%); transition:opacity .25s, transform .4s cubic-bezier(.2,1.5,.4,1)}
+.machine[data-tier] .aura{opacity:.9}
+.machine[data-tier="2"] .aura{transform:translate(-50%,-50%) scale(.75)}
+.machine[data-tier="3"] .aura{transform:translate(-50%,-50%) scale(.9)}
+.machine[data-tier="4"] .aura{transform:translate(-50%,-50%) scale(1.05)}
+.machine[data-tier="5"] .aura{transform:translate(-50%,-50%) scale(1.15); background:conic-gradient(#ff4d6d,#ffcc33,#5cff9d,#3dd6ff,#3d8bff,#b04dff,#ff4d6d); -webkit-mask-image:radial-gradient(closest-side,#000 25%,transparent 100%); mask-image:radial-gradient(closest-side,#000 25%,transparent 100%); animation:rotA 1.6s linear infinite}
+.rays{width:230%; transform:translate(-50%,-50%); background:repeating-conic-gradient(color-mix(in srgb, var(--tier) 75%, transparent) 0deg 5deg, transparent 5deg 15deg); -webkit-mask-image:radial-gradient(closest-side,#000 12%,transparent 72%); mask-image:radial-gradient(closest-side,#000 12%,transparent 72%); transition:opacity .3s}
+.machine[data-ray="1"] .rays.r1{opacity:.5; animation:rotA 7s linear infinite}
+.machine[data-ray="2"] .rays.r1{opacity:.85; animation:rotA 5s linear infinite}
+.machine[data-ray="3"] .rays.r1{opacity:1; animation:rotA 4s linear infinite}
+.machine[data-ray="3"] .rays.r2{opacity:.8; animation:rotA 6s linear infinite reverse; width:180%}
+@keyframes rotA{from{transform:translate(-50%,-50%) rotate(0)} to{transform:translate(-50%,-50%) rotate(360deg)}}
+.machine[data-state="reach"] .bulb{animation:chaseT .2s infinite}
+@keyframes chaseT{0%,60%,100%{background:var(--light-off); box-shadow:none} 20%{background:var(--tier); box-shadow:0 0 12px var(--tier)}}
+.cabinet.beat{animation:beat .32s cubic-bezier(.2,1.6,.4,1)}
+@keyframes beat{0%{transform:scale(1)} 35%{transform:scale(1.035)} 100%{transform:scale(1)}}
+.machine.shake .cabinet{animation:shake .42s}
+@keyframes shake{0%,100%{transform:translate(0)} 15%{transform:translate(-6px,2px) rotate(-.6deg)} 30%{transform:translate(6px,-2px) rotate(.6deg)} 45%{transform:translate(-4px,1px)} 60%{transform:translate(4px,-1px)} 80%{transform:translate(-2px,0)}}
+.reach{font-size:22px; padding:4px 18px; letter-spacing:.14em; background:var(--tier); color:#050403; border-radius:8px; white-space:nowrap; box-shadow:0 0 0 3px #050403, 0 0 24px var(--tier)}
+.machine[data-state="reach"] .reach{animation:none}
+.machine[data-tier="5"] .reach{background:linear-gradient(90deg,#ff4d6d,#ffcc33,#5cff9d,#3d8bff,#b04dff)}
+.reach.slam{animation:slam .38s cubic-bezier(.2,1.6,.4,1) !important}
+@keyframes slam{0%{transform:translate(-50%,-100%) scale(2.4); opacity:0} 60%{opacity:1} 100%{transform:translate(-50%,-100%) scale(1); opacity:1}}
+.reach.miss{opacity:1; background:#3a352c; color:#d8cdb8; box-shadow:0 0 0 3px #050403}
+.reel.focus{box-shadow:0 0 0 3px var(--tier), 0 0 22px var(--tier)}
+.streaks{position:absolute; inset:0; overflow:hidden; border-radius:14px; pointer-events:none; z-index:4}
+.streaks i{position:absolute; top:-60%; left:-70%; width:34%; height:220%; background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent); transform:rotate(22deg); opacity:0}
+.streaks.on i{animation:streak .5s ease-in forwards}
+.streaks.on i:nth-child(2){animation-delay:.16s}
+.streaks.on i:nth-child(3){animation-delay:.32s}
+@keyframes streak{0%{opacity:1; left:-70%} 100%{opacity:1; left:140%}}
+.machine.omen .bulb{animation:omenB .12s infinite !important}
+@keyframes omenB{0%,100%{background:#fff; box-shadow:0 0 12px #fff} 50%{background:var(--light-off); box-shadow:none}}
+
 @media (prefers-reduced-motion: reduce){
+  .aura,.rays,.streaks{display:none}
   .bulb{animation:none !important; background:var(--light) !important}
   .stamp.on div{animation:none; transform:none; opacity:1}
   .flash.on{animation:none}
@@ -238,8 +286,10 @@ h1 .title{
 
   <!-- スロットの機械 -->
   <div class="machine" id="machine" data-state="idle">
-    <div class="cabinet">
+    <div class="rays r1" aria-hidden="true"></div><div class="rays r2" aria-hidden="true"></div><div class="aura" aria-hidden="true"></div>
+    <div class="cabinet" id="cabinet">
       <div class="cabinet-inner">
+        <div class="streaks" id="streaks" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="marquee" aria-hidden="true" id="marquee"></div>
         <div class="logo"><b>XTP3 JACKPOT</b><span>YEAR-END 2026</span></div>
         <div class="reels" id="reels" style="--h:84px" aria-hidden="true">
@@ -247,7 +297,7 @@ h1 .title{
           <div class="reel"><div class="strip"></div></div>
           <div class="reel"><div class="strip"></div></div>
           <div class="payline"></div>
-          <div class="reach">リーチ！</div>
+          <div class="reach" id="reach">リーチ！</div>
         </div>
         <div class="stamp" id="stamp" aria-hidden="true"><div><span class="rank"></span><span class="off"></span></div></div>
       </div>
@@ -317,6 +367,7 @@ h1 .title{
 </main>
 </div>
 
+<div class="scrim" id="scrim"></div>
 <div class="flash" id="flash"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -401,33 +452,98 @@ h1 .title{
   };
   const errText = (e) => ERR[e] || '通信に失敗しました。少し待ってから、もう一度お試しください';
 
-  /* ── 抽選の結果 → 図柄 ── */
-  function faces(rank) {
-    if (rank) return [PRIZES[rank].sym, PRIZES[rank].sym, PRIZES[rank].sym];
+  /* ── 抽選の結果 → 演出の筋書き（図柄・リーチ・ためが何段まで上がるか・前ぶれ） ──
+     段（tier）は XTP5 のカード演出の★と同じ考え方: 1 銀 → 2 青 → 3 金 → 4 紫 → 5 虹（虹は 1位の確定）
+     はずれのリーチも段が上がる（紫まで行って外れることもある）。図柄は当たり線の 1 つ上で止まる＝おしい */
+  const pickW = (pairs) => { let r = Math.random(), a = 0; for (const [v, w] of pairs) { a += w; if (r < a) return v; } return pairs[pairs.length - 1][0]; };
+  function makePlan(rank) {
+    if (rank) {
+      const s = PRIZES[rank].sym;
+      const tier = rank === 1 ? 5 : rank === 2 ? pickW([[3, .35], [4, .65]]) : pickW([[2, .45], [3, .55]]);
+      const omen = rank === 1 || (rank === 2 && Math.random() < .25);
+      return { faces: [s, s, s], reach: true, tier, omen };
+    }
     const pick = () => SYMS[Math.floor(Math.random() * SYMS.length)];
-    if (Math.random() < .35) { const a = ['7', 'bar', 'star'][Math.floor(Math.random() * 3)]; let c; do c = pick(); while (c === a); return [a, a, c]; }
-    let a, b, c; do { a = pick(); b = pick(); c = pick(); } while (a === b); return [a, b, c];
+    if (Math.random() < .4) {
+      const a = pickW([['7', .3], ['bar', .35], ['star', .35]]);
+      const c = ORDERS[2][(ORDERS[2].indexOf(a) + 1) % PER_LOOP];   // a が当たり線の 1 つ上に来る図柄
+      const tier = pickW([[1, .4], [2, .35], [3, .18], [4, .07]]);
+      return { faces: [a, a, c], reach: true, tier, omen: tier >= 3 && Math.random() < .15 };
+    }
+    let a, b, c; do { a = pick(); b = pick(); c = pick(); } while (a === b);
+    return { faces: [a, b, c], reach: false, tier: 0, omen: false };
   }
+  const TIER_TEXT = { 1: 'リーチ！', 2: 'リーチ！', 3: 'チャンス！', 4: '激アツ！', 5: '超激アツ！！' };
+  const TIER_COLOR = { 1: '#cfd6de', 2: '#3d8bff', 3: '#ffcc33', 4: '#b04dff', 5: '#ffffff' };
+  const STEP = 430;          // ため 1 段の長さ（ms）
+  const REEL12 = [1300, 1750];
+  const SLOW = 1500;         // 段が上がりきってから 3 つ目が止まるまで
 
-  /* ── 音（WebAudio・既定はオフ） ── */
-  let sound = false, ac = null;
-  function tone(freq, dur, when = 0, type = 'square', vol = .06) {
+  /* ── 音（WebAudio で合成・既定はオフ。重い衝撃音は XTP5 の系統 D「映画の衝撃」にならって 3 層＋残響） ── */
+  let sound = false, ac = null, verb = null, bus = null;
+  function audio() {
+    if (ac) return ac;
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    bus = ac.createGain(); bus.gain.value = .9; bus.connect(ac.destination);
+    verb = ac.createConvolver();
+    const len = ac.sampleRate * 2.2, ir = ac.createBuffer(2, len, ac.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+    verb.buffer = ir;
+    const wet = ac.createGain(); wet.gain.value = .32; verb.connect(wet).connect(ac.destination);
+    return ac;
+  }
+  function tone(freq, dur, when = 0, type = 'square', vol = .06, wet = false) {
     if (!sound) return;
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    audio();
     const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + when;
     o.type = type; o.frequency.setValueAtTime(freq, t);
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + .02);
+    o.connect(g).connect(bus); if (wet) g.connect(verb);
+    o.start(t); o.stop(t + dur + .05);
   }
-  const jingle = (rank) => { const n = rank === 1 ? [523, 659, 784, 1047, 784, 1047, 1319] : rank === 2 ? [523, 659, 784, 1047] : [659, 880]; n.forEach((f, i) => tone(f, .18, i * .11, 'triangle', .09)); };
-  $('sound').addEventListener('click', (e) => { sound = !sound; e.currentTarget.setAttribute('aria-pressed', sound); e.currentTarget.textContent = `音：${sound ? 'オン' : 'オフ'}`; if (sound) tone(880, .08); });
+  function noise(dur, when, vol, from, to, wet = true) {
+    if (!sound) return;
+    audio();
+    const t = ac.currentTime + when, n = ac.createBufferSource(), len = Math.ceil(ac.sampleRate * dur);
+    const buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    n.buffer = buf;
+    const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + dur);
+    const g = ac.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    n.connect(f).connect(g).connect(bus); if (wet) g.connect(verb);
+    n.start(t); n.stop(t + dur);
+  }
+  function boom(when, vol) {   // 低い衝撃（60→32Hz）
+    if (!sound) return;
+    audio();
+    const t = ac.currentTime + when, o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(70, t); o.frequency.exponentialRampToValueAtTime(32, t + .9);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + 1.1);
+    o.connect(g).connect(bus); g.connect(verb); o.start(t); o.stop(t + 1.2);
+  }
+  const SFX = {
+    lever: () => { noise(.18, 0, .12, 3000, 400, false); tone(140, .12, 0, 'square', .05); },
+    stop: () => { tone(180, .07, 0, 'square', .08); noise(.05, 0, .06, 2500, 800, false); },
+    reach: () => { boom(0, .5); noise(.5, 0, .18, 6000, 300); tone(220, .4, 0, 'sawtooth', .05, true); },
+    tier: (k) => { const f = 262 * Math.pow(2, (k * 3) / 12); tone(f, .28, 0, 'sawtooth', .05, true); tone(f * 1.5, .28, .02, 'triangle', .05, true); noise(.25, 0, .05, 5000, 1200); },
+    omen: () => { [0, .16, .32].forEach((w) => noise(.3, w, .1, 9000, 2000)); tone(1760, .5, .1, 'sine', .04, true); },
+    win: (rank) => {
+      boom(0, rank === 1 ? .9 : .7); noise(.9, 0, rank === 1 ? .3 : .22, 8000, 200);
+      const notes = rank === 1 ? [523, 659, 784, 1047, 1319, 1568, 2093] : rank === 2 ? [523, 659, 784, 1047, 1319] : [659, 784, 1047];
+      notes.forEach((f, i) => { tone(f, .5, .08 + i * .09, 'triangle', .08, true); tone(f / 2, .5, .08 + i * .09, 'square', .025, true); });
+      if (rank === 1) [0, .25, .5].forEach((w) => { tone(1047, .9, 1 + w, 'triangle', .07, true); tone(1319, .9, 1 + w, 'triangle', .06, true); tone(1568, .9, 1 + w, 'triangle', .06, true); });
+    },
+    miss: () => { tone(330, .22, 0, 'triangle', .07); tone(247, .4, .18, 'triangle', .07); },
+  };
+  $('sound').addEventListener('click', (e) => { sound = !sound; e.currentTarget.setAttribute('aria-pressed', sound); e.currentTarget.textContent = `音：${sound ? 'オン' : 'オフ'}`; if (sound) { audio(); ac.resume && ac.resume(); tone(880, .08); } });
 
   /* ── リールを回す ── */
   function spinReel(i, sym, dur) {
     return new Promise((resolve) => {
       const target = ORDERS[i].indexOf(sym);
       const start = pos[i];
-      const minEnd = start + PER_LOOP * (8 + i * 3);
+      const loops = Math.max(8, Math.round(dur / 160)) + i;          // 長く回すほど周を増やす（最後まで速さを保つ）
+      const minEnd = start + PER_LOOP * loops;
       let end = minEnd - (minEnd % PER_LOOP) + target; if (end < minEnd) end += PER_LOOP;
       if (reduce || !dur) { pos[i] = end % PER_LOOP + PER_LOOP * 2; place(i, pos[i]); return resolve(); }
       const h = H(), t0 = performance.now();
@@ -442,9 +558,38 @@ h1 .title{
         if (t > .82) strips[i].classList.remove('fast');
         const tk = Math.floor(cur); if (tk !== lastTick && t > .75) { lastTick = tk; tone(1400, .02, 0, 'square', .02); }
         if (t < 1) requestAnimationFrame(frame);
-        else { pos[i] = end % PER_LOOP + PER_LOOP * 2; place(i, pos[i]); tone(220, .06, 0, 'square', .08); resolve(); }
+        else { pos[i] = end % PER_LOOP + PER_LOOP * 2; place(i, pos[i]); SFX.stop(); resolve(); }
       })(t0);
     });
+  }
+
+  /* ── 演出の部品 ── */
+  const cabinet = $('cabinet'), reachEl = $('reach'), scrim = $('scrim');
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const retrigger = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+  function omen() {
+    machine.classList.add('omen'); retrigger($('streaks'), 'on'); SFX.omen();
+    setTimeout(() => { machine.classList.remove('omen'); $('streaks').classList.remove('on'); }, 1000);
+  }
+  function setTier(k) {
+    machine.dataset.tier = k;
+    machine.dataset.ray = k >= 5 ? 3 : k >= 4 ? 2 : k >= 3 ? 1 : 0;
+    reachEl.textContent = TIER_TEXT[k];
+    retrigger(reachEl, 'slam'); retrigger(cabinet, 'beat');
+    SFX.tier(k);
+    if (k >= 4) gather(k >= 5 ? 70 : 40, TIER_COLOR[k]);
+  }
+  async function reachShow(plan) {
+    machine.classList.add('fx'); scrim.classList.add('on');
+    machine.dataset.state = 'reach'; reelEls[2].classList.add('focus');
+    reachEl.classList.remove('miss');
+    retrigger(machine, 'shake'); SFX.reach();
+    for (let k = 1; k <= plan.tier; k++) { setTier(k); await wait(STEP); }
+  }
+  function reachClear() {
+    scrim.classList.remove('on'); machine.classList.remove('fx', 'shake');
+    delete machine.dataset.tier; delete machine.dataset.ray;
+    reelEls[2].classList.remove('focus'); reachEl.classList.remove('slam', 'miss');
   }
 
   async function spin() {
@@ -455,7 +600,10 @@ h1 .title{
     lever.classList.add('pulled'); setTimeout(() => lever.classList.remove('pulled'), 260);
     msg.textContent = ''; reelEls.forEach((r) => r.classList.remove('hit'));
     $('stamp').classList.remove('on');
-    machine.dataset.state = 'spin'; tone(330, .1, 0, 'sawtooth', .04);
+    const mr = machine.getBoundingClientRect();   // 当たりのあとクーポン欄へ下がっているので、機械を画面に戻す
+    if (mr.top < 0 || mr.bottom > innerHeight) machine.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    if (sound) { audio(); ac.resume && ac.resume(); }
+    SFX.lever();
 
     let j;
     try { j = await api('POST', { action: 'spin', player }); } catch (e) { j = { ok: false, error: 'network' }; }
@@ -464,30 +612,35 @@ h1 .title{
       busy = false; render(); return;
     }
     const prevBest = st.best;
-    absorb(j);
-    const f = faces(j.rank);
-    await Promise.all([spinReel(0, f[0], 1300), spinReel(1, f[1], 1750)]);
-    if (f[0] === f[1] && ['7', 'bar', 'star'].includes(f[0])) {
-      machine.dataset.state = 'reach';
-      [0, .12, .24, .36].forEach((w, k) => tone(440 + k * 110, .1, w, 'square', .05));
-      await spinReel(2, f[2], 3200);
-    } else {
-      await spinReel(2, f[2], 1000);
-    }
-    if (j.rank) win(j, prevBest); else lose();
+    absorb(j); render();
+    const plan = makePlan(j.rank), f = plan.faces;
+    machine.dataset.state = 'spin';
+    if (plan.omen && !reduce) omen();
+    const third = plan.reach ? REEL12[1] + plan.tier * STEP + SLOW : 2200;
+    const r3 = spinReel(2, f[2], reduce ? 0 : third);
+    await Promise.all([spinReel(0, f[0], reduce ? 0 : REEL12[0]), spinReel(1, f[1], reduce ? 0 : REEL12[1])]);
+    if (plan.reach && !reduce) await reachShow(plan);
+    await r3;
+    if (j.rank) win(j, prevBest, plan); else lose(plan);
     busy = false; render();
   }
 
-  function win(j, prevBest) {
+  function win(j, prevBest, plan) {
     const p = PRIZES[j.rank];
     machine.dataset.state = 'win';
+    if (!reduce) machine.dataset.ray = j.rank === 1 ? 3 : j.rank === 2 ? 2 : 1;
     reelEls.forEach((r) => r.classList.add('hit'));
     const stamp = $('stamp');
     stamp.querySelector('.rank').textContent = `${p.label} 当たり！`;
     stamp.querySelector('.off').innerHTML = `${p.off.toLocaleString()}<small>円引き</small>`;
     stamp.classList.add('on');
-    if (!reduce) { $('flash').classList.remove('on'); void $('flash').offsetWidth; $('flash').classList.add('on'); burst(j.rank === 1 ? 220 : j.rank === 2 ? 120 : 60); }
-    jingle(j.rank);
+    if (!reduce) {
+      const fl = $('flash'); fl.style.background = j.rank === 1 ? '#ffffff' : TIER_COLOR[plan.tier] || 'var(--win)';
+      retrigger(fl, 'on'); retrigger(machine, 'shake');
+      burst(j.rank === 1 ? 240 : j.rank === 2 ? 140 : 70);
+      if (j.rank === 1) rain(2600);
+    }
+    SFX.win(j.rank);
     let prevNote = '';
     if (j.kept) {
       const b = st.best && PRIZES[st.best.rank];
@@ -498,12 +651,17 @@ h1 .title{
       msg.textContent = `${p.label}！ ${p.off.toLocaleString()}円引きのクーポンが出ました`;
     }
     showTicket(prevNote, true);
-    setTimeout(() => { if (machine.dataset.state === 'win') machine.dataset.state = 'idle'; stamp.classList.remove('on'); }, 2600);
+    setTimeout(() => { reachClear(); if (machine.dataset.state === 'win') machine.dataset.state = 'idle'; stamp.classList.remove('on'); }, j.rank === 1 ? 3200 : 2600);
   }
-  function lose() {
-    const reach = machine.dataset.state === 'reach';
-    machine.dataset.state = 'idle';
-    msg.textContent = reach ? 'おしい！ リーチでした' : (st.left > 0 ? 'はずれ… もう1回いける！' : 'はずれ… また明日0時から回せます');
+  function lose(plan) {
+    if (plan.reach && !reduce) {
+      reachEl.textContent = 'おしい…'; reachEl.classList.remove('slam'); reachEl.classList.add('miss');
+      delete machine.dataset.ray; machine.dataset.tier = 1; SFX.miss();
+      setTimeout(() => { reachClear(); machine.dataset.state = 'idle'; }, 900);
+    } else {
+      machine.dataset.state = 'idle';
+    }
+    msg.textContent = plan.reach ? 'おしい！ リーチでした' : (st.left > 0 ? 'はずれ… もう1回いける！' : 'はずれ… また明日0時から回せます');
   }
 
   /* ── クーポンの表示 ── */
@@ -554,27 +712,60 @@ h1 .title{
   spinBtn.addEventListener('click', spin);
   lever.addEventListener('click', spin);
 
-  /* ── 紙吹雪とコイン ── */
+  /* ── 紙吹雪・コイン・集まる光の粒（canvas） ── */
   const cv = $('fx'), cx = cv.getContext('2d'); let parts = [], raf = 0;
   function size() { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; }
   size(); addEventListener('resize', () => { size(); pos.forEach((p, i) => place(i, p)); });
-  function burst(n) {
+  const center = () => { const r = $('reels').getBoundingClientRect(); return { x: (r.left + r.width / 2) * devicePixelRatio, y: (r.top + r.height / 2) * devicePixelRatio }; };
+  function colors() {
     const css = getComputedStyle(document.documentElement);
-    const cols = [css.getPropertyValue('--metal1'), css.getPropertyValue('--metal2'), css.getPropertyValue('--seven'), '#ffffff'];
-    const r = $('reels').getBoundingClientRect();
-    for (let i = 0; i < n; i++) parts.push({
-      x: (r.left + r.width / 2) * devicePixelRatio, y: (r.top + r.height / 2) * devicePixelRatio,
-      vx: (Math.random() - .5) * 26 * devicePixelRatio, vy: (-Math.random() * 22 - 6) * devicePixelRatio,
-      s: (4 + Math.random() * 6) * devicePixelRatio, rot: Math.random() * 6, vr: (Math.random() - .5) * .4,
-      c: cols[i % cols.length].trim(), coin: i % 3 === 0, life: 0,
-    });
-    if (!raf) raf = requestAnimationFrame(step);
+    return [css.getPropertyValue('--metal1'), css.getPropertyValue('--metal2'), css.getPropertyValue('--seven'), '#ffffff'].map((c) => c.trim());
   }
+  function burst(n) {
+    const cols = colors(), c = center(), k = devicePixelRatio;
+    for (let i = 0; i < n; i++) parts.push({
+      x: c.x, y: c.y, vx: (Math.random() - .5) * 26 * k, vy: (-Math.random() * 22 - 6) * k, g: .55 * k,
+      s: (4 + Math.random() * 6) * k, rot: Math.random() * 6, vr: (Math.random() - .5) * .4,
+      c: cols[i % cols.length], coin: i % 3 === 0, life: 0, max: 260,
+    });
+    loop();
+  }
+  function rain(ms) {   // 1位: 上からコインが降り続ける
+    const cols = colors(), k = devicePixelRatio, until = performance.now() + ms;
+    (function drop() {
+      for (let i = 0; i < 6; i++) parts.push({
+        x: Math.random() * cv.width, y: -20 * k, vx: (Math.random() - .5) * 2 * k, vy: (2 + Math.random() * 4) * k, g: .18 * k,
+        s: (5 + Math.random() * 5) * k, rot: Math.random() * 6, vr: (Math.random() - .5) * .3,
+        c: cols[i % 2], coin: true, life: 0, max: 400,
+      });
+      loop();
+      if (performance.now() < until) setTimeout(drop, 70);
+    })();
+  }
+  function gather(n, color) {   // 紫・虹の段: 外から光の粒が集まってくる
+    const c = center(), k = devicePixelRatio;
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, d = (220 + Math.random() * 200) * k;
+      parts.push({ x: c.x + Math.cos(a) * d, y: c.y + Math.sin(a) * d, tx: c.x, ty: c.y, t: 0, dur: 26 + Math.random() * 14, s: (2 + Math.random() * 3) * k, c: color, spark: true, life: 0, max: 60 });
+    }
+    loop();
+  }
+  function loop() { if (!raf) raf = requestAnimationFrame(step); }
   function step() {
     cx.clearRect(0, 0, cv.width, cv.height);
-    parts = parts.filter((p) => p.y < cv.height + 40 && p.life < 260);
+    parts = parts.filter((p) => p.life < p.max && p.y < cv.height + 60);
     for (const p of parts) {
-      p.life++; p.vy += .55 * devicePixelRatio; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      p.life++;
+      if (p.spark) {
+        p.t = Math.min(1, p.t + 1 / p.dur);
+        const e = p.t * p.t;
+        const x = p.x + (p.tx - p.x) * e, y = p.y + (p.ty - p.y) * e;
+        if (p.t >= 1) { p.life = p.max; continue; }
+        cx.globalAlpha = Math.min(1, p.t * 3); cx.fillStyle = p.c;
+        cx.beginPath(); cx.arc(x, y, p.s, 0, Math.PI * 2); cx.fill(); cx.globalAlpha = 1;
+        continue;
+      }
+      p.vy += p.g; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
       cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot); cx.fillStyle = p.c;
       if (p.coin) { cx.beginPath(); cx.ellipse(0, 0, p.s, p.s * Math.abs(Math.cos(p.rot * 2)) + 1, 0, 0, Math.PI * 2); cx.fill(); }
       else cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
@@ -603,6 +794,7 @@ h1 .title{
 </html>
 <!--
 Version History
+- ver1.1 (2026-12-07): リーチの演出を XTP5 のカード演出にならって作り直し（暗転・ため＝光の段が銀→青→金→紫→虹に上がる・札が リーチ→チャンス→激アツ→超激アツ・放射・集まる光の粒・1位の前ぶれ＝光の筋 3 本・はずれは 1 つ上で止まる・3 つ目のリールも最初から回す・効果音を 3 層の衝撃＋残響に）
 - ver1.0 (2026-12-07): 本番用。色は金に決定・見本の帯と色の切り替えを外した・抽選を /api/slot（サーバー）に・期間を 12/10（木）23:59 までに・マーケット共通フッターと ref.js（流入元）を入れた
 - ver0.1 (2026-12-07): 動く見本（年末大感謝祭クーポンスロット）。抽選はブラウザ内の仮のもの・色の案 3 つ（金／赤／銀）・結果を決めて回せる見本の帯つき
 -->
