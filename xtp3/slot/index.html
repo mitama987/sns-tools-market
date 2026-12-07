@@ -53,12 +53,13 @@ h1{margin:0; text-align:center; line-height:1.15}
 h1 .kicker{display:block; font-size:14px; font-weight:700; color:var(--mute); letter-spacing:.2em; margin-bottom:6px}
 h1 .title{
   display:block; font-size:clamp(40px, 12vw, 56px); font-weight:900; letter-spacing:.04em;
-  background:linear-gradient(180deg,var(--metal1) 0%,var(--metal2) 55%,var(--metal3) 100%);
+  background:linear-gradient(180deg,#ff6a6f 0%,var(--seven) 50%,#8e0f1a 100%);
   -webkit-background-clip:text; background-clip:text; color:transparent;
 }
 .headline{text-align:center; margin:10px 0 4px}
 .headline .upto{font-size:15px; font-weight:700; color:var(--ink)}
-.headline .big{font-family:"Barlow Condensed",sans-serif; font-weight:800; font-style:italic; font-size:clamp(56px, 18vw, 80px); line-height:1; color:var(--seven); letter-spacing:-.01em}
+.headline .big{font-family:"Barlow Condensed",sans-serif; font-weight:800; font-style:italic; font-size:clamp(56px, 18vw, 80px); line-height:1.05; letter-spacing:-.01em; padding:0 .06em;
+  background:linear-gradient(180deg,var(--metal1) 0%,var(--metal2) 55%,var(--metal3) 100%); -webkit-background-clip:text; background-clip:text; color:transparent}
 .headline .yen{font-size:.45em; font-style:normal; font-family:"Noto Sans JP",sans-serif; font-weight:900; margin-left:2px}
 .lead{text-align:center; margin:6px 0 0; font-size:15px; text-wrap:balance}
 .facts{display:flex; justify-content:center; gap:6px 14px; flex-wrap:wrap; margin:14px 0 0; padding:0; list-style:none; font-size:13px; color:var(--mute)}
@@ -155,8 +156,15 @@ h1 .title{
 .code-row{display:grid; gap:8px; margin:4px 0 0}
 .code{flex:1; min-width:0; font-family:"Barlow Condensed",monospace; font-weight:700; font-size:26px; letter-spacing:.04em; padding:8px 12px; border:2px dashed var(--metal2); border-radius:10px; background:#000; color:var(--metal1); white-space:nowrap; line-height:1.3; text-align:center}
 .copy{min-height:48px; border-radius:10px; border:1px solid var(--metal2); background:transparent; color:var(--metal1); font-weight:700; cursor:pointer}
-.expire{margin:10px 0 0; font-size:14px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 12px}
-.expire .num{font-size:18px}
+.expire{margin:16px 0 0; padding:14px 14px 12px; border-radius:12px; background:rgba(229,51,63,.12); border:1px solid rgba(229,51,63,.55); text-align:center}
+.expire .lbl{display:block; font-size:13px; font-weight:900; color:#ff8a90; letter-spacing:.1em}
+.expire .count{display:inline-block; font-family:"Barlow Condensed",sans-serif; font-weight:800; font-size:48px; line-height:1.05; color:#ff4b55; font-variant-numeric:tabular-nums; letter-spacing:.02em}
+.expire .count.tickp{animation:tickp .5s ease-out}
+@keyframes tickp{0%{transform:scale(1.07)} 100%{transform:scale(1)}}
+.expire .bar{height:6px; border-radius:3px; background:rgba(255,255,255,.1); overflow:hidden; margin:8px 0 8px}
+.expire .bar i{display:block; height:100%; width:100%; background:linear-gradient(90deg,#ff4b55,#ffb02e); transform-origin:left; transition:transform 1s linear}
+.expire .until{font-size:13px; color:var(--mute)}
+.expire .until .num{color:var(--ink); font-size:15px}
 .price{display:flex; align-items:baseline; justify-content:center; gap:10px; margin:16px 0 8px}
 .price s{color:var(--mute); font-size:15px}
 .price strong{font-family:"Barlow Condensed",sans-serif; font-weight:800; font-size:44px; line-height:1; color:var(--ink)}
@@ -167,8 +175,16 @@ h1 .title{
 
 /* ── 見出しつきの区切り ── */
 .sec{margin:34px 0 0}
-.sec h2{font-size:18px; font-weight:900; margin:0 0 12px; display:flex; align-items:center; gap:10px}
-.sec h2::before{content:""; width:4px; height:18px; border-radius:2px; background:var(--metal2)}
+.folds{margin:30px 0 0; border-top:1px solid var(--line)}
+.fold{border-bottom:1px solid var(--line)}
+.fold summary{list-style:none; cursor:pointer; min-height:52px; display:flex; align-items:center; gap:10px; font-size:16px; font-weight:900}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary::before{content:""; width:4px; height:16px; border-radius:2px; background:var(--metal2)}
+.fold summary::after{content:""; margin-left:auto; width:9px; height:9px; border-right:2px solid var(--mute); border-bottom:2px solid var(--mute); transform:rotate(45deg); transition:transform .2s; margin-right:6px}
+.fold[open] summary::after{transform:rotate(-135deg)}
+.fold > :not(summary){margin:0 0 16px}
+.stockline{margin:8px 0 0; font-size:14px; font-weight:700; text-align:center; color:var(--metal1)}
+.stockline .num{font-size:20px; color:#ff4b55; margin:0 2px}
 
 /* 賞の一覧 */
 .prizes{list-style:none; margin:0; padding:0; border:1px solid var(--line); border-radius:14px; overflow:hidden}
@@ -315,6 +331,7 @@ h1 .title{
       <b class="num" id="leftNum" style="font-size:18px">3</b><span>回</span>
       <button class="sound" id="sound" type="button" aria-pressed="false">音：オフ</button>
     </div>
+    <p class="stockline" id="stockline"></p>
     <p class="msg" id="msg" role="status" aria-live="polite"></p>
   </div>
 
@@ -330,7 +347,12 @@ h1 .title{
         <div class="code" id="tCode">NENMATSU-1-XXXXXX</div>
         <button class="copy" id="copy" type="button">コードをコピー</button>
       </div>
-      <p class="expire"><span class="nw">使える期限 <span class="num" id="tUntil">12/13 14:05</span> まで</span><span class="nw">残り <span class="num" id="tLeft">71:59:59</span></span></p>
+      <div class="expire">
+        <span class="lbl">このクーポンが使えるのは あと</span>
+        <span class="count" id="tLeft">71:59:59</span>
+        <div class="bar" aria-hidden="true"><i id="tBar"></i></div>
+        <span class="until"><span class="num" id="tUntil">12/13 14:05</span> で使えなくなります</span>
+      </div>
       <div class="price"><s class="nw">通常 ¥30,000</s><strong id="tPrice">¥10,000<small>（税込）</small></strong></div>
       <a class="buy" id="buy" href="https://stripe-webhook-r260221-01.web.app/api/buy/xtp3_full">このクーポンでフル買切を買う</a>
       <p class="note">購入画面の「プロモーションコードを追加」にコードを貼ってください</p>
@@ -338,22 +360,23 @@ h1 .title{
     </div>
   </section>
 
-  <section class="sec" aria-labelledby="hPrize">
-    <h2 id="hPrize">賞の一覧</h2>
+  <div class="folds">
+  <details class="fold">
+    <summary>賞の一覧</summary>
     <ul class="prizes" id="prizes"></ul>
-  </section>
+  </details>
 
-  <section class="sec" aria-labelledby="hHow">
-    <h2 id="hHow">使い方</h2>
+  <details class="fold">
+    <summary>使い方</summary>
     <ol class="steps">
       <li><span>スロットを回す（1日3回まで・毎日0時に戻ります）</span></li>
       <li><span>当たったらクーポンコードをコピー</span></li>
       <li><span>「このクーポンでフル買切を買う」から、購入画面の「プロモーションコードを追加」に貼る</span></li>
     </ol>
-  </section>
+  </details>
 
-  <section class="sec" aria-labelledby="hRule">
-    <h2 id="hRule">決まり</h2>
+  <details class="fold">
+    <summary>決まり</summary>
     <ul class="rules">
       <li>期間は 2026/12/10（木）23:59 までです</li>
       <li>クーポンはフル買切プランだけに使えます（1回限り・ほかのクーポンとの併用不可）</li>
@@ -362,7 +385,8 @@ h1 .title{
       <li>何度当たっても、残るのはいちばん上の賞1枚です。上の賞が出ると、前のコードは使えなくなります</li>
       <li>XTP3 オプチャ参加者さま限定の企画です。URL やコードの転載はご遠慮ください</li>
     </ul>
-  </section>
+  </details>
+  </div>
 
 </main>
 </div>
@@ -479,8 +503,10 @@ h1 .title{
   const REEL12 = [1300, 1750];
   const SLOW = 1500;         // 段が上がりきってから 3 つ目が止まるまで
 
-  /* ── 音（WebAudio で合成・既定はオフ。重い衝撃音は XTP5 の系統 D「映画の衝撃」にならって 3 層＋残響） ── */
-  let sound = false, ac = null, verb = null, bus = null;
+  /* ── 音（WebAudio で合成・既定はオン＝2026-12-07 ゆうさん。端末ごとに覚える。重い衝撃音は XTP5 の系統 D「映画の衝撃」にならって 3 層＋残響） ── */
+  const SKEY = 'xtp3slot-sound';
+  let sound = true, ac = null, verb = null, bus = null;
+  try { sound = localStorage.getItem(SKEY) !== '0'; } catch (e) { /* 保存できない端末 */ }
   function audio() {
     if (ac) return ac;
     ac = new (window.AudioContext || window.webkitAudioContext)();
@@ -535,7 +561,78 @@ h1 .title{
     },
     miss: () => { tone(330, .22, 0, 'triangle', .07); tone(247, .4, .18, 'triangle', .07); },
   };
-  $('sound').addEventListener('click', (e) => { sound = !sound; e.currentTarget.setAttribute('aria-pressed', sound); e.currentTarget.textContent = `音：${sound ? 'オン' : 'オフ'}`; if (sound) { audio(); ac.resume && ac.resume(); tone(880, .08); } });
+  /* ── リールの間の音楽（WebAudio で合成した 4 小節のループ・素材ファイルなし） ──
+     回っている間: 140bpm のカジノ風（キック＋ハイハット＋ベース＋16 分のアルペジオ・Am→F→G→E）
+     リーチの間: 172bpm・根音の刻み＋上がるアルペジオ。段が上がるたびに 2 半音ずつ上へ（ため）
+     止まったら 0.2 秒で消して、当たり・はずれの音に渡す */
+  const MUSIC = (() => {
+    let timer = 0, gain = null, step = 0, nextT = 0, bpm = 140, mode = 'run', shift = 0;
+    const CH = [[57, 60, 64], [53, 57, 60], [55, 59, 62], [52, 56, 59]];
+    const hz = (n) => 440 * Math.pow(2, (n - 69) / 12);
+    function note(freq, t, dur, type, vol) {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g).connect(gain); o.start(t); o.stop(t + dur + .02);
+    }
+    let hatBuf = null;
+    function hat(t, vol) {
+      if (!hatBuf) { const len = Math.ceil(ac.sampleRate * .04); hatBuf = ac.createBuffer(1, len, ac.sampleRate); const d = hatBuf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; }
+      const n = ac.createBufferSource(); n.buffer = hatBuf;
+      const f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 7000;
+      const g = ac.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + .04);
+      n.connect(f).connect(g).connect(gain); n.start(t); n.stop(t + .05);
+    }
+    function kick(t) {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + .12);
+      g.gain.setValueAtTime(.55, t); g.gain.exponentialRampToValueAtTime(.0001, t + .2);
+      o.connect(g).connect(gain); o.start(t); o.stop(t + .22);
+    }
+    function schedule(t, s) {
+      const six = 60 / bpm / 4, i = s % 16;
+      if (mode === 'run') {
+        const ch = CH[Math.floor(s / 16) % 4];
+        if (i % 4 === 0) kick(t);
+        if (i % 4 === 2) hat(t, .12);
+        if (i % 2 === 0) note(hz(ch[0] - 24 + (i % 8 === 4 ? 12 : 0)), t, six * 1.8, 'square', .06);
+        note(hz(ch[i % 3] + 12 + (i >= 8 ? 12 : 0)), t, six * .9, 'triangle', .055);
+      } else {
+        const root = 57 + shift;
+        if (i % 4 === 0) kick(t);
+        hat(t, i % 2 ? .05 : .1);
+        note(hz(root - 24), t, six * .9, 'sawtooth', .05);
+        note(hz(root + [0, 3, 7, 12][i % 4] + 12), t, six * .8, 'square', .04);
+      }
+    }
+    function pump() { while (nextT < ac.currentTime + .12) { schedule(nextT, step++); nextT += 60 / bpm / 4; } }
+    function mark(on) { document.documentElement.dataset.music = on ? 'on' : 'off'; }
+    return {
+      start() {
+        if (!sound || timer) return;
+        audio(); gain = ac.createGain(); gain.gain.value = .5; gain.connect(bus);
+        step = 0; bpm = 140; mode = 'run'; shift = 0; nextT = ac.currentTime + .05;
+        pump(); timer = setInterval(pump, 25); mark(true);
+      },
+      reach() { if (timer) { mode = 'reach'; bpm = 172; shift = 0; } },
+      tier(k) { if (timer) shift = (k - 1) * 2; },
+      stop() {
+        if (!timer) return;
+        clearInterval(timer); timer = 0; mark(false);
+        const g = gain, t = ac.currentTime;
+        g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + .2);
+        setTimeout(() => g.disconnect(), 400);
+      },
+    };
+  })();
+  function setSound(on) {
+    sound = on;
+    try { localStorage.setItem(SKEY, on ? '1' : '0'); } catch (e) { /* 保存できない端末 */ }
+    const b = $('sound'); b.setAttribute('aria-pressed', on); b.textContent = `音：${on ? 'オン' : 'オフ'}`;
+    if (!on) MUSIC.stop();
+  }
+  $('sound').addEventListener('click', () => { setSound(!sound); if (sound) { audio(); ac.resume && ac.resume(); tone(880, .08); } });
+  setSound(sound);
 
   /* ── リールを回す ── */
   function spinReel(i, sym, dur) {
@@ -576,14 +673,14 @@ h1 .title{
     machine.dataset.ray = k >= 5 ? 3 : k >= 4 ? 2 : k >= 3 ? 1 : 0;
     reachEl.textContent = TIER_TEXT[k];
     retrigger(reachEl, 'slam'); retrigger(cabinet, 'beat');
-    SFX.tier(k);
+    SFX.tier(k); MUSIC.tier(k);
     if (k >= 4) gather(k >= 5 ? 70 : 40, TIER_COLOR[k]);
   }
   async function reachShow(plan) {
     machine.classList.add('fx'); scrim.classList.add('on');
     machine.dataset.state = 'reach'; reelEls[2].classList.add('focus');
     reachEl.classList.remove('miss');
-    retrigger(machine, 'shake'); SFX.reach();
+    retrigger(machine, 'shake'); SFX.reach(); MUSIC.reach();
     for (let k = 1; k <= plan.tier; k++) { setTier(k); await wait(STEP); }
   }
   function reachClear() {
@@ -615,12 +712,14 @@ h1 .title{
     absorb(j); render();
     const plan = makePlan(j.rank), f = plan.faces;
     machine.dataset.state = 'spin';
+    MUSIC.start();
     if (plan.omen && !reduce) omen();
     const third = plan.reach ? REEL12[1] + plan.tier * STEP + SLOW : 2200;
     const r3 = spinReel(2, f[2], reduce ? 0 : third);
     await Promise.all([spinReel(0, f[0], reduce ? 0 : REEL12[0]), spinReel(1, f[1], reduce ? 0 : REEL12[1])]);
     if (plan.reach && !reduce) await reachShow(plan);
     await r3;
+    MUSIC.stop();
     if (j.rank) win(j, prevBest, plan); else lose(plan);
     busy = false; render();
   }
@@ -648,7 +747,7 @@ h1 .title{
     } else {
       const r = j.replaced || (prevBest && prevBest.code !== (st.best && st.best.code) ? prevBest : null);
       if (r) prevNote = `前の ${PRIZES[r.rank].label}（${r.code}）は使えなくなり、こちらに切り替わりました`;
-      msg.textContent = `${p.label}！ ${p.off.toLocaleString()}円引きのクーポンが出ました`;
+      msg.textContent = '';   // 当たりの一文は出さない（はんことクーポン欄で分かる・2026-12-07 ゆうさん）
     }
     showTicket(prevNote, true);
     setTimeout(() => { reachClear(); if (machine.dataset.state === 'win') machine.dataset.state = 'idle'; stamp.classList.remove('on'); }, j.rank === 1 ? 3200 : 2600);
@@ -682,9 +781,11 @@ h1 .title{
   function tick() {
     if (!st.best) return;
     const left = Math.max(0, st.best.expiresAt - Date.now());
+    $('tBar').style.transform = `scaleX(${Math.min(1, left / (72 * 3600e3))})`;
     if (!left) { $('tLeft').textContent = '期限切れ'; return; }
     const h = Math.floor(left / 3600e3), m = Math.floor(left % 3600e3 / 60e3), s = Math.floor(left % 60e3 / 1e3);
     $('tLeft').textContent = `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    if (!reduce && !$('ticket').hidden) retrigger($('tLeft'), 'tickp');
   }
   setInterval(tick, 1000);
 
@@ -701,6 +802,10 @@ h1 .title{
     $('coins').innerHTML = Array.from({ length: daily }, (_, i) => `<span class="coin${loaded && i >= left ? ' used' : ''}"></span>`).join('');
     spinBtn.disabled = busy || !loaded || st.closed || left === 0; lever.disabled = spinBtn.disabled;
     spinBtn.textContent = busy ? '回転中…' : !loaded ? (failed ? '読み込めませんでした' : '準備中…') : st.closed ? 'キャンペーンは終わりました' : left === 0 ? 'また明日0時から' : 'スロットを回す';
+    $('stockline').innerHTML = !loaded || !st.stock ? '' : [1, 2].map((r) => {
+      const n = st.stock[r];
+      return n > 0 ? `<span class="nw">${PRIZES[r].label} 残り<span class="num">${n}</span>本</span>` : `<span class="nw">${PRIZES[r].label} なくなりました</span>`;
+    }).join('<span aria-hidden="true">・</span>');
     $('prizes').innerHTML = [1, 2, 3].map((r) => {
       const p = PRIZES[r], s = symHTML(p.sym);
       const n = st.stock && st.stock[r];
@@ -794,6 +899,7 @@ h1 .title{
 </html>
 <!--
 Version History
+- ver1.2 (2026-12-07): ゆうさんの直し。年末大感謝祭＝赤・20,000円引き＝金に入れ替え／当たりの一文を消した／期限を大きく（秒まで動く赤い数字・減る帯）／賞の一覧・使い方・決まりをたためるように（回すボタンの下に在庫の 1 行）／リールの間の音楽（合成・リーチで速く高く）・音は最初からオン（端末ごとに覚える）
 - ver1.1 (2026-12-07): リーチの演出を XTP5 のカード演出にならって作り直し（暗転・ため＝光の段が銀→青→金→紫→虹に上がる・札が リーチ→チャンス→激アツ→超激アツ・放射・集まる光の粒・1位の前ぶれ＝光の筋 3 本・はずれは 1 つ上で止まる・3 つ目のリールも最初から回す・効果音を 3 層の衝撃＋残響に）
 - ver1.0 (2026-12-07): 本番用。色は金に決定・見本の帯と色の切り替えを外した・抽選を /api/slot（サーバー）に・期間を 12/10（木）23:59 までに・マーケット共通フッターと ref.js（流入元）を入れた
 - ver0.1 (2026-12-07): 動く見本（年末大感謝祭クーポンスロット）。抽選はブラウザ内の仮のもの・色の案 3 つ（金／赤／銀）・結果を決めて回せる見本の帯つき
