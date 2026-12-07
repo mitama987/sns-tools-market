@@ -316,3 +316,11 @@ Chrome実機での再現・APIバイセクトにより、公開時検証の仕�
 - vote/ttp2/index.html ver1.1: テラコッタ（vote.css の既定）。vote.css / vote.js の読み込みを ?v=20261207b に
 - vote/mock/index.html ver1.1: グレーの値を見本の中に移した（切り替えはそのまま動く）。.vercelignore に vote/mock/ を足し、見本は本番に出さない
 - .docs/vote-design.md ver1.0（新規）: 何か・URL・シート・候補の足し方（候補タブに 1 行）・ほかの製品で開く手順（設定 1 行＋候補の行＋vote/ttp2/index.html を写して data-product）
+## 2026-12-07 機能投票: 候補のカードの上に実画面モックの絵（feature/vote-images・main には未マージ）
+- scripts/vote_screens/ ver1.0（新規）: 10 枚の元の HTML（base.css・f01〜f15）と render.py（640x360 WebP・はみ出し／文字の切れ／「イメージ」との重なりの検査・2 列の一覧）。f01・f03 は見本（vote/mock-img/screens/）から作り直し、物を減らして文字を大きく
+- vote/img/ttp2/<id>.webp: 10 枚（10〜22KB）
+- vote/config/ttp2.json: 候補ごとに img
+- vote/vote.js ver2.1・vote/vote.css ver2.1・vote/ttp2/index.html ver2.1（?v=20261207d）: 絵をカードの上に（.v-fig・16:9・縁の 2px 手前まで・最初の 2 枚 eager）
+- tests/vote/vote.test.js ver2.1: 絵 10 件の大きさと重さ・確かめ用の設定には絵が無い（32 → 33 件）
+- .vercelignore: vote/mock-img/（見本）を本番に出さない
+- .docs/vote-design.md ver2.2: 候補の絵の節

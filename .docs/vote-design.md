@@ -18,6 +18,14 @@ GAS の Web アプリは 1 回 2.3〜3.2 秒（302 の転送＋シートの読�
 - 締切後だけ票の多い順に並べ替え、頭に「N位」、番号はそのまま（同じ票数は同じ順位・番号の順）
 - 票の数は API の返事が来るまで控えめな仮の印（`.v-count-wait`）。押したらすぐ画面を変え、返事で合わせる
 
+## 候補の絵（カードの上の実画面モック・ver2.2）
+
+- 設定の候補に `"img": "/vote/img/<製品>/<id>.webp"` があれば、`vote.js` がカードの上に `<img>` を出す（置き方 A・縁の 2px 手前まで広げる・16:9 の場所を先に取る＝行がずれない・最初の 2 枚は eager・残りは lazy）。`img` が無い候補（test・test-closed）は今までどおり。`/vote/img/` の下でなければ出さない
+- 絵は AI の絵でなく、TTP2 の見た目（slate＋violet・Noto Sans JP）で作った「実画面モック」。@demo_account・【デモ】・右下に「イメージ」（まだ無い機能だと分かるように）・本物のロゴは使わない
+- 元: `scripts/vote_screens/<id>.html`（1280x720・共通は `base.css`・本番に出さない）。スマホでは幅 322px ほど（1/4）に縮むので、主な文字 46px 以上・補いの文字 32px 以上・1 枚に置く物は少なく
+- 描き直し: `uv run --no-project --with playwright --with pillow python scripts/vote_screens/render.py [写しのフォルダ]` → `vote/img/ttp2/<id>.webp`（640x360・60KB 未満）。はみ出し・文字の切れ・右下の「イメージ」との重なりがあれば止まる。写しのフォルダには 1280 の PNG と 2 列の一覧（contact_sheet.png）
+- 候補を足すときは、絵も足す（元の HTML を 1 枚写して直す → render.py）。テストが 10 件の絵（640x360・60KB 未満・元の HTML がある）を見ている
+
 ## URL
 
 | 物 | 場所 |
@@ -108,3 +116,4 @@ Version History
 - ver1.1 (2026-12-07): テラコッタに決定（vote.css の既定）・見本は本番に出さない
 - ver2.0 (2026-12-07): GAS → Vercel Functions＋Upstash Redis・連番。設定は vote/config/<製品>.json（候補の足し方＝JSON を直して push）、一覧は数を待たずに出す、受付中は番号の順・締切後は票の多い順、案は scripts/vote_ideas.py で読む。GAS とシートは引退（消していない）
 - ver2.1 (2026-12-07): 本番入りの確かめた結果・Preview の保護よけと redeploy・「一覧が数より後にならない」の判定（--delay-api）
+- ver2.2 (2026-12-07): 候補の絵（設定の img・カードの上の実画面モック 10 枚・scripts/vote_screens/ で描き直す）。feature/vote-images（main には未マージ）
