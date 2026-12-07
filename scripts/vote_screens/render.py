@@ -36,11 +36,14 @@ CHECK = """() => {
     if (e.closest('svg') || e.classList.contains('post')) continue;
     if (e.scrollWidth > e.clientWidth + 1) bad.push('cut: ' + (e.className || e.tagName) + ' ' + e.textContent.trim().slice(0, 20));
   }
-  // 右下の「イメージ」に重なるカード
-  const note = document.querySelector('.imgnote').getBoundingClientRect();
-  for (const e of document.querySelectorAll('.card, .story')) {
-    const r = e.getBoundingClientRect();
-    if (r.bottom > note.top - 4 && r.right > note.left) bad.push('under badge: ' + e.className);
+  // 右下の「イメージ」の札（今は描かない・ページの見出しの下に断り書き）。札があるときだけ重なりを見る
+  const n = document.querySelector('.imgnote');
+  if (n) {
+    const note = n.getBoundingClientRect();
+    for (const e of document.querySelectorAll('.card, .story')) {
+      const r = e.getBoundingClientRect();
+      if (r.bottom > note.top - 4 && r.right > note.left) bad.push('under badge: ' + e.className);
+    }
   }
   return bad;
 }"""
@@ -111,3 +114,4 @@ print('all ok')
 # Version History
 # ver1.0 (2026-12-07): 新規。10 枚を描いて 640x360 WebP に（60KB 未満まで画質を下げる）・はみ出しの検査・2 列の一覧
 # ver1.1 (2026-12-07): 2 倍で描いて 1280x720 WebP に（ゆうさん「解像度が荒い」・120KB 未満）
+# ver1.2 (2026-12-07): 「イメージ」の札をやめた（ゆうさん・ページの見出しの下に断り書き）。札が無いときは重なりを見ない

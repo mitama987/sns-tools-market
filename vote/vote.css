@@ -53,6 +53,7 @@ button, textarea { font: inherit; letter-spacing: inherit; color: inherit; }
 .v-title { margin: 0 0 10px; font-size: 24px; line-height: 1.4; font-weight: 700; letter-spacing: .02em; text-wrap: balance; font-feature-settings: "palt"; }
 .v-title span { display: inline-block; }
 .v-lead { margin: 0 0 12px; color: var(--sub); font-size: 15px; line-height: 1.75; text-wrap: pretty; }
+.v-imgnote { margin: -4px 0 12px; color: var(--sub); font-size: 13px; line-height: 1.6; }
 .v-due { margin: 0; display: flex; flex-wrap: wrap; column-gap: 2px; font-size: 14px; color: var(--ink); line-height: 1.6; }
 .v-due span { display: inline-block; }
 .v-due .v-due-left { font-weight: 700; }
@@ -201,6 +202,7 @@ Version History
                        Google Fonts（LINE Seed JP・Inter）をやめて端末の文字に（最初の表示を待たせない）。.v-rank は .v-no と .v-place に分けた
 - ver2.1 (2026-12-07): 候補の絵（.v-fig・カードの上に縁の 2px 手前まで広げる・16:9）
 - ver2.2 (2026-12-07): 絵のある一覧は候補の間を 26px・縁を濃く＋薄い影・名前 17px、絵は名前の下（上の負の余白をやめた）・絵は 1280x720
+- ver2.5 (2026-12-07): .v-imgnote（「※ 画像はすべてイメージです」）
 - ver2.4 (2026-12-07): 「欲しい」は塗りのテラコッタ（112x48・16px・影）、選んだ後は薄い地＋テラコッタの文字とチェック
 - ver2.3 (2026-12-07): 絵のある候補は 1 件ずつ濃い枠（2px #8a6d55・角 14px・影）で囲む・候補の間 32px
 */
