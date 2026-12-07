@@ -88,11 +88,23 @@ uv run --no-project python scripts/vote_ideas.py ttp2
 
 ## 本番で確かめること
 
-- `/vote/ttp2/` が 200・番号つきの 10 件が数より先に出る・横はみ出し 0／`/vote/mock/` と `/gas/vote/Code.js` と `/tests/vote/vote.test.js` は 404
+- `/vote/ttp2/` が 200・番号つきの 10 件が数より後に出ない・横はみ出し 0／`/vote/mock/` と `/gas/vote/Code.js` と `/tests/vote/vote.test.js` は 404
 - `live_check.py --ttp2-once`: 新しい投票者で 1 票入れて外し、数が前と同じに戻る（ttp2 に余計な鍵が残らない）
+- 本物の API は速いので、一覧と数が同じ描画になることがある。数を待たないことは `browser_check.py --delay-api 800` で見る
+- Preview は保護されている。`vercel curl` が使う既存の保護よけ（プロジェクト設定にある）を `x-vercel-protection-bypass`（`--bypass`）に渡す。環境変数を足した後は `vercel redeploy <preview URL>` で作り直す（前の Preview には入っていない）
+
+## 確かめた結果（2026-12-07・ver2.0 の本番入り）
+
+- Upstash は Development／Preview／Production で同じ DB（`market-vote`・Tokyo）
+- Preview（redeploy した物）: live_check 全部 OK（3 票・4 票目 409・5 つ同時押し → 3 ok／2 limit・外す・案を入れて `vote_ideas.py test` で読めた・test-closed は 403・入力の誤り 4 種）。GET 10 回 39／46／72 ms（最小／中央／最大）
+- Preview の画面（360px）: 押す／外す・3 票で 4 つ目が押せない・読み直しても自分の票が残る・締切後は「3. 1. 4. 2.」に「1位 2位 2位 4位」・横はみ出し 0。`--delay-api 800` で一覧が数より 856 ms 先
+- 本番 `/vote/ttp2/`（360px・3 回）: 番号つきの一覧 280／76／92 ms・数 360／129／105 ms。script.google.com と Web フォントは読まない
+- 本番 API: GET 10 回 50／63／149 ms。ttp2 に新しい投票者で 1 票 → 外す: 前後とも 10 件すべて 0、ttp2 の鍵は残っていない
+- 確かめの後、`vote:*` の鍵は 0 件
 
 ---
 Version History
 - ver1.0 (2026-12-07): 新規。何か・URL・ファイル・シート・候補の足し方・ほかの製品で開く手順・本番の確かめ方
 - ver1.1 (2026-12-07): テラコッタに決定（vote.css の既定）・見本は本番に出さない
 - ver2.0 (2026-12-07): GAS → Vercel Functions＋Upstash Redis・連番。設定は vote/config/<製品>.json（候補の足し方＝JSON を直して push）、一覧は数を待たずに出す、受付中は番号の順・締切後は票の多い順、案は scripts/vote_ideas.py で読む。GAS とシートは引退（消していない）
+- ver2.1 (2026-12-07): 本番入りの確かめた結果・Preview の保護よけと redeploy・「一覧が数より後にならない」の判定（--delay-api）

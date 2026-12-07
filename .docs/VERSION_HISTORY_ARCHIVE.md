@@ -11,6 +11,8 @@
 - テスト `tests/vote/vote.test.js` 32 件（FakeRedis・同時押し含む）・`lua_check.py`（本物の Lua を lupa で）10 項目・`live_check.py`・`browser_check.py`・`dev_server.js`
 - `scripts/vote_ideas.py`（新規）: 追加の案を Redis から読む（env ファイルはリポジトリの外）
 - `gas/vote/README.md`・`.docs/vote-design.md` ver2.0: GAS は引退（デプロイとシートは消していない）
+- `tests/vote/browser_check.py` ver2.1: 「一覧が数より先」の判定を「数より後にならない」に（本物の API は設定の JSON より先に返ることがあり同じ描画になる）。`--delay-api MS` を足した
+- 本番へ（merge 81180de・Vercel status success）。確かめの結果は `.docs/vote-design.md` ver2.1 の「確かめた結果」
 
 ## 2026-12-07 TTP2 手順書: 「今月の投稿数」の絵を撮り直し
 - `ttp2/shots/usage-free.png` を差し替え（TTP2 main `210fe34` で設定の一言の「す。」だけ次の行に落ちるのを直したあとの画面）。無料版のテスト用ユーザー・GET だけ（書き込みの通過 0・遮断 0）・撮影後の状態は停止のまま。テスト 64 件通過
