@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja" data-tone="gold">
+<html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-/* ── 色の案（data-tone で差し替え）。1 案 = 地・機械の金属・ライト・押すボタン ── */
+/* ── 色（黒×金。2026-12-07 ゆうさんが「金」に決めた） ── */
 :root{
   --bg:#0b0a08; --bg2:#17130c; --panel:#15120d; --line:#3a3020;
   --ink:#f6efe1; --mute:#b9ab8f;
@@ -20,24 +20,6 @@
   --seven:#e5333f;                                              /* 7 の色 */
   --cta:#e5333f; --cta-ink:#fff;                                /* いちばん押すボタン */
   --win:#ffd76a;
-}
-html[data-tone="red"]{
-  --bg:#10070a; --bg2:#22090f; --panel:#1a0a0e; --line:#4a1a22;
-  --ink:#fff1ef; --mute:#d9a8a8;
-  --metal1:#ffe08f; --metal2:#d0263a; --metal3:#6e0c18;
-  --light:#ffe08f; --light-off:#5c1a22;
-  --seven:#e8283d;
-  --cta:#ffd24d; --cta-ink:#2a0a0f;
-  --win:#ffd24d;
-}
-html[data-tone="silver"]{
-  --bg:#0c0e11; --bg2:#151a20; --panel:#12161b; --line:#2c343e;
-  --ink:#eef2f6; --mute:#9aa6b3;
-  --metal1:#f4f7fa; --metal2:#a9b4c0; --metal3:#4d5966;
-  --light:#e9f3ff; --light-off:#2d3743;
-  --seven:#ff3b5c;
-  --cta:#ff3b5c; --cta-ink:#fff;
-  --win:#e9f3ff;
 }
 
 *{box-sizing:border-box}
@@ -54,13 +36,6 @@ body{
 a{color:inherit}
 button{font:inherit; color:inherit}
 :focus-visible{outline:3px solid var(--light); outline-offset:3px}
-
-/* ── 見本の帯（本番では外す） ── */
-.mockbar{background:#000; color:#fff; font-size:12px; line-height:1.5; border-bottom:1px solid #333; padding:10px 14px; display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:center}
-.mockbar p{margin:0; font-weight:700}
-.mockbar .grp{display:flex; flex-wrap:wrap; align-items:center; gap:6px}
-.mockbar button,.mockbar select{min-height:32px; padding:0 10px; border:1px solid #777; border-radius:6px; background:#1b1b1b; color:#fff; font-size:12px}
-.mockbar button[aria-pressed="true"]{background:#fff; color:#000; border-color:#fff; font-weight:700}
 
 /* ── 地 ── */
 .stage{
@@ -238,27 +213,6 @@ h1 .title{
 </head>
 <body>
 
-<!-- 見本のための帯（本番では外す） -->
-<div class="mockbar" id="mockbar">
-  <p>動く見本です（抽選は仮・コードは使えません）</p>
-  <div class="grp" role="group" aria-label="色の案">色の案
-    <button type="button" data-tone="gold" aria-pressed="true">金</button>
-    <button type="button" data-tone="red" aria-pressed="false">赤</button>
-    <button type="button" data-tone="silver" aria-pressed="false">銀</button>
-  </div>
-  <div class="grp">
-    <label for="force">次の結果</label>
-    <select id="force">
-      <option value="">ランダム</option>
-      <option value="1">1位</option>
-      <option value="2">2位</option>
-      <option value="3">3位</option>
-      <option value="0">はずれ</option>
-      <option value="r">はずれ（リーチ）</option>
-    </select>
-    <button type="button" id="reset">回数と賞を戻す</button>
-  </div>
-</div>
 
 <div class="stage">
 <main class="wrap">
@@ -277,7 +231,7 @@ h1 .title{
   </div>
   <p class="lead"><span class="b">スロットを回して、</span><span class="b">フル買切の割引クーポンを</span><span class="b">当てよう</span></p>
   <ul class="facts">
-    <li class="nw">12/10〜12/31</li>
+    <li class="nw">12/10（木）まで</li>
     <li class="nw">1日3回まで</li>
     <li class="nw">登録なし・無料</li>
   </ul>
@@ -287,7 +241,7 @@ h1 .title{
     <div class="cabinet">
       <div class="cabinet-inner">
         <div class="marquee" aria-hidden="true" id="marquee"></div>
-        <div class="logo"><b>XTP3 JACKPOT</b><span>NENMATSU 2026</span></div>
+        <div class="logo"><b>XTP3 JACKPOT</b><span>YEAR-END 2026</span></div>
         <div class="reels" id="reels" style="--h:84px" aria-hidden="true">
           <div class="reel"><div class="strip"></div></div>
           <div class="reel"><div class="strip"></div></div>
@@ -351,9 +305,9 @@ h1 .title{
   <section class="sec" aria-labelledby="hRule">
     <h2 id="hRule">決まり</h2>
     <ul class="rules">
-      <li>期間は 2026/12/10〜12/31 23:59 です</li>
+      <li>期間は 2026/12/10（木）23:59 までです</li>
       <li>クーポンはフル買切プランだけに使えます（1回限り・ほかのクーポンとの併用不可）</li>
-      <li>使える期限は当たってから72時間です（12/31 23:59 を過ぎると使えません）</li>
+      <li>使える期限は当たってから72時間です（12/10 23:59 を過ぎると使えません）</li>
       <li>1位・2位は本数限定です。なくなった賞は出ません</li>
       <li>何度当たっても、残るのはいちばん上の賞1枚です。上の賞が出ると、前のコードは使えなくなります</li>
       <li>XTP3 オプチャ参加者さま限定の企画です。URL やコードの転載はご遠慮ください</li>
@@ -370,22 +324,30 @@ h1 .title{
 <script>
 (() => {
   'use strict';
-  /* ── 設定（本番ではサーバーが抽選する。ここは見本の仮のもの） ── */
+  /* 抽選はサーバー（/api/slot）。ここは結果を見せるだけ。確率と在庫の正本は slot/config/nenmatsu.json */
+  const API = '/api/slot';
   const PRIZES = {
-    1: { off: 20000, price: 10000, sym: '7',   label: '1位', stock: 3 },
-    2: { off: 10000, price: 20000, sym: 'bar', label: '2位', stock: 10 },
-    3: { off: 5000,  price: 25000, sym: 'star',label: '3位', stock: null },
+    1: { off: 20000, price: 10000, sym: '7',    label: '1位', limited: true },
+    2: { off: 10000, price: 20000, sym: 'bar',  label: '2位', limited: true },
+    3: { off: 5000,  price: 25000, sym: 'star', label: '3位', limited: false },
   };
-  const ODDS = [[1, .02], [2, .08], [3, .30]];      // 残りははずれ
-  const DAILY = 3;
   const SYMS = ['7', 'bar', 'star', 'yen', 'dia', 'x'];
   const PER_LOOP = SYMS.length;
-  const LOOPS = 40;                                  // 帯の長さ（図柄 × 周）
+  const LOOPS = 40;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const $ = (id) => document.getElementById(id);
   const machine = $('machine'), spinBtn = $('spin'), lever = $('lever'), msg = $('msg');
   const strips = [...document.querySelectorAll('.strip')], reelEls = [...document.querySelectorAll('.reel')];
+
+  /* ── 遊ぶ人の印（端末ごとの匿名ID） ── */
+  const PKEY = 'xtp3slot-player';
+  let player = null;
+  try { player = localStorage.getItem(PKEY); } catch (e) { /* 保存できない端末 */ }
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(player || '')) {
+    player = crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
+    try { localStorage.setItem(PKEY, player); } catch (e) { /* 保存できない端末 */ }
+  }
 
   /* ── 図柄 ── */
   function symHTML(s) {
@@ -398,53 +360,54 @@ h1 .title{
       default: return '<div class="sym s-x">XTP</div>';
     }
   }
-  // 各リールで並びを少しずらす（同じ帯だと 3 つそろって見えやすい）
   const ORDERS = [SYMS, ['bar', '7', 'yen', 'star', 'x', 'dia'], ['star', 'dia', '7', 'x', 'bar', 'yen']];
-  strips.forEach((st, i) => {
+  strips.forEach((el, i) => {
     let html = '';
     for (let k = 0; k < LOOPS; k++) html += ORDERS[i].map(symHTML).join('');
-    st.innerHTML = html;
+    el.innerHTML = html;
   });
   const H = () => parseFloat(getComputedStyle($('reels')).getPropertyValue('--h'));
-  const pos = [2, 2, 2].map((p, i) => PER_LOOP * 2 + i);   // いま中央にある帯の番号
+  const pos = [0, 1, 2].map((i) => PER_LOOP * 2 + i);
   function place(i, idx) { strips[i].style.transform = `translateY(${-(idx - 1) * H()}px)`; }
   pos.forEach((p, i) => place(i, p));
 
-  /* 電球 */
   const mq = $('marquee');
   for (let i = 0; i < 14; i++) { const b = document.createElement('span'); b.className = 'bulb'; b.style.animationDelay = `${(i % 7) * 0.08}s`; mq.appendChild(b); }
 
-  /* ── 状態（見本はブラウザに保存。本番はサーバー） ── */
-  const today = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); // JST の日付
-  const KEY = 'xtp3slot-mock-v1';
-  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
-  let st = load();
-  if (st.day !== today()) { st.day = today(); st.used = 0; }
-  st.stock = st.stock || { 1: PRIZES[1].stock, 2: PRIZES[2].stock };
-  const save = () => localStorage.setItem(KEY, JSON.stringify(st));
-  save();
+  /* ── サーバーの状態 ── */
+  let st = { left: 0, stock: {}, best: null, closed: false, start: null, end: null, daily: 3 };
+  let loaded = false, busy = false, failed = false;
 
-  /* ── 抽選（見本） ── */
-  function draw() {
-    const f = $('force').value;
-    if (f === 'r') return { rank: 0, reach: true };
-    let rank = 0;
-    if (f !== '') rank = +f;
-    else { let r = Math.random(), acc = 0; for (const [k, p] of ODDS) { acc += p; if (r < acc) { rank = k; break; } } }
-    while (rank && PRIZES[rank].stock != null && st.stock[rank] <= 0) rank = rank === 3 ? 0 : rank + 1; // 在庫切れは下の賞へ
-    return { rank, reach: rank === 0 && Math.random() < .35 };
+  async function api(method, body) {
+    const url = method === 'GET' ? `${API}?player=${encodeURIComponent(player)}` : API;
+    const r = await fetch(url, {
+      method, cache: 'no-store',
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    let j = null;
+    try { j = await r.json(); } catch (e) { j = null; }
+    if (!j) throw new Error('bad_response');
+    return j;
   }
-  function faces(res) {
-    if (res.rank) return [PRIZES[res.rank].sym, PRIZES[res.rank].sym, PRIZES[res.rank].sym];
+  function absorb(j) {
+    for (const k of ['left', 'stock', 'best', 'closed', 'start', 'end', 'daily']) if (k in j) st[k] = j[k];
+  }
+  const ERR = {
+    limit: '今日の分は終わりです。また明日0時から回せます',
+    ip_limit: '同じ回線からの回数が上限に届きました。また明日0時から回せます',
+    closed: 'このキャンペーンは終わりました',
+    try_again: 'クーポンの発行に失敗しました。回数は減っていないので、もう一度回してください',
+  };
+  const errText = (e) => ERR[e] || '通信に失敗しました。少し待ってから、もう一度お試しください';
+
+  /* ── 抽選の結果 → 図柄 ── */
+  function faces(rank) {
+    if (rank) return [PRIZES[rank].sym, PRIZES[rank].sym, PRIZES[rank].sym];
     const pick = () => SYMS[Math.floor(Math.random() * SYMS.length)];
-    if (res.reach) { const a = ['7', 'bar', 'star'][Math.floor(Math.random() * 3)]; let c; do c = pick(); while (c === a); return [a, a, c]; }
+    if (Math.random() < .35) { const a = ['7', 'bar', 'star'][Math.floor(Math.random() * 3)]; let c; do c = pick(); while (c === a); return [a, a, c]; }
     let a, b, c; do { a = pick(); b = pick(); c = pick(); } while (a === b); return [a, b, c];
   }
-  const codeFor = (rank) => {
-    const ch = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = '';
-    for (let i = 0; i < 6; i++) s += ch[Math.floor(Math.random() * ch.length)];
-    return `NENMATSU-${rank}-${s}`;
-  };
 
   /* ── 音（WebAudio・既定はオフ） ── */
   let sound = false, ac = null;
@@ -466,99 +429,102 @@ h1 .title{
       const start = pos[i];
       const minEnd = start + PER_LOOP * (8 + i * 3);
       let end = minEnd - (minEnd % PER_LOOP) + target; if (end < minEnd) end += PER_LOOP;
-      if (reduce) { pos[i] = end % PER_LOOP + PER_LOOP * 2; place(i, pos[i]); return resolve(); }
+      if (reduce || !dur) { pos[i] = end % PER_LOOP + PER_LOOP * 2; place(i, pos[i]); return resolve(); }
       const h = H(), t0 = performance.now();
       strips[i].classList.add('fast');
       let lastTick = Math.floor(start);
       (function frame(now) {
         const t = Math.min(1, (now - t0) / dur);
-        // 立ち上がりは速く、最後にゆっくり止まって少し戻る
         const e = t < 1 ? 1 - Math.pow(1 - t, 3.2) : 1;
         const bounce = t > .9 ? Math.sin((t - .9) / .1 * Math.PI) * .18 : 0;
         const cur = start + (end - start) * e + bounce;
         strips[i].style.transform = `translateY(${-(cur - 1) * h}px)`;
         if (t > .82) strips[i].classList.remove('fast');
-        const tick = Math.floor(cur); if (tick !== lastTick && t > .75) { lastTick = tick; tone(1400, .02, 0, 'square', .02); }
+        const tk = Math.floor(cur); if (tk !== lastTick && t > .75) { lastTick = tk; tone(1400, .02, 0, 'square', .02); }
         if (t < 1) requestAnimationFrame(frame);
         else { pos[i] = end % PER_LOOP + PER_LOOP * 2; place(i, pos[i]); tone(220, .06, 0, 'square', .08); resolve(); }
       })(t0);
     });
   }
 
-  let busy = false;
   async function spin() {
-    if (busy) return;
-    if (st.used >= DAILY) { msg.textContent = '今日の分は終わりです。また明日0時から回せます'; return; }
+    if (busy || !loaded) return;
+    if (st.closed) { msg.textContent = ERR.closed; return; }
+    if (st.left <= 0) { msg.textContent = ERR.limit; return; }
     busy = true; render();
     lever.classList.add('pulled'); setTimeout(() => lever.classList.remove('pulled'), 260);
     msg.textContent = ''; reelEls.forEach((r) => r.classList.remove('hit'));
     $('stamp').classList.remove('on');
-    st.used++; save(); render();
-    const res = draw(), f = faces(res);
     machine.dataset.state = 'spin'; tone(330, .1, 0, 'sawtooth', .04);
 
+    let j;
+    try { j = await api('POST', { action: 'spin', player }); } catch (e) { j = { ok: false, error: 'network' }; }
+    if (!j.ok) {
+      absorb(j); machine.dataset.state = 'idle'; msg.textContent = errText(j.error);
+      busy = false; render(); return;
+    }
+    const prevBest = st.best;
+    absorb(j);
+    const f = faces(j.rank);
     await Promise.all([spinReel(0, f[0], 1300), spinReel(1, f[1], 1750)]);
     if (f[0] === f[1] && ['7', 'bar', 'star'].includes(f[0])) {
       machine.dataset.state = 'reach';
       [0, .12, .24, .36].forEach((w, k) => tone(440 + k * 110, .1, w, 'square', .05));
-      await spinReel(2, f[2], reduce ? 0 : 3200);
+      await spinReel(2, f[2], 3200);
     } else {
       await spinReel(2, f[2], 1000);
     }
-
-    if (res.rank) win(res.rank); else lose(res.reach);
+    if (j.rank) win(j, prevBest); else lose();
     busy = false; render();
   }
 
-  function win(rank) {
-    const p = PRIZES[rank];
+  function win(j, prevBest) {
+    const p = PRIZES[j.rank];
     machine.dataset.state = 'win';
     reelEls.forEach((r) => r.classList.add('hit'));
-    if (p.stock != null) st.stock[rank]--;
     const stamp = $('stamp');
     stamp.querySelector('.rank').textContent = `${p.label} 当たり！`;
     stamp.querySelector('.off').innerHTML = `${p.off.toLocaleString()}<small>円引き</small>`;
     stamp.classList.add('on');
-    if (!reduce) { $('flash').classList.remove('on'); void $('flash').offsetWidth; $('flash').classList.add('on'); burst(rank === 1 ? 220 : rank === 2 ? 120 : 60); }
-    jingle(rank);
-
-    const best = st.best;
+    if (!reduce) { $('flash').classList.remove('on'); void $('flash').offsetWidth; $('flash').classList.add('on'); burst(j.rank === 1 ? 220 : j.rank === 2 ? 120 : 60); }
+    jingle(j.rank);
     let prevNote = '';
-    if (!best || rank < best.rank) {
-      if (best) prevNote = `前の ${PRIZES[best.rank].label}（${best.code}）は使えなくなり、こちらに切り替わりました`;
-      st.best = { rank, code: codeFor(rank), at: Date.now() };
-      msg.textContent = `${p.label}！ ${p.off.toLocaleString()}円引きのクーポンが出ました`;
+    if (j.kept) {
+      const b = st.best && PRIZES[st.best.rank];
+      msg.textContent = b ? `${p.label}！ ただ、あなたの ${b.label} のほうが上なので、クーポンはそのままです` : `${p.label}！`;
     } else {
-      msg.textContent = `${p.label}！ ただ、あなたの ${PRIZES[best.rank].label} のほうが上なので、クーポンはそのままです`;
+      const r = j.replaced || (prevBest && prevBest.code !== (st.best && st.best.code) ? prevBest : null);
+      if (r) prevNote = `前の ${PRIZES[r.rank].label}（${r.code}）は使えなくなり、こちらに切り替わりました`;
+      msg.textContent = `${p.label}！ ${p.off.toLocaleString()}円引きのクーポンが出ました`;
     }
-    save(); showTicket(prevNote);
+    showTicket(prevNote, true);
     setTimeout(() => { if (machine.dataset.state === 'win') machine.dataset.state = 'idle'; stamp.classList.remove('on'); }, 2600);
   }
-  function lose(reach) {
+  function lose() {
+    const reach = machine.dataset.state === 'reach';
     machine.dataset.state = 'idle';
-    msg.textContent = reach ? 'おしい！ リーチでした' : (st.used < DAILY ? 'はずれ… もう1回いける！' : 'はずれ… また明日0時から回せます');
+    msg.textContent = reach ? 'おしい！ リーチでした' : (st.left > 0 ? 'はずれ… もう1回いける！' : 'はずれ… また明日0時から回せます');
   }
 
   /* ── クーポンの表示 ── */
   const fmtJst = (ms) => { const d = new Date(ms + 9 * 3600e3); return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
-  const END = Date.parse('2026-12-31T23:59:59+09:00');
-  const untilOf = (b) => Math.min(b.at + 72 * 3600e3, END);
-  function showTicket(prevNote) {
+  function showTicket(prevNote, scroll) {
     const b = st.best; if (!b) { $('ticket').hidden = true; return; }
     const p = PRIZES[b.rank];
     $('ticket').hidden = false;
     $('ticketTitle').textContent = `${p.label}のクーポン`;
     $('tOff').textContent = p.off.toLocaleString();
     $('tCode').textContent = b.code;
-    $('tUntil').textContent = fmtJst(untilOf(b));
+    $('tUntil').textContent = fmtJst(b.expiresAt);
     $('tPrice').innerHTML = `¥${p.price.toLocaleString()}<small>（税込）</small>`;
     const pv = $('tPrev'); pv.hidden = !prevNote; pv.textContent = prevNote || '';
     tick();
-    if (prevNote !== undefined) setTimeout(() => $('ticket').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }), reduce ? 0 : 1400);
+    if (scroll) setTimeout(() => $('ticket').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }), reduce ? 0 : 1400);
   }
   function tick() {
     if (!st.best) return;
-    const left = Math.max(0, untilOf(st.best) - Date.now());
+    const left = Math.max(0, st.best.expiresAt - Date.now());
+    if (!left) { $('tLeft').textContent = '期限切れ'; return; }
     const h = Math.floor(left / 3600e3), m = Math.floor(left % 3600e3 / 60e3), s = Math.floor(left % 60e3 / 1e3);
     $('tLeft').textContent = `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   }
@@ -567,21 +533,21 @@ h1 .title{
   $('copy').addEventListener('click', async () => {
     const code = $('tCode').textContent;
     try { await navigator.clipboard.writeText(code); toast('コピーしました'); }
-    catch { const r = document.createRange(); r.selectNodeContents($('tCode')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast('選択しました。コピーしてください'); }
+    catch (e) { const r = document.createRange(); r.selectNodeContents($('tCode')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast('選択しました。コピーしてください'); }
   });
-  $('buy').addEventListener('click', (e) => { if ($('mockbar')) { e.preventDefault(); toast('見本なので、購入画面へは進みません'); } });
 
   /* ── 賞の一覧・残り回数 ── */
   function render() {
-    const left = Math.max(0, DAILY - st.used);
-    $('leftNum').textContent = left;
-    $('coins').innerHTML = Array.from({ length: DAILY }, (_, i) => `<span class="coin${i < st.used ? ' used' : ''}"></span>`).join('');
-    spinBtn.disabled = busy || left === 0; lever.disabled = spinBtn.disabled;
-    spinBtn.textContent = busy ? '回転中…' : left === 0 ? 'また明日0時から' : 'スロットを回す';
+    const daily = st.daily || 3, left = Math.max(0, st.left);
+    $('leftNum').textContent = loaded ? left : '-';
+    $('coins').innerHTML = Array.from({ length: daily }, (_, i) => `<span class="coin${loaded && i >= left ? ' used' : ''}"></span>`).join('');
+    spinBtn.disabled = busy || !loaded || st.closed || left === 0; lever.disabled = spinBtn.disabled;
+    spinBtn.textContent = busy ? '回転中…' : !loaded ? (failed ? '読み込めませんでした' : '準備中…') : st.closed ? 'キャンペーンは終わりました' : left === 0 ? 'また明日0時から' : 'スロットを回す';
     $('prizes').innerHTML = [1, 2, 3].map((r) => {
       const p = PRIZES[r], s = symHTML(p.sym);
-      const stock = p.stock == null ? '<div class="pz-left"><span class="num">∞</span>本数制限なし</div>'
-        : `<div class="pz-left${st.stock[r] <= 0 ? ' out' : ''}">残り<span class="num">${st.stock[r]}</span>本</div>`;
+      const n = st.stock && st.stock[r];
+      const stock = !p.limited ? '<div class="pz-left"><span class="num">∞</span>本数制限なし</div>'
+        : `<div class="pz-left${n === 0 ? ' out' : ''}">残り<span class="num">${loaded && n != null ? n : '-'}</span>本</div>`;
       return `<li><div class="pz-sym">${s}${s}${s}</div><div class="pz-txt"><b>${p.label}　${p.off.toLocaleString()}円引き</b><span>フル買切が <span class="nw">¥${p.price.toLocaleString()}</span></span></div>${stock}</li>`;
     }).join('');
   }
@@ -617,28 +583,26 @@ h1 .title{
     raf = parts.length ? requestAnimationFrame(step) : 0;
   }
 
-  /* ── 見本の帯 ── */
-  document.querySelectorAll('[data-tone]').forEach((b) => b.tagName === 'BUTTON' && b.addEventListener('click', () => {
-    document.documentElement.dataset.tone = b.dataset.tone;
-    document.querySelectorAll('button[data-tone]').forEach((x) => x.setAttribute('aria-pressed', x === b));
-  }));
-  $('reset').addEventListener('click', () => { st = { day: today(), used: 0, stock: { 1: PRIZES[1].stock, 2: PRIZES[2].stock } }; save(); $('ticket').hidden = true; msg.textContent = ''; render(); toast('戻しました'); });
-
   function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1800); }
 
+  /* ── 最初の読み込み ── */
   render();
-  if (st.best) showTicket(undefined);
+  api('GET').then((j) => {
+    if (!j.ok) throw new Error(j.error || 'bad');
+    absorb(j); loaded = true;
+    if (st.closed) msg.textContent = ERR.closed;
+    render(); if (st.best) showTicket('', false);
+  }).catch(() => { failed = true; msg.textContent = errText('network'); render(); });
 })();
 </script>
 
-<!-- 本番では、ここにマーケット共通フッター（特商法などのリンク）と ref.js を入れる
 <div data-mk-footer></div>
 <script src="../../assets/js/market-footer.js?v=20261101c"></script>
 <script src="../../assets/js/ref.js?v=20261114"></script>
--->
 </body>
 </html>
 <!--
 Version History
+- ver1.0 (2026-12-07): 本番用。色は金に決定・見本の帯と色の切り替えを外した・抽選を /api/slot（サーバー）に・期間を 12/10（木）23:59 までに・マーケット共通フッターと ref.js（流入元）を入れた
 - ver0.1 (2026-12-07): 動く見本（年末大感謝祭クーポンスロット）。抽選はブラウザ内の仮のもの・色の案 3 つ（金／赤／銀）・結果を決めて回せる見本の帯つき
 -->
