@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>年末大感謝祭 クーポンスロット｜XToolsPro3 オプチャ限定</title>
+<meta name="theme-color" content="#0b0a08">
+<link rel="icon" href="../assets/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* ── 色（黒×金。2026-12-07 ゆうさんが「金」に決めた） ── */
+:root{
+  --bg:#0b0a08; --bg2:#17130c; --panel:#15120d; --line:#3a3020;
+  --ink:#f6efe1; --mute:#b9ab8f;
+  --metal1:#f7dd8c; --metal2:#c8962e; --metal3:#7a5714;      /* 機械の縁（明→暗） */
+  --light:#ffd76a; --light-off:#5a4519;                        /* 電球 */
+  --seven:#e5333f;                                              /* 7 の色 */
+  --cta:#e5333f; --cta-ink:#fff;                                /* いちばん押すボタン */
+  --win:#ffd76a;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+  font-weight:500; line-height:1.75; letter-spacing:.02em;
+  -webkit-font-smoothing:antialiased;
+}
+.num{font-family:"Barlow Condensed","Noto Sans JP",sans-serif; font-weight:700; letter-spacing:0; font-variant-numeric:tabular-nums}
+.nw{white-space:nowrap}
+.b{display:inline-block}
+a{color:inherit}
+button{font:inherit; color:inherit}
+:focus-visible{outline:3px solid var(--light); outline-offset:3px}
+
+/* ── 地 ── */
+.stage{
+  position:relative; overflow:hidden;
+  background:
+    radial-gradient(120% 60% at 50% 0%, var(--bg2) 0%, var(--bg) 60%);
+}
+.wrap{max-width:480px; margin:0 auto; padding:28px 16px 40px; position:relative}
+
+/* ── 見出し ── */
+.chips{display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin:0 0 14px}
+.chip{font-size:12px; font-weight:700; padding:3px 12px; border-radius:999px; border:1px solid var(--metal2); color:var(--metal1)}
+.chip.solid{background:var(--cta); border-color:var(--cta); color:var(--cta-ink)}
+h1{margin:0; text-align:center; line-height:1.15}
+h1 .kicker{display:block; font-size:14px; font-weight:700; color:var(--mute); letter-spacing:.2em; margin-bottom:6px}
+h1 .title{
+  display:block; font-size:clamp(40px, 12vw, 56px); font-weight:900; letter-spacing:.04em;
+  background:linear-gradient(180deg,#ff6a6f 0%,var(--seven) 50%,#8e0f1a 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.headline{text-align:center; margin:10px 0 4px}
+.headline .upto{font-size:15px; font-weight:700; color:var(--ink)}
+.headline .big{font-family:"Barlow Condensed",sans-serif; font-weight:800; font-style:italic; font-size:clamp(56px, 18vw, 80px); line-height:1.05; letter-spacing:-.01em; padding:0 .06em;
+  background:linear-gradient(180deg,var(--metal1) 0%,var(--metal2) 55%,var(--metal3) 100%); -webkit-background-clip:text; background-clip:text; color:transparent}
+.headline .yen{font-size:.45em; font-style:normal; font-family:"Noto Sans JP",sans-serif; font-weight:900; margin-left:2px}
+.lead{text-align:center; margin:6px 0 0; font-size:15px; text-wrap:balance}
+.facts{display:flex; justify-content:center; gap:6px 14px; flex-wrap:wrap; margin:14px 0 0; padding:0; list-style:none; font-size:13px; color:var(--mute)}
+.facts li::before{content:"●"; color:var(--metal2); margin-right:5px; font-size:9px; vertical-align:2px}
+
+/* ── スロットの機械 ── */
+.machine{margin:26px 0 0; position:relative; padding-right:30px}
+.cabinet{
+  position:relative; border-radius:22px; padding:14px 14px 16px;
+  background:linear-gradient(160deg,var(--metal1),var(--metal2) 35%,var(--metal3) 70%,var(--metal2));
+  box-shadow:0 20px 40px rgba(0,0,0,.55), inset 0 2px 0 rgba(255,255,255,.4);
+}
+.cabinet-inner{background:#050403; border-radius:14px; padding:12px 10px 14px; position:relative}
+.marquee{display:flex; justify-content:space-between; padding:0 4px 10px}
+.bulb{width:10px; height:10px; border-radius:50%; background:var(--light-off)}
+.machine[data-state="idle"] .bulb{animation:chase 1.6s infinite}
+.machine[data-state="spin"] .bulb{animation:chase .5s infinite}
+.machine[data-state="reach"] .bulb{animation:chase .22s infinite}
+.machine[data-state="win"] .bulb{animation:blink .28s infinite}
+@keyframes chase{0%,60%,100%{background:var(--light-off); box-shadow:none} 20%{background:var(--light); box-shadow:0 0 10px var(--light)}}
+@keyframes blink{0%,100%{background:var(--light); box-shadow:0 0 12px var(--light)} 50%{background:var(--light-off); box-shadow:none}}
+.logo{display:flex; justify-content:space-between; align-items:baseline; padding:0 4px 8px; font-size:12px; color:var(--mute)}
+.logo b{font-family:"Barlow Condensed",sans-serif; font-weight:800; letter-spacing:.12em; font-size:16px; color:var(--metal1)}
+
+.reels{position:relative; display:grid; grid-template-columns:repeat(3,1fr); gap:6px; padding:6px; background:linear-gradient(180deg,#1b1610,#0a0806); border-radius:10px}
+.reel{position:relative; height:calc(var(--h) * 3); overflow:hidden; border-radius:6px; background:linear-gradient(180deg,#d9d2c2 0%,#fffaf0 30%,#fffaf0 70%,#d9d2c2 100%)}
+.reel::after{content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,0) 70%,rgba(0,0,0,.55) 100%)}
+.strip{position:absolute; left:0; right:0; top:0; will-change:transform}
+.strip.fast{filter:blur(1.4px)}
+.sym{height:var(--h); display:flex; align-items:center; justify-content:center; user-select:none}
+.payline{position:absolute; left:0; right:0; top:50%; height:2px; margin-top:-1px; background:var(--seven); opacity:.75; pointer-events:none; z-index:2}
+.payline::before,.payline::after{content:""; position:absolute; top:-6px; border:7px solid transparent}
+.payline::before{left:-2px; border-left-color:var(--seven)}
+.payline::after{right:-2px; border-right-color:var(--seven)}
+.reel.hit{box-shadow:0 0 0 3px var(--win), 0 0 18px var(--win)}
+
+/* 図柄（画像を使わず文字と CSS で） */
+.s-7{font-family:"Barlow Condensed",sans-serif; font-weight:800; font-style:italic; font-size:calc(var(--h) * .82); line-height:1; color:var(--seven); -webkit-text-stroke:2px #3a0b0e; text-shadow:0 3px 0 #3a0b0e}
+.s-bar span{display:block; background:#111; color:#fff; font-family:"Barlow Condensed",sans-serif; font-weight:800; font-size:calc(var(--h) * .28); line-height:1.05; padding:2px 10px; border-radius:4px; letter-spacing:.08em; border:2px solid #111; box-shadow:inset 0 0 0 2px #fff}
+.s-bar span+span{margin-top:2px}
+.s-bar{flex-direction:column}
+.s-star{font-size:calc(var(--h) * .7); color:#e4a10f; -webkit-text-stroke:2px #6b4300; line-height:1}
+.s-yen{font-family:"Barlow Condensed",sans-serif; font-weight:800; font-size:calc(var(--h) * .7); color:#1d8a4e; -webkit-text-stroke:2px #0b3b20; line-height:1}
+.s-dia{font-size:calc(var(--h) * .62); color:#2f6fd6; -webkit-text-stroke:2px #102a55; line-height:1}
+.s-x{font-family:"Barlow Condensed",sans-serif; font-weight:800; font-size:calc(var(--h) * .34); color:#111; letter-spacing:.04em; border:3px solid #111; border-radius:8px; padding:0 6px; line-height:1.15}
+
+.reach{position:absolute; left:50%; top:-8px; transform:translate(-50%,-100%); font-weight:900; font-size:15px; letter-spacing:.2em; color:#050403; background:var(--win); padding:2px 14px; border-radius:6px; opacity:0; pointer-events:none; z-index:3}
+.machine[data-state="reach"] .reach{opacity:1; animation:pulse .3s infinite alternate}
+@keyframes pulse{to{transform:translate(-50%,-100%) scale(1.08)}}
+
+/* レバー */
+.lever{position:absolute; right:0; top:60px; width:30px; height:150px; border:0; padding:0; background:none; cursor:pointer}
+.lever .base{position:absolute; left:4px; bottom:0; width:22px; height:38px; border-radius:6px; background:linear-gradient(90deg,var(--metal3),var(--metal1),var(--metal3))}
+.lever .arm{position:absolute; left:12px; bottom:30px; width:6px; height:96px; border-radius:3px; background:linear-gradient(90deg,#666,#ddd,#666); transform-origin:50% 100%; transition:transform .18s ease-in}
+.lever .ball{position:absolute; left:50%; top:-12px; width:26px; height:26px; margin-left:-13px; border-radius:50%; background:radial-gradient(circle at 35% 35%,#ff8f97,var(--seven) 55%,#5c0d14)}
+.lever.pulled .arm{transform:scaleY(-.55)}
+.lever:disabled{cursor:default}
+
+/* 当たりのはんこ */
+.stamp{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; z-index:5}
+.stamp div{transform:scale(.3); opacity:0; text-align:center; background:rgba(5,4,3,.9); border:3px solid var(--win); border-radius:16px; padding:14px 22px; box-shadow:0 0 40px rgba(0,0,0,.6)}
+.stamp.on div{animation:stampIn .5s cubic-bezier(.2,1.6,.4,1) forwards}
+.stamp .rank{display:block; font-weight:900; font-size:18px; color:var(--win); letter-spacing:.2em}
+.stamp .off{display:block; font-family:"Barlow Condensed",sans-serif; font-weight:800; font-size:52px; line-height:1; color:#fff}
+.stamp .off small{font-family:"Noto Sans JP",sans-serif; font-size:18px; font-weight:900; margin-left:4px}
+@keyframes stampIn{to{transform:scale(1); opacity:1}}
+
+/* 回すボタン */
+.spin-area{margin:18px 30px 0 0; text-align:center}
+.spin{
+  width:100%; min-height:64px; border:0; border-radius:14px; cursor:pointer;
+  background:var(--cta); color:var(--cta-ink); font-size:20px; font-weight:900; letter-spacing:.1em;
+  box-shadow:0 6px 0 rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.35);
+  transition:transform .08s, box-shadow .08s;
+}
+.spin:active:not(:disabled){transform:translateY(4px); box-shadow:0 2px 0 rgba(0,0,0,.45)}
+.spin:disabled{background:#3a352c; color:#9c927f; cursor:default; box-shadow:none}
+.left{display:flex; align-items:center; justify-content:center; gap:10px; margin:12px 0 0; font-size:14px; color:var(--mute)}
+.coins{display:flex; gap:6px}
+.coin{width:18px; height:18px; border-radius:50%; background:radial-gradient(circle at 35% 35%,var(--metal1),var(--metal2) 60%,var(--metal3)); box-shadow:0 0 0 1px var(--metal3)}
+.coin.used{background:transparent; box-shadow:inset 0 0 0 2px var(--line)}
+.sound{margin-left:auto; min-height:44px; padding:0 4px; background:none; border:0; color:var(--mute); font-size:13px; cursor:pointer; text-decoration:underline; text-underline-offset:3px}
+.msg{min-height:1.75em; margin:6px 0 0; font-size:14px; text-align:center; text-wrap:balance}
+
+/* ── 結果（クーポン） ── */
+.ticket{margin:26px 0 0; border-radius:16px; background:var(--panel); border:1px solid var(--line); overflow:hidden}
+.ticket[hidden]{display:none}
+.ticket-head{padding:14px 18px; background:linear-gradient(90deg,var(--metal2),var(--metal1),var(--metal2)); color:#1a1206; display:flex; justify-content:space-between; align-items:baseline; gap:8px}
+.ticket-head b{font-size:16px; font-weight:900}
+.ticket-head .num{font-size:28px; line-height:1}
+.ticket-head > span{white-space:nowrap}
+.ticket-body{padding:16px 18px 18px}
+.label{font-size:12px; color:var(--mute); margin:0}
+.code-row{display:grid; gap:8px; margin:4px 0 0}
+.code{flex:1; min-width:0; font-family:"Barlow Condensed",monospace; font-weight:700; font-size:26px; letter-spacing:.04em; padding:8px 12px; border:2px dashed var(--metal2); border-radius:10px; background:#000; color:var(--metal1); white-space:nowrap; line-height:1.3; text-align:center}
+.copy{min-height:48px; border-radius:10px; border:1px solid var(--metal2); background:transparent; color:var(--metal1); font-weight:700; cursor:pointer}
+.expire{margin:16px 0 0; padding:14px 14px 12px; border-radius:12px; background:rgba(229,51,63,.12); border:1px solid rgba(229,51,63,.55); text-align:center}
+.expire .lbl{display:block; font-size:13px; font-weight:900; color:#ff8a90; letter-spacing:.1em}
+.expire .count{display:inline-block; font-family:"Barlow Condensed",sans-serif; font-weight:800; font-size:48px; line-height:1.05; color:#ff4b55; font-variant-numeric:tabular-nums; letter-spacing:.02em}
+.expire .count.tickp{animation:tickp .5s ease-out}
+@keyframes tickp{0%{transform:scale(1.07)} 100%{transform:scale(1)}}
+.expire .bar{height:6px; border-radius:3px; background:rgba(255,255,255,.1); overflow:hidden; margin:8px 0 8px}
+.expire .bar i{display:block; height:100%; width:100%; background:linear-gradient(90deg,#ff4b55,#ffb02e); transform-origin:left; transition:transform 1s linear}
+.expire .until{font-size:13px; color:var(--mute)}
+.expire .until .num{color:var(--ink); font-size:15px}
+.price{display:flex; align-items:baseline; justify-content:center; gap:10px; margin:16px 0 8px}
+.price s{color:var(--mute); font-size:15px}
+.price strong{font-family:"Barlow Condensed",sans-serif; font-weight:800; font-size:44px; line-height:1; color:var(--ink)}
+.price strong small{font-family:"Noto Sans JP",sans-serif; font-size:16px; font-weight:900}
+.buy{display:flex; align-items:center; justify-content:center; min-height:56px; border-radius:12px; background:var(--cta); color:var(--cta-ink); font-weight:900; font-size:17px; text-decoration:none; letter-spacing:.04em}
+.note{font-size:12px; color:var(--mute); margin:8px 0 0; text-align:center}
+.prev{font-size:13px; margin:12px 0 0; padding:8px 12px; border-left:3px solid var(--metal2); background:rgba(255,255,255,.03)}
+
+/* ── 見出しつきの区切り ── */
+.sec{margin:34px 0 0}
+.folds{margin:30px 0 0; border-top:1px solid var(--line)}
+.fold{border-bottom:1px solid var(--line)}
+.fold summary{list-style:none; cursor:pointer; min-height:52px; display:flex; align-items:center; gap:10px; font-size:16px; font-weight:900}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary::before{content:""; width:4px; height:16px; border-radius:2px; background:var(--metal2)}
+.fold summary::after{content:""; margin-left:auto; width:9px; height:9px; border-right:2px solid var(--mute); border-bottom:2px solid var(--mute); transform:rotate(45deg); transition:transform .2s; margin-right:6px}
+.fold[open] summary::after{transform:rotate(-135deg)}
+.fold > :not(summary){margin:0 0 16px}
+.stockline{margin:8px 0 0; font-size:14px; font-weight:700; text-align:center; color:var(--metal1)}
+.stockline .num{font-size:20px; color:#ff4b55; margin:0 2px}
+
+/* 賞の一覧 */
+.prizes{list-style:none; margin:0; padding:0; border:1px solid var(--line); border-radius:14px; overflow:hidden}
+.prizes li{display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center; padding:12px 14px; background:var(--panel)}
+.prizes li+li{border-top:1px solid var(--line)}
+.pz-sym{display:flex; gap:2px; width:86px; height:34px; align-items:center; justify-content:center; background:#fffaf0; border-radius:6px; --h:30px; overflow:hidden}
+.pz-sym .sym{height:30px; width:28px}
+.pz-sym .s-bar span{font-size:8px; padding:0 3px; border-width:1px; box-shadow:none}
+.pz-sym .s-bar span+span{margin-top:1px}
+.pz-sym .s-7{-webkit-text-stroke:1px #3a0b0e; text-shadow:none}
+.pz-sym .s-star{-webkit-text-stroke:1px #6b4300}
+.pz-txt b{display:block; font-size:15px; font-weight:900}
+.pz-txt span{font-size:13px; color:var(--mute)}
+.pz-left{text-align:right; font-size:12px; color:var(--mute); line-height:1.3}
+.pz-left .num{display:block; font-size:22px; color:var(--ink)}
+.pz-left.out .num{color:#777; text-decoration:line-through}
+
+/* 使い方 */
+.steps{list-style:none; margin:0; padding:0; display:grid; gap:8px; counter-reset:st}
+.steps li{display:flex; gap:12px; align-items:flex-start; padding:12px 14px; background:var(--panel); border:1px solid var(--line); border-radius:12px; font-size:14px}
+.steps li::before{counter-increment:st; content:counter(st); flex:none; width:26px; height:26px; border-radius:50%; background:var(--metal2); color:#1a1206; font-family:"Barlow Condensed",sans-serif; font-weight:800; display:flex; align-items:center; justify-content:center; font-size:16px}
+
+/* 決まり */
+.rules{list-style:none; margin:0; padding:0; font-size:13px; color:var(--mute)}
+.rules li{padding:6px 0 6px 18px; position:relative; border-bottom:1px solid var(--line)}
+.rules li::before{content:"・"; position:absolute; left:0}
+
+.toast{position:fixed; left:50%; bottom:24px; transform:translate(-50%,20px); background:#fff; color:#000; font-weight:700; font-size:14px; padding:10px 18px; border-radius:999px; opacity:0; transition:.25s; pointer-events:none; z-index:50}
+.toast.on{opacity:1; transform:translate(-50%,0)}
+#fx{position:fixed; inset:0; pointer-events:none; z-index:40}
+.flash{position:fixed; inset:0; background:var(--win); opacity:0; pointer-events:none; z-index:39}
+.flash.on{animation:flash .5s ease-out}
+@keyframes flash{0%{opacity:.45} 100%{opacity:0}}
+
+/* ── リーチの演出（XTP5 のカード演出にならって、ため＝光の段が上がる・前ぶれ・確定の白い光） ── */
+.machine{--tier:#cfd6de}
+.machine[data-tier="1"]{--tier:#cfd6de}
+.machine[data-tier="2"]{--tier:#3d8bff}
+.machine[data-tier="3"]{--tier:#ffcc33}
+.machine[data-tier="4"]{--tier:#b04dff}
+.machine[data-tier="5"]{--tier:#ffffff}
+.machine.fx{z-index:31}
+.cabinet{z-index:1}
+.lever{z-index:1}
+.scrim{position:fixed; inset:0; background:rgba(0,0,0,.84); opacity:0; pointer-events:none; transition:opacity .3s; z-index:30}
+.scrim.on{opacity:1}
+.aura,.rays{position:absolute; left:calc(50% - 15px); top:44%; aspect-ratio:1; border-radius:50%; pointer-events:none; z-index:0; opacity:0}
+.aura{width:150%; transform:translate(-50%,-50%) scale(.6); background:radial-gradient(closest-side, var(--tier) 0%, color-mix(in srgb, var(--tier) 45%, transparent) 40%, transparent 100%); transition:opacity .25s, transform .4s cubic-bezier(.2,1.5,.4,1)}
+.machine[data-tier] .aura{opacity:.9}
+.machine[data-tier="2"] .aura{transform:translate(-50%,-50%) scale(.75)}
+.machine[data-tier="3"] .aura{transform:translate(-50%,-50%) scale(.9)}
+.machine[data-tier="4"] .aura{transform:translate(-50%,-50%) scale(1.05)}
+.machine[data-tier="5"] .aura{transform:translate(-50%,-50%) scale(1.15); background:conic-gradient(#ff4d6d,#ffcc33,#5cff9d,#3dd6ff,#3d8bff,#b04dff,#ff4d6d); -webkit-mask-image:radial-gradient(closest-side,#000 25%,transparent 100%); mask-image:radial-gradient(closest-side,#000 25%,transparent 100%); animation:rotA 1.6s linear infinite}
+.rays{width:230%; transform:translate(-50%,-50%); background:repeating-conic-gradient(color-mix(in srgb, var(--tier) 75%, transparent) 0deg 5deg, transparent 5deg 15deg); -webkit-mask-image:radial-gradient(closest-side,#000 12%,transparent 72%); mask-image:radial-gradient(closest-side,#000 12%,transparent 72%); transition:opacity .3s}
+.machine[data-ray="1"] .rays.r1{opacity:.5; animation:rotA 7s linear infinite}
+.machine[data-ray="2"] .rays.r1{opacity:.85; animation:rotA 5s linear infinite}
+.machine[data-ray="3"] .rays.r1{opacity:1; animation:rotA 4s linear infinite}
+.machine[data-ray="3"] .rays.r2{opacity:.8; animation:rotA 6s linear infinite reverse; width:180%}
+@keyframes rotA{from{transform:translate(-50%,-50%) rotate(0)} to{transform:translate(-50%,-50%) rotate(360deg)}}
+.machine[data-state="reach"] .bulb{animation:chaseT .2s infinite}
+@keyframes chaseT{0%,60%,100%{background:var(--light-off); box-shadow:none} 20%{background:var(--tier); box-shadow:0 0 12px var(--tier)}}
+.cabinet.beat{animation:beat .32s cubic-bezier(.2,1.6,.4,1)}
+@keyframes beat{0%{transform:scale(1)} 35%{transform:scale(1.035)} 100%{transform:scale(1)}}
+.machine.shake .cabinet{animation:shake .42s}
+@keyframes shake{0%,100%{transform:translate(0)} 15%{transform:translate(-6px,2px) rotate(-.6deg)} 30%{transform:translate(6px,-2px) rotate(.6deg)} 45%{transform:translate(-4px,1px)} 60%{transform:translate(4px,-1px)} 80%{transform:translate(-2px,0)}}
+.reach{font-size:22px; padding:4px 18px; letter-spacing:.14em; background:var(--tier); color:#050403; border-radius:8px; white-space:nowrap; box-shadow:0 0 0 3px #050403, 0 0 24px var(--tier)}
+.machine[data-state="reach"] .reach{animation:none}
+.machine[data-tier="5"] .reach{background:linear-gradient(90deg,#ff4d6d,#ffcc33,#5cff9d,#3d8bff,#b04dff)}
+.reach.slam{animation:slam .38s cubic-bezier(.2,1.6,.4,1) !important}
+@keyframes slam{0%{transform:translate(-50%,-100%) scale(2.4); opacity:0} 60%{opacity:1} 100%{transform:translate(-50%,-100%) scale(1); opacity:1}}
+.reach.miss{opacity:1; background:#3a352c; color:#d8cdb8; box-shadow:0 0 0 3px #050403}
+.reel.focus{box-shadow:0 0 0 3px var(--tier), 0 0 22px var(--tier)}
+.streaks{position:absolute; inset:0; overflow:hidden; border-radius:14px; pointer-events:none; z-index:4}
+.streaks i{position:absolute; top:-60%; left:-70%; width:34%; height:220%; background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent); transform:rotate(22deg); opacity:0}
+.streaks.on i{animation:streak .5s ease-in forwards}
+.streaks.on i:nth-child(2){animation-delay:.16s}
+.streaks.on i:nth-child(3){animation-delay:.32s}
+@keyframes streak{0%{opacity:1; left:-70%} 100%{opacity:1; left:140%}}
+.machine.omen .bulb{animation:omenB .12s infinite !important}
+@keyframes omenB{0%,100%{background:#fff; box-shadow:0 0 12px #fff} 50%{background:var(--light-off); box-shadow:none}}
+
+@media (prefers-reduced-motion: reduce){
+  .aura,.rays,.streaks{display:none}
+  .bulb{animation:none !important; background:var(--light) !important}
+  .stamp.on div{animation:none; transform:none; opacity:1}
+  .flash.on{animation:none}
+  .lever .arm{transition:none}
+}
+</style>
+</head>
+<body>
+
+
+<div class="stage">
+<main class="wrap">
+
+  <div class="chips">
+    <span class="chip solid">XTP3 オプチャ限定</span>
+    <span class="chip">フル買切プラン</span>
+  </div>
+  <h1>
+    <span class="kicker">XToolsPro3</span>
+    <span class="title"><span class="b">年末</span><span class="b">大感謝祭</span></span>
+  </h1>
+  <div class="headline">
+    <div class="upto">クーポンスロットで最大</div>
+    <div class="big">20,000<span class="yen">円引き</span></div>
+  </div>
+  <p class="lead"><span class="b">スロットを回して、</span><span class="b">フル買切の割引クーポンを</span><span class="b">当てよう</span></p>
+  <ul class="facts">
+    <li class="nw">12/10（木）まで</li>
+    <li class="nw">1日3回まで</li>
+    <li class="nw">登録なし・無料</li>
+  </ul>
+
+  <!-- スロットの機械 -->
+  <div class="machine" id="machine" data-state="idle">
+    <div class="rays r1" aria-hidden="true"></div><div class="rays r2" aria-hidden="true"></div><div class="aura" aria-hidden="true"></div>
+    <div class="cabinet" id="cabinet">
+      <div class="cabinet-inner">
+        <div class="streaks" id="streaks" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="marquee" aria-hidden="true" id="marquee"></div>
+        <div class="logo"><b>XTP3 JACKPOT</b><span>YEAR-END 2026</span></div>
+        <div class="reels" id="reels" style="--h:84px" aria-hidden="true">
+          <div class="reel"><div class="strip"></div></div>
+          <div class="reel"><div class="strip"></div></div>
+          <div class="reel"><div class="strip"></div></div>
+          <div class="payline"></div>
+          <div class="reach" id="reach">リーチ！</div>
+        </div>
+        <div class="stamp" id="stamp" aria-hidden="true"><div><span class="rank"></span><span class="off"></span></div></div>
+      </div>
+    </div>
+    <button class="lever" id="lever" type="button" aria-label="レバーを引いてスロットを回す" title="レバーを引く">
+      <span class="base"></span><span class="arm"><span class="ball"></span></span>
+    </button>
+  </div>
+
+  <div class="spin-area">
+    <button class="spin" id="spin" type="button">スロットを回す</button>
+    <div class="left">
+      <span>今日の残り</span>
+      <span class="coins" id="coins" aria-hidden="true"></span>
+      <b class="num" id="leftNum" style="font-size:18px">3</b><span>回</span>
+      <button class="sound" id="sound" type="button" aria-pressed="false">音：オフ</button>
+    </div>
+    <p class="stockline" id="stockline"></p>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  </div>
+
+  <!-- 当たったクーポン -->
+  <section class="ticket" id="ticket" hidden aria-labelledby="ticketTitle">
+    <div class="ticket-head">
+      <b id="ticketTitle">あなたのクーポン</b>
+      <span><span class="num" id="tOff">20,000</span><b>円引き</b></span>
+    </div>
+    <div class="ticket-body">
+      <p class="label">クーポンコード</p>
+      <div class="code-row">
+        <div class="code" id="tCode">NENMATSU-1-XXXXXX</div>
+        <button class="copy" id="copy" type="button">コードをコピー</button>
+      </div>
+      <div class="expire">
+        <span class="lbl">このクーポンが使えるのは あと</span>
+        <span class="count" id="tLeft">71:59:59</span>
+        <div class="bar" aria-hidden="true"><i id="tBar"></i></div>
+        <span class="until"><span class="num" id="tUntil">12/13 14:05</span> で使えなくなります</span>
+      </div>
+      <div class="price"><s class="nw">通常 ¥30,000</s><strong id="tPrice">¥10,000<small>（税込）</small></strong></div>
+      <a class="buy" id="buy" href="https://stripe-webhook-r260221-01.web.app/api/buy/xtp3_full">このクーポンでフル買切を買う</a>
+      <p class="note">購入画面の「プロモーションコードを追加」にコードを貼ってください</p>
+      <p class="prev" id="tPrev" hidden></p>
+    </div>
+  </section>
+
+  <div class="folds">
+  <details class="fold">
+    <summary>賞の一覧</summary>
+    <ul class="prizes" id="prizes"></ul>
+  </details>
+
+  <details class="fold">
+    <summary>使い方</summary>
+    <ol class="steps">
+      <li><span>スロットを回す（1日3回まで・毎日0時に戻ります）</span></li>
+      <li><span>当たったらクーポンコードをコピー</span></li>
+      <li><span>「このクーポンでフル買切を買う」から、購入画面の「プロモーションコードを追加」に貼る</span></li>
+    </ol>
+  </details>
+
+  <details class="fold">
+    <summary>決まり</summary>
+    <ul class="rules">
+      <li>期間は 2026/12/10（木）23:59 までです</li>
+      <li>クーポンはフル買切プランだけに使えます（1回限り・ほかのクーポンとの併用不可）</li>
+      <li>使える期限は当たってから72時間です（12/10 23:59 を過ぎると使えません）</li>
+      <li>1位・2位は本数限定です。なくなった賞は出ません</li>
+      <li>何度当たっても、残るのはいちばん上の賞1枚です。上の賞が出ると、前のコードは使えなくなります</li>
+      <li>XTP3 オプチャ参加者さま限定の企画です。URL やコードの転載はご遠慮ください</li>
+    </ul>
+  </details>
+  </div>
+
+</main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="flash" id="flash"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+  /* 抽選はサーバー（/api/slot）。ここは結果を見せるだけ。確率と在庫の正本は slot/config/nenmatsu.json */
+  const API = '/api/slot';
+  const PRIZES = {
+    1: { off: 20000, price: 10000, sym: '7',    label: '1位', limited: true },
+    2: { off: 10000, price: 20000, sym: 'bar',  label: '2位', limited: true },
+    3: { off: 5000,  price: 25000, sym: 'star', label: '3位', limited: false },
+  };
+  const SYMS = ['7', 'bar', 'star', 'yen', 'dia', 'x'];
+  const PER_LOOP = SYMS.length;
+  const LOOPS = 40;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const $ = (id) => document.getElementById(id);
+  const machine = $('machine'), spinBtn = $('spin'), lever = $('lever'), msg = $('msg');
+  const strips = [...document.querySelectorAll('.strip')], reelEls = [...document.querySelectorAll('.reel')];
+
+  /* ── 遊ぶ人の印（端末ごとの匿名ID） ── */
+  const PKEY = 'xtp3slot-player';
+  let player = null;
+  try { player = localStorage.getItem(PKEY); } catch (e) { /* 保存できない端末 */ }
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(player || '')) {
+    player = crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
+    try { localStorage.setItem(PKEY, player); } catch (e) { /* 保存できない端末 */ }
+  }
+
+  /* ── 図柄 ── */
+  function symHTML(s) {
+    switch (s) {
+      case '7': return '<div class="sym s-7">7</div>';
+      case 'bar': return '<div class="sym s-bar"><span>BAR</span><span>BAR</span></div>';
+      case 'star': return '<div class="sym s-star">★</div>';
+      case 'yen': return '<div class="sym s-yen">¥</div>';
+      case 'dia': return '<div class="sym s-dia">◆</div>';
+      default: return '<div class="sym s-x">XTP</div>';
+    }
+  }
+  const ORDERS = [SYMS, ['bar', '7', 'yen', 'star', 'x', 'dia'], ['star', 'dia', '7', 'x', 'bar', 'yen']];
+  strips.forEach((el, i) => {
+    let html = '';
+    for (let k = 0; k < LOOPS; k++) html += ORDERS[i].map(symHTML).join('');
+    el.innerHTML = html;
+  });
+  const H = () => parseFloat(getComputedStyle($('reels')).getPropertyValue('--h'));
+  const pos = [0, 1, 2].map((i) => PER_LOOP * 2 + i);
+  function place(i, idx) { strips[i].style.transform = `translateY(${-(idx - 1) * H()}px)`; }
+  pos.forEach((p, i) => place(i, p));
+
+  const mq = $('marquee');
+  for (let i = 0; i < 14; i++) { const b = document.createElement('span'); b.className = 'bulb'; b.style.animationDelay = `${(i % 7) * 0.08}s`; mq.appendChild(b); }
+
+  /* ── サーバーの状態 ── */
+  let st = { left: 0, stock: {}, best: null, closed: false, start: null, end: null, daily: 3 };
+  let loaded = false, busy = false, failed = false;
+
+  async function api(method, body) {
+    const url = method === 'GET' ? `${API}?player=${encodeURIComponent(player)}` : API;
+    const r = await fetch(url, {
+      method, cache: 'no-store',
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    let j = null;
+    try { j = await r.json(); } catch (e) { j = null; }
+    if (!j) throw new Error('bad_response');
+    return j;
+  }
+  function absorb(j) {
+    for (const k of ['left', 'stock', 'best', 'closed', 'start', 'end', 'daily']) if (k in j) st[k] = j[k];
+  }
+  const ERR = {
+    limit: '今日の分は終わりです。また明日0時から回せます',
+    ip_limit: '同じ回線からの回数が上限に届きました。また明日0時から回せます',
+    closed: 'このキャンペーンは終わりました',
+    try_again: 'クーポンの発行に失敗しました。回数は減っていないので、もう一度回してください',
+  };
+  const errText = (e) => ERR[e] || '通信に失敗しました。少し待ってから、もう一度お試しください';
+
+  /* ── 抽選の結果 → 演出の筋書き（図柄・リーチ・ためが何段まで上がるか・前ぶれ） ──
+     段（tier）は XTP5 のカード演出の★と同じ考え方: 1 銀 → 2 青 → 3 金 → 4 紫 → 5 虹（虹は 1位の確定）
+     はずれのリーチも段が上がる（紫まで行って外れることもある）。図柄は当たり線の 1 つ上で止まる＝おしい */
+  const pickW = (pairs) => { let r = Math.random(), a = 0; for (const [v, w] of pairs) { a += w; if (r < a) return v; } return pairs[pairs.length - 1][0]; };
+  function makePlan(rank) {
+    if (rank) {
+      const s = PRIZES[rank].sym;
+      const tier = rank === 1 ? 5 : rank === 2 ? pickW([[3, .35], [4, .65]]) : pickW([[2, .45], [3, .55]]);
+      const omen = rank === 1 || (rank === 2 && Math.random() < .25);
+      return { faces: [s, s, s], reach: true, tier, omen };
+    }
+    const pick = () => SYMS[Math.floor(Math.random() * SYMS.length)];
+    if (Math.random() < .4) {
+      const a = pickW([['7', .3], ['bar', .35], ['star', .35]]);
+      const c = ORDERS[2][(ORDERS[2].indexOf(a) + 1) % PER_LOOP];   // a が当たり線の 1 つ上に来る図柄
+      const tier = pickW([[1, .4], [2, .35], [3, .18], [4, .07]]);
+      return { faces: [a, a, c], reach: true, tier, omen: tier >= 3 && Math.random() < .15 };
+    }
+    let a, b, c; do { a = pick(); b = pick(); c = pick(); } while (a === b);
+    return { faces: [a, b, c], reach: false, tier: 0, omen: false };
+  }
+  const TIER_TEXT = { 1: 'リーチ！', 2: 'リーチ！', 3: 'チャンス！', 4: '激アツ！', 5: '超激アツ！！' };
+  const TIER_COLOR = { 1: '#cfd6de', 2: '#3d8bff', 3: '#ffcc33', 4: '#b04dff', 5: '#ffffff' };
+  const STEP = 430;          // ため 1 段の長さ（ms）
+  const REEL12 = [1300, 1750];
+  const SLOW = 1500;         // 段が上がりきってから 3 つ目が止まるまで
+
+  /* ── 音（WebAudio で合成・既定はオン＝2026-12-07 ゆうさん。端末ごとに覚える。重い衝撃音は XTP5 の系統 D「映画の衝撃」にならって 3 層＋残響） ── */
+  const SKEY = 'xtp3slot-sound';
+  let sound = true, ac = null, verb = null, bus = null;
+  try { sound = localStorage.getItem(SKEY) !== '0'; } catch (e) { /* 保存できない端末 */ }
+  function audio() {
+    if (ac) return ac;
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    bus = ac.createGain(); bus.gain.value = .9; bus.connect(ac.destination);
+    verb = ac.createConvolver();
+    const len = ac.sampleRate * 2.2, ir = ac.createBuffer(2, len, ac.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+    verb.buffer = ir;
+    const wet = ac.createGain(); wet.gain.value = .32; verb.connect(wet).connect(ac.destination);
+    return ac;
+  }
+  function tone(freq, dur, when = 0, type = 'square', vol = .06, wet = false) {
+    if (!sound) return;
+    audio();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + when;
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(bus); if (wet) g.connect(verb);
+    o.start(t); o.stop(t + dur + .05);
+  }
+  function noise(dur, when, vol, from, to, wet = true) {
+    if (!sound) return;
+    audio();
+    const t = ac.currentTime + when, n = ac.createBufferSource(), len = Math.ceil(ac.sampleRate * dur);
+    const buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    n.buffer = buf;
+    const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + dur);
+    const g = ac.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    n.connect(f).connect(g).connect(bus); if (wet) g.connect(verb);
+    n.start(t); n.stop(t + dur);
+  }
+  function boom(when, vol) {   // 低い衝撃（60→32Hz）
+    if (!sound) return;
+    audio();
+    const t = ac.currentTime + when, o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(70, t); o.frequency.exponentialRampToValueAtTime(32, t + .9);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + 1.1);
+    o.connect(g).connect(bus); g.connect(verb); o.start(t); o.stop(t + 1.2);
+  }
+  const SFX = {
+    lever: () => { noise(.18, 0, .12, 3000, 400, false); tone(140, .12, 0, 'square', .05); },
+    stop: () => { tone(180, .07, 0, 'square', .08); noise(.05, 0, .06, 2500, 800, false); },
+    reach: () => { boom(0, .5); noise(.5, 0, .18, 6000, 300); tone(220, .4, 0, 'sawtooth', .05, true); },
+    tier: (k) => { const f = 262 * Math.pow(2, (k * 3) / 12); tone(f, .28, 0, 'sawtooth', .05, true); tone(f * 1.5, .28, .02, 'triangle', .05, true); noise(.25, 0, .05, 5000, 1200); },
+    omen: () => { [0, .16, .32].forEach((w) => noise(.3, w, .1, 9000, 2000)); tone(1760, .5, .1, 'sine', .04, true); },
+    win: (rank) => {
+      boom(0, rank === 1 ? .9 : .7); noise(.9, 0, rank === 1 ? .3 : .22, 8000, 200);
+      const notes = rank === 1 ? [523, 659, 784, 1047, 1319, 1568, 2093] : rank === 2 ? [523, 659, 784, 1047, 1319] : [659, 784, 1047];
+      notes.forEach((f, i) => { tone(f, .5, .08 + i * .09, 'triangle', .08, true); tone(f / 2, .5, .08 + i * .09, 'square', .025, true); });
+      if (rank === 1) [0, .25, .5].forEach((w) => { tone(1047, .9, 1 + w, 'triangle', .07, true); tone(1319, .9, 1 + w, 'triangle', .06, true); tone(1568, .9, 1 + w, 'triangle', .06, true); });
+    },
+    miss: () => { tone(330, .22, 0, 'triangle', .07); tone(247, .4, .18, 'triangle', .07); },
+  };
+  /* ── リールの間の音楽（WebAudio で合成した 4 小節のループ・素材ファイルなし） ──
+     回っている間: 140bpm のカジノ風（キック＋ハイハット＋ベース＋16 分のアルペジオ・Am→F→G→E）
+     リーチの間: 172bpm・根音の刻み＋上がるアルペジオ。段が上がるたびに 2 半音ずつ上へ（ため）
+     止まったら 0.2 秒で消して、当たり・はずれの音に渡す */
+  const MUSIC = (() => {
+    let timer = 0, gain = null, step = 0, nextT = 0, bpm = 140, mode = 'run', shift = 0;
+    const CH = [[57, 60, 64], [53, 57, 60], [55, 59, 62], [52, 56, 59]];
+    const hz = (n) => 440 * Math.pow(2, (n - 69) / 12);
+    function note(freq, t, dur, type, vol) {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g).connect(gain); o.start(t); o.stop(t + dur + .02);
+    }
+    let hatBuf = null;
+    function hat(t, vol) {
+      if (!hatBuf) { const len = Math.ceil(ac.sampleRate * .04); hatBuf = ac.createBuffer(1, len, ac.sampleRate); const d = hatBuf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; }
+      const n = ac.createBufferSource(); n.buffer = hatBuf;
+      const f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 7000;
+      const g = ac.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + .04);
+      n.connect(f).connect(g).connect(gain); n.start(t); n.stop(t + .05);
+    }
+    function kick(t) {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + .12);
+      g.gain.setValueAtTime(.55, t); g.gain.exponentialRampToValueAtTime(.0001, t + .2);
+      o.connect(g).connect(gain); o.start(t); o.stop(t + .22);
+    }
+    function schedule(t, s) {
+      const six = 60 / bpm / 4, i = s % 16;
+      if (mode === 'run') {
+        const ch = CH[Math.floor(s / 16) % 4];
+        if (i % 4 === 0) kick(t);
+        if (i % 4 === 2) hat(t, .12);
+        if (i % 2 === 0) note(hz(ch[0] - 24 + (i % 8 === 4 ? 12 : 0)), t, six * 1.8, 'square', .06);
+        note(hz(ch[i % 3] + 12 + (i >= 8 ? 12 : 0)), t, six * .9, 'triangle', .055);
+      } else {
+        const root = 57 + shift;
+        if (i % 4 === 0) kick(t);
+        hat(t, i % 2 ? .05 : .1);
+        note(hz(root - 24), t, six * .9, 'sawtooth', .05);
+        note(hz(root + [0, 3, 7, 12][i % 4] + 12), t, six * .8, 'square', .04);
+      }
+    }
+    function pump() { while (nextT < ac.currentTime + .12) { schedule(nextT, step++); nextT += 60 / bpm / 4; } }
+    function mark(on) { document.documentElement.dataset.music = on ? 'on' : 'off'; }
+    return {
+      start() {
+        if (!sound || timer) return;
+        audio(); gain = ac.createGain(); gain.gain.value = .5; gain.connect(bus);
+        step = 0; bpm = 140; mode = 'run'; shift = 0; nextT = ac.currentTime + .05;
+        pump(); timer = setInterval(pump, 25); mark(true);
+      },
+      reach() { if (timer) { mode = 'reach'; bpm = 172; shift = 0; } },
+      tier(k) { if (timer) shift = (k - 1) * 2; },
+      stop() {
+        if (!timer) return;
+        clearInterval(timer); timer = 0; mark(false);
+        const g = gain, t = ac.currentTime;
+        g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + .2);
+        setTimeout(() => g.disconnect(), 400);
+      },
+    };
+  })();
+  function setSound(on) {
+    sound = on;
+    try { localStorage.setItem(SKEY, on ? '1' : '0'); } catch (e) { /* 保存できない端末 */ }
+    const b = $('sound'); b.setAttribute('aria-pressed', on); b.textContent = `音：${on ? 'オン' : 'オフ'}`;
+    if (!on) MUSIC.stop();
+  }
+  $('sound').addEventListener('click', () => { setSound(!sound); if (sound) { audio(); ac.resume && ac.resume(); tone(880, .08); } });
+  setSound(sound);
+
+  /* ── リールを回す ── */
+  function spinReel(i, sym, dur) {
+    return new Promise((resolve) => {
+      const target = ORDERS[i].indexOf(sym);
+      const start = pos[i];
+      const loops = Math.max(8, Math.round(dur / 160)) + i;          // 長く回すほど周を増やす（最後まで速さを保つ）
+      const minEnd = start + PER_LOOP * loops;
+      let end = minEnd - (minEnd % PER_LOOP) + target; if (end < minEnd) end += PER_LOOP;
+      if (reduce || !dur) { pos[i] = end % PER_LOOP + PER_LOOP * 2; place(i, pos[i]); return resolve(); }
+      const h = H(), t0 = performance.now();
+      strips[i].classList.add('fast');
+      let lastTick = Math.floor(start);
+      (function frame(now) {
+        const t = Math.min(1, (now - t0) / dur);
+        const e = t < 1 ? 1 - Math.pow(1 - t, 3.2) : 1;
+        const bounce = t > .9 ? Math.sin((t - .9) / .1 * Math.PI) * .18 : 0;
+        const cur = start + (end - start) * e + bounce;
+        strips[i].style.transform = `translateY(${-(cur - 1) * h}px)`;
+        if (t > .82) strips[i].classList.remove('fast');
+        const tk = Math.floor(cur); if (tk !== lastTick && t > .75) { lastTick = tk; tone(1400, .02, 0, 'square', .02); }
+        if (t < 1) requestAnimationFrame(frame);
+        else { pos[i] = end % PER_LOOP + PER_LOOP * 2; place(i, pos[i]); SFX.stop(); resolve(); }
+      })(t0);
+    });
+  }
+
+  /* ── 演出の部品 ── */
+  const cabinet = $('cabinet'), reachEl = $('reach'), scrim = $('scrim');
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const retrigger = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+  function omen() {
+    machine.classList.add('omen'); retrigger($('streaks'), 'on'); SFX.omen();
+    setTimeout(() => { machine.classList.remove('omen'); $('streaks').classList.remove('on'); }, 1000);
+  }
+  function setTier(k) {
+    machine.dataset.tier = k;
+    machine.dataset.ray = k >= 5 ? 3 : k >= 4 ? 2 : k >= 3 ? 1 : 0;
+    reachEl.textContent = TIER_TEXT[k];
+    retrigger(reachEl, 'slam'); retrigger(cabinet, 'beat');
+    SFX.tier(k); MUSIC.tier(k);
+    if (k >= 4) gather(k >= 5 ? 70 : 40, TIER_COLOR[k]);
+  }
+  async function reachShow(plan) {
+    machine.classList.add('fx'); scrim.classList.add('on');
+    machine.dataset.state = 'reach'; reelEls[2].classList.add('focus');
+    reachEl.classList.remove('miss');
+    retrigger(machine, 'shake'); SFX.reach(); MUSIC.reach();
+    for (let k = 1; k <= plan.tier; k++) { setTier(k); await wait(STEP); }
+  }
+  function reachClear() {
+    scrim.classList.remove('on'); machine.classList.remove('fx', 'shake');
+    delete machine.dataset.tier; delete machine.dataset.ray;
+    reelEls[2].classList.remove('focus'); reachEl.classList.remove('slam', 'miss');
+  }
+
+  async function spin() {
+    if (busy || !loaded) return;
+    if (st.closed) { msg.textContent = ERR.closed; return; }
+    if (st.left <= 0) { msg.textContent = ERR.limit; return; }
+    busy = true; render();
+    lever.classList.add('pulled'); setTimeout(() => lever.classList.remove('pulled'), 260);
+    msg.textContent = ''; reelEls.forEach((r) => r.classList.remove('hit'));
+    $('stamp').classList.remove('on');
+    const mr = machine.getBoundingClientRect();   // 当たりのあとクーポン欄へ下がっているので、機械を画面に戻す
+    if (mr.top < 0 || mr.bottom > innerHeight) machine.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    if (sound) { audio(); ac.resume && ac.resume(); }
+    SFX.lever();
+
+    let j;
+    try { j = await api('POST', { action: 'spin', player }); } catch (e) { j = { ok: false, error: 'network' }; }
+    if (!j.ok) {
+      absorb(j); machine.dataset.state = 'idle'; msg.textContent = errText(j.error);
+      busy = false; render(); return;
+    }
+    const prevBest = st.best;
+    absorb(j); render();
+    const plan = makePlan(j.rank), f = plan.faces;
+    machine.dataset.state = 'spin';
+    MUSIC.start();
+    if (plan.omen && !reduce) omen();
+    const third = plan.reach ? REEL12[1] + plan.tier * STEP + SLOW : 2200;
+    const r3 = spinReel(2, f[2], reduce ? 0 : third);
+    await Promise.all([spinReel(0, f[0], reduce ? 0 : REEL12[0]), spinReel(1, f[1], reduce ? 0 : REEL12[1])]);
+    if (plan.reach && !reduce) await reachShow(plan);
+    await r3;
+    MUSIC.stop();
+    if (j.rank) win(j, prevBest, plan); else lose(plan);
+    busy = false; render();
+  }
+
+  function win(j, prevBest, plan) {
+    const p = PRIZES[j.rank];
+    machine.dataset.state = 'win';
+    if (!reduce) machine.dataset.ray = j.rank === 1 ? 3 : j.rank === 2 ? 2 : 1;
+    reelEls.forEach((r) => r.classList.add('hit'));
+    const stamp = $('stamp');
+    stamp.querySelector('.rank').textContent = `${p.label} 当たり！`;
+    stamp.querySelector('.off').innerHTML = `${p.off.toLocaleString()}<small>円引き</small>`;
+    stamp.classList.add('on');
+    if (!reduce) {
+      const fl = $('flash'); fl.style.background = j.rank === 1 ? '#ffffff' : TIER_COLOR[plan.tier] || 'var(--win)';
+      retrigger(fl, 'on'); retrigger(machine, 'shake');
+      burst(j.rank === 1 ? 240 : j.rank === 2 ? 140 : 70);
+      if (j.rank === 1) rain(2600);
+    }
+    SFX.win(j.rank);
+    let prevNote = '';
+    if (j.kept) {
+      const b = st.best && PRIZES[st.best.rank];
+      msg.textContent = b ? `${p.label}！ ただ、あなたの ${b.label} のほうが上なので、クーポンはそのままです` : `${p.label}！`;
+    } else {
+      const r = j.replaced || (prevBest && prevBest.code !== (st.best && st.best.code) ? prevBest : null);
+      if (r) prevNote = `前の ${PRIZES[r.rank].label}（${r.code}）は使えなくなり、こちらに切り替わりました`;
+      msg.textContent = '';   // 当たりの一文は出さない（はんことクーポン欄で分かる・2026-12-07 ゆうさん）
+    }
+    showTicket(prevNote, true);
+    setTimeout(() => { reachClear(); if (machine.dataset.state === 'win') machine.dataset.state = 'idle'; stamp.classList.remove('on'); }, j.rank === 1 ? 3200 : 2600);
+  }
+  function lose(plan) {
+    if (plan.reach && !reduce) {
+      reachEl.textContent = 'おしい…'; reachEl.classList.remove('slam'); reachEl.classList.add('miss');
+      delete machine.dataset.ray; machine.dataset.tier = 1; SFX.miss();
+      setTimeout(() => { reachClear(); machine.dataset.state = 'idle'; }, 900);
+    } else {
+      machine.dataset.state = 'idle';
+    }
+    msg.textContent = plan.reach ? 'おしい！ リーチでした' : (st.left > 0 ? 'はずれ… もう1回いける！' : 'はずれ… また明日0時から回せます');
+  }
+
+  /* ── クーポンの表示 ── */
+  const fmtJst = (ms) => { const d = new Date(ms + 9 * 3600e3); return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
+  function showTicket(prevNote, scroll) {
+    const b = st.best; if (!b) { $('ticket').hidden = true; return; }
+    const p = PRIZES[b.rank];
+    $('ticket').hidden = false;
+    $('ticketTitle').textContent = `${p.label}のクーポン`;
+    $('tOff').textContent = p.off.toLocaleString();
+    $('tCode').textContent = b.code;
+    $('tUntil').textContent = fmtJst(b.expiresAt);
+    $('tPrice').innerHTML = `¥${p.price.toLocaleString()}<small>（税込）</small>`;
+    const pv = $('tPrev'); pv.hidden = !prevNote; pv.textContent = prevNote || '';
+    tick();
+    if (scroll) setTimeout(() => $('ticket').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }), reduce ? 0 : 1400);
+  }
+  function tick() {
+    if (!st.best) return;
+    const left = Math.max(0, st.best.expiresAt - Date.now());
+    $('tBar').style.transform = `scaleX(${Math.min(1, left / (72 * 3600e3))})`;
+    if (!left) { $('tLeft').textContent = '期限切れ'; return; }
+    const h = Math.floor(left / 3600e3), m = Math.floor(left % 3600e3 / 60e3), s = Math.floor(left % 60e3 / 1e3);
+    $('tLeft').textContent = `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    if (!reduce && !$('ticket').hidden) retrigger($('tLeft'), 'tickp');
+  }
+  setInterval(tick, 1000);
+
+  $('copy').addEventListener('click', async () => {
+    const code = $('tCode').textContent;
+    try { await navigator.clipboard.writeText(code); toast('コピーしました'); }
+    catch (e) { const r = document.createRange(); r.selectNodeContents($('tCode')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast('選択しました。コピーしてください'); }
+  });
+
+  /* ── 賞の一覧・残り回数 ── */
+  function render() {
+    const daily = st.daily || 3, left = Math.max(0, st.left);
+    $('leftNum').textContent = loaded ? left : '-';
+    $('coins').innerHTML = Array.from({ length: daily }, (_, i) => `<span class="coin${loaded && i >= left ? ' used' : ''}"></span>`).join('');
+    spinBtn.disabled = busy || !loaded || st.closed || left === 0; lever.disabled = spinBtn.disabled;
+    spinBtn.textContent = busy ? '回転中…' : !loaded ? (failed ? '読み込めませんでした' : '準備中…') : st.closed ? 'キャンペーンは終わりました' : left === 0 ? 'また明日0時から' : 'スロットを回す';
+    $('stockline').innerHTML = !loaded || !st.stock ? '' : [1, 2].map((r) => {
+      const n = st.stock[r];
+      return n > 0 ? `<span class="nw">${PRIZES[r].label} 残り<span class="num">${n}</span>本</span>` : `<span class="nw">${PRIZES[r].label} なくなりました</span>`;
+    }).join('<span aria-hidden="true">・</span>');
+    $('prizes').innerHTML = [1, 2, 3].map((r) => {
+      const p = PRIZES[r], s = symHTML(p.sym);
+      const n = st.stock && st.stock[r];
+      const stock = !p.limited ? '<div class="pz-left"><span class="num">∞</span>本数制限なし</div>'
+        : `<div class="pz-left${n === 0 ? ' out' : ''}">残り<span class="num">${loaded && n != null ? n : '-'}</span>本</div>`;
+      return `<li><div class="pz-sym">${s}${s}${s}</div><div class="pz-txt"><b>${p.label}　${p.off.toLocaleString()}円引き</b><span>フル買切が <span class="nw">¥${p.price.toLocaleString()}</span></span></div>${stock}</li>`;
+    }).join('');
+  }
+  spinBtn.addEventListener('click', spin);
+  lever.addEventListener('click', spin);
+
+  /* ── 紙吹雪・コイン・集まる光の粒（canvas） ── */
+  const cv = $('fx'), cx = cv.getContext('2d'); let parts = [], raf = 0;
+  function size() { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; }
+  size(); addEventListener('resize', () => { size(); pos.forEach((p, i) => place(i, p)); });
+  const center = () => { const r = $('reels').getBoundingClientRect(); return { x: (r.left + r.width / 2) * devicePixelRatio, y: (r.top + r.height / 2) * devicePixelRatio }; };
+  function colors() {
+    const css = getComputedStyle(document.documentElement);
+    return [css.getPropertyValue('--metal1'), css.getPropertyValue('--metal2'), css.getPropertyValue('--seven'), '#ffffff'].map((c) => c.trim());
+  }
+  function burst(n) {
+    const cols = colors(), c = center(), k = devicePixelRatio;
+    for (let i = 0; i < n; i++) parts.push({
+      x: c.x, y: c.y, vx: (Math.random() - .5) * 26 * k, vy: (-Math.random() * 22 - 6) * k, g: .55 * k,
+      s: (4 + Math.random() * 6) * k, rot: Math.random() * 6, vr: (Math.random() - .5) * .4,
+      c: cols[i % cols.length], coin: i % 3 === 0, life: 0, max: 260,
+    });
+    loop();
+  }
+  function rain(ms) {   // 1位: 上からコインが降り続ける
+    const cols = colors(), k = devicePixelRatio, until = performance.now() + ms;
+    (function drop() {
+      for (let i = 0; i < 6; i++) parts.push({
+        x: Math.random() * cv.width, y: -20 * k, vx: (Math.random() - .5) * 2 * k, vy: (2 + Math.random() * 4) * k, g: .18 * k,
+        s: (5 + Math.random() * 5) * k, rot: Math.random() * 6, vr: (Math.random() - .5) * .3,
+        c: cols[i % 2], coin: true, life: 0, max: 400,
+      });
+      loop();
+      if (performance.now() < until) setTimeout(drop, 70);
+    })();
+  }
+  function gather(n, color) {   // 紫・虹の段: 外から光の粒が集まってくる
+    const c = center(), k = devicePixelRatio;
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, d = (220 + Math.random() * 200) * k;
+      parts.push({ x: c.x + Math.cos(a) * d, y: c.y + Math.sin(a) * d, tx: c.x, ty: c.y, t: 0, dur: 26 + Math.random() * 14, s: (2 + Math.random() * 3) * k, c: color, spark: true, life: 0, max: 60 });
+    }
+    loop();
+  }
+  function loop() { if (!raf) raf = requestAnimationFrame(step); }
+  function step() {
+    cx.clearRect(0, 0, cv.width, cv.height);
+    parts = parts.filter((p) => p.life < p.max && p.y < cv.height + 60);
+    for (const p of parts) {
+      p.life++;
+      if (p.spark) {
+        p.t = Math.min(1, p.t + 1 / p.dur);
+        const e = p.t * p.t;
+        const x = p.x + (p.tx - p.x) * e, y = p.y + (p.ty - p.y) * e;
+        if (p.t >= 1) { p.life = p.max; continue; }
+        cx.globalAlpha = Math.min(1, p.t * 3); cx.fillStyle = p.c;
+        cx.beginPath(); cx.arc(x, y, p.s, 0, Math.PI * 2); cx.fill(); cx.globalAlpha = 1;
+        continue;
+      }
+      p.vy += p.g; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot); cx.fillStyle = p.c;
+      if (p.coin) { cx.beginPath(); cx.ellipse(0, 0, p.s, p.s * Math.abs(Math.cos(p.rot * 2)) + 1, 0, 0, Math.PI * 2); cx.fill(); }
+      else cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+      cx.restore();
+    }
+    raf = parts.length ? requestAnimationFrame(step) : 0;
+  }
+
+  function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1800); }
+
+  /* ── 最初の読み込み ── */
+  render();
+  api('GET').then((j) => {
+    if (!j.ok) throw new Error(j.error || 'bad');
+    absorb(j); loaded = true;
+    if (st.closed) msg.textContent = ERR.closed;
+    render(); if (st.best) showTicket('', false);
+  }).catch(() => { failed = true; msg.textContent = errText('network'); render(); });
+})();
+</script>
+
+<div data-mk-footer></div>
+<script src="../../assets/js/market-footer.js?v=20261101c"></script>
+<script src="../../assets/js/ref.js?v=20261114"></script>
+</body>
+</html>
+<!--
+Version History
+- ver1.2 (2026-12-07): ゆうさんの直し。年末大感謝祭＝赤・20,000円引き＝金に入れ替え／当たりの一文を消した／期限を大きく（秒まで動く赤い数字・減る帯）／賞の一覧・使い方・決まりをたためるように（回すボタンの下に在庫の 1 行）／リールの間の音楽（合成・リーチで速く高く）・音は最初からオン（端末ごとに覚える）
+- ver1.1 (2026-12-07): リーチの演出を XTP5 のカード演出にならって作り直し（暗転・ため＝光の段が銀→青→金→紫→虹に上がる・札が リーチ→チャンス→激アツ→超激アツ・放射・集まる光の粒・1位の前ぶれ＝光の筋 3 本・はずれは 1 つ上で止まる・3 つ目のリールも最初から回す・効果音を 3 層の衝撃＋残響に）
+- ver1.0 (2026-12-07): 本番用。色は金に決定・見本の帯と色の切り替えを外した・抽選を /api/slot（サーバー）に・期間を 12/10（木）23:59 までに・マーケット共通フッターと ref.js（流入元）を入れた
+- ver0.1 (2026-12-07): 動く見本（年末大感謝祭クーポンスロット）。抽選はブラウザ内の仮のもの・色の案 3 つ（金／赤／銀）・結果を決めて回せる見本の帯つき
+-->

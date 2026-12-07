@@ -1,0 +1,16 @@
+{
+  "campaign": "nenmatsu",
+  "title": "年末大感謝祭 クーポンスロット",
+  "start": "2026-12-07T00:00:00+09:00",
+  "end": "2026-12-10T23:59:59+09:00",
+  "dailySpins": 3,
+  "ipDailySpins": 9,
+  "codePrefix": "NENMATSU",
+  "codeHours": 72,
+  "stripeProductLookupKey": "xtp3_full",
+  "prizes": [
+    { "rank": 1, "prob": 0.02, "stock": 3, "amountOff": 20000, "coupon": "slot_nenmatsu_1", "name": "年末スロット 1位 ¥20,000 OFF" },
+    { "rank": 2, "prob": 0.08, "stock": 10, "amountOff": 10000, "coupon": "slot_nenmatsu_2", "name": "年末スロット 2位 ¥10,000 OFF" },
+    { "rank": 3, "prob": 0.30, "stock": null, "amountOff": 5000, "coupon": "slot_nenmatsu_3", "name": "年末スロット 3位 ¥5,000 OFF" }
+  ]
+}

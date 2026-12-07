@@ -1,5 +1,11 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-07 クーポンスロット ver1.0: サーバー側（branch: `feature/xtp3-slot`・main には未反映・未配備）
+- `api/slot.js`・`api/_lib/slot.js` ver1.0（新規）: `/api/slot`（GET 状態／POST spin）。抽選はサーバー（crypto.randomInt）・1 人 1 日 3 回・IP 9 回・在庫（1 位 3／2 位 10／3 位 無制限・切れたら下の等）・いちばん良い 1 つだけ持つ（良い等で新しいコード＋古いコードを無効に・同じ／下は kept）。回数と在庫は Lua（SPIN_LUA／REFUND_LUA）で 1 度に。Stripe は fetch だけ（API の版を固定）で 1 回限り・72 時間のプロモーションコード。失敗は回数と在庫を戻して try_again
+- `slot/config/nenmatsu.json`（新規・正本）: 期間 12/07〜12/10・回数・在庫・確率・クーポン ID。`vercel.json` で関数に同梱し、`/slot/config/*` は redirect で配らない
+- `scripts/slot/stripe-setup.js` ver1.0（新規）: クーポン slot_nenmatsu_1〜3（フル買切り限定・once）を冪等に作る。商品は Price の lookup_key `xtp3_full` で探す。本番キーは `--live` が要る。まだ流していない（テストモードのキーが手元に無い）
+- テスト `tests/slot/slot.test.js` 34 件・`lua_check.py`（本物の Lua）18 項目・`dev_server.js`（偽の Redis と Stripe）。設計は `.docs/slot-design.md`
+
 ## 2026-12-07 機能投票: 機能の絵の見本（branch: `feature/vote-images`・main には未反映・未配備）
 - `vote/mock-img/index.html` ver1.0（新規・見本だけ・本番の vote.js／vote.css／ttp2 は無変更）: #1 投稿の分析・#3 投稿の自動削除に絵を入れ、下の帯（または `?m=sunburst|flare&l=a|b`）で絵のモデル（gpt-image-2.6-sunburst／flare）× 置き方（A カードの上に全幅 16:9・角丸／B 名前の左に 88px 角）を切り替え。票数は仮（`/api/vote` を見本の中で差し替え・本物の API に送らない）
 - `vote/mock-img/img/` 8 枚（WebP・640x360 が 8〜13KB、176 角が 2〜4KB）。`loading="lazy"`・width／height あり。176 角は真四角に切ると目・ハート・時計が切れるので 4:3 に詰めて正方形に収めた
