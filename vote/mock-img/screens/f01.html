@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>実画面モック #1 投稿の分析（イメージ）</title>
+<style>
+/* 実画面モックの共通（TTP2 の見た目: slate＋violet・Noto Sans JP） */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1280px; height: 720px; overflow: hidden; }
+body { position: relative; background: #f8fafc; color: #0f172a; font-family: Inter, "Noto Sans JP", "Yu Gothic UI", "Hiragino Sans", "Meiryo", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.wrap { padding: 44px 56px; display: flex; flex-direction: column; gap: 24px; height: 100%; }
+.card { background: #fff; border: 2px solid #e2e8f0; border-radius: 28px; box-shadow: 0 2px 6px rgba(15,23,42,.04); }
+.av { flex: 0 0 auto; width: 76px; height: 76px; border-radius: 50%; background: #7c3aed; color: #fff; font-weight: 700; font-size: 38px; display: flex; align-items: center; justify-content: center; }
+.txt { flex: 1 1 auto; min-width: 0; font-size: 34px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #1e293b; }
+.badge { flex: 0 0 auto; border-radius: 999px; padding: 6px 20px; font-size: 28px; font-weight: 700; }
+.b-done { background: #ecfdf5; color: #047857; }
+.imgnote { position: absolute; right: 18px; bottom: 16px; padding: 6px 18px; border-radius: 999px; background: rgba(15,23,42,.62); color: #fff; font-size: 26px; font-weight: 700; letter-spacing: .08em; }
+</style>
+<style>
+  .sum { display: flex; align-items: center; gap: 40px; padding: 32px 44px; height: 270px; }
+  .sum-l { flex: 0 0 auto; }
+  .lbl { font-size: 30px; font-weight: 700; color: #64748b; }
+  .big { display: flex; align-items: baseline; gap: 20px; margin-top: 8px; }
+  .big b { font-size: 96px; line-height: 1.05; font-weight: 800; letter-spacing: -.01em; }
+  .up { font-size: 32px; font-weight: 800; color: #047857; background: #ecfdf5; border-radius: 999px; padding: 4px 18px; }
+  .chart { flex: 1 1 auto; height: 200px; }
+  .list { padding: 8px 24px; }
+  .row { display: flex; align-items: center; gap: 26px; padding: 18px 16px; }
+  .row + .row { border-top: 2px solid #e2e8f0; }
+  .body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+  .met { display: flex; gap: 40px; font-size: 32px; color: #475569; }
+  .met span { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
+  .met b { color: #0f172a; font-weight: 800; }
+  .met svg { width: 34px; height: 34px; stroke: #7c3aed; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="card sum">
+    <div class="sum-l">
+      <div class="lbl">直近7日の閲覧数</div>
+      <div class="big"><b>8,420</b><span class="up">↑ 23%</span></div>
+    </div>
+    <svg class="chart" viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6" stop-opacity=".35"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/></linearGradient></defs>
+      <line x1="0" y1="196" x2="600" y2="196" stroke="#e2e8f0" stroke-width="3"/>
+      <path d="M10 160 L105 148 L200 152 L295 118 L390 104 L485 70 L590 30 L590 196 L10 196 Z" fill="url(#g)"/>
+      <path d="M10 160 L105 148 L200 152 L295 118 L390 104 L485 70 L590 30" fill="none" stroke="#7c3aed" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="590" cy="30" r="12" fill="#7c3aed" stroke="#fff" stroke-width="5"/>
+    </svg>
+  </section>
+  <section class="card list">
+    <div class="row">
+      <div class="av">D</div>
+      <div class="body">
+        <div class="txt">【デモ】朝5時に起きて、白湯を1杯飲むところから</div>
+        <div class="met">
+          <span><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>閲覧 <b>1,240</b></span>
+          <span><svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-9.3-9.2C1.4 7.4 3.6 4 7 4c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.4 0 5.6 3.4 4.3 6.8C19.5 15.4 12 20 12 20z"/></svg>いいね <b>38</b></span>
+          <span><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>返信 <b>6</b></span>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="av">D</div>
+      <div class="body">
+        <div class="txt">【デモ】今週読んだ本から一言。「小さく始める」</div>
+        <div class="met">
+          <span><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>閲覧 <b>860</b></span>
+          <span><svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-9.3-9.2C1.4 7.4 3.6 4 7 4c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.4 0 5.6 3.4 4.3 6.8C19.5 15.4 12 20 12 20z"/></svg>いいね <b>21</b></span>
+          <span><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>返信 <b>3</b></span>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+<div class="imgnote">イメージ</div>
+</body>
+<!--
+  Version History
+  ver1.0 (2026-12-07) - 新規。投票ページの見本用の実画面モック（TTP2 の見た目・1280x720・右下に「イメージ」）
+-->
+</html>

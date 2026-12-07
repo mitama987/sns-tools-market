@@ -27,6 +27,9 @@
   .v-namebox { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; }
   .v-namebox .v-name { flex: 1 1 auto; min-width: 0; }
   html[data-layout="b"] .v-fig-b { flex: 0 0 88px; width: 88px; height: 88px; border-radius: 10px; }
+  /* 実画面は A だけ作った。B を選んでも A の置き方で見せる */
+  html[data-model="screen"][data-layout="b"] .v-fig-b { display: none; }
+  html[data-model="screen"][data-layout="b"] .v-fig-a { display: block; grid-column: 1 / -1; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 8px; margin: 0 0 6px; }
 </style>
 <script>
   // 見本だけ: /api/vote を仮の票数で返す（本物の API には送らない）
@@ -56,7 +59,7 @@
 </head>
 <body data-product="ttp2">
 <div class="mi-bar" role="group" aria-label="見本の切り替え"><div class="mi-in">
-  <span class="mi-grp"><b>絵</b><button type="button" data-set="model" data-val="sunburst">sunburst</button><button type="button" data-set="model" data-val="flare">flare</button></span>
+  <span class="mi-grp"><b>絵</b><button type="button" data-set="model" data-val="sunburst">sunburst</button><button type="button" data-set="model" data-val="flare">flare</button><button type="button" data-set="model" data-val="screen">実画面</button></span>
   <span class="mi-grp"><b>置き方</b><button type="button" data-set="layout" data-val="a">A 上に大きく</button><button type="button" data-set="layout" data-val="b">B 左に小さく</button></span>
 </div></div>
 <div class="mk-back"><div class="mk-in"><a href="../../" title="Youパパツールマーケット（ほかのツール）"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="1.5" y="1.5" width="19" height="19" rx="4" fill="#C2533C"/><path d="M6 15V7l3 5 3-5v8" fill="none" stroke="#FBEDD9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15.5" cy="15" r="1.2" fill="#FBEDD9"/></svg><span class="mk-t"><span class="mk-name">Youパパツールマーケット</span><span class="mk-sub">SNS Tools · 9 items</span></span></a></div></div>
@@ -72,10 +75,14 @@
     var IMGS = ['f01', 'f03'];
     var html = document.documentElement;
     var qs = new URLSearchParams(location.search);
-    if (/^(sunburst|flare)$/.test(qs.get('m') || '')) html.dataset.model = qs.get('m');
+    if (/^(sunburst|flare|screen)$/.test(qs.get('m') || '')) html.dataset.model = qs.get('m');
     if (/^(a|b)$/.test(qs.get('l') || '')) html.dataset.layout = qs.get('l');
 
-    function src(id, kind) { return 'img/' + id + '_' + html.dataset.model + (kind === 'a' ? '_640x360.webp' : '_176fit.webp'); }
+    function src(id, kind) {
+      // 実画面は A（16:9）だけ。B の枠も 640 の絵を指す（壊れた画像を出さない）
+      var big = kind === 'a' || html.dataset.model === 'screen';
+      return 'img/' + id + '_' + html.dataset.model + (big ? '_640x360.webp' : '_176fit.webp');
+    }
     function img(id, kind) {
       var im = document.createElement('img');
       im.className = 'v-fig v-fig-' + kind;
@@ -126,6 +133,7 @@
 </script>
 <!--
   Version History
+  ver1.1 (2026-12-07) - 絵に「実画面」（m=screen）を追加。TTP2 の画面に似せた HTML（screens/f01.html・f03.html）を Playwright で撮った 640x360。実画面は A だけで、B を選んでも A の置き方で出す
   ver1.0 (2026-12-07) - 新規。機能の絵の見本（#1 分析・#3 自動削除）。絵のモデル（gpt-image-2.6-sunburst／flare）× 置き方（A 上に全幅 16:9／B 名前の左に 88px・4:3 を正方形に収めた絵）を下の帯か ?m=&l= で切り替え。票数は仮（/api/vote を差し替え）
 -->
 </body>

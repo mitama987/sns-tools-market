@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>実画面モック #3 投稿の自動削除（イメージ）</title>
+<style>
+/* 実画面モックの共通（TTP2 の見た目: slate＋violet・Noto Sans JP） */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1280px; height: 720px; overflow: hidden; }
+body { position: relative; background: #f8fafc; color: #0f172a; font-family: Inter, "Noto Sans JP", "Yu Gothic UI", "Hiragino Sans", "Meiryo", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.wrap { padding: 44px 56px; display: flex; flex-direction: column; gap: 24px; height: 100%; }
+.card { background: #fff; border: 2px solid #e2e8f0; border-radius: 28px; box-shadow: 0 2px 6px rgba(15,23,42,.04); }
+.av { flex: 0 0 auto; width: 76px; height: 76px; border-radius: 50%; background: #7c3aed; color: #fff; font-weight: 700; font-size: 38px; display: flex; align-items: center; justify-content: center; }
+.txt { flex: 1 1 auto; min-width: 0; font-size: 34px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #1e293b; }
+.badge { flex: 0 0 auto; border-radius: 999px; padding: 6px 20px; font-size: 28px; font-weight: 700; }
+.b-done { background: #ecfdf5; color: #047857; }
+.imgnote { position: absolute; right: 18px; bottom: 16px; padding: 6px 18px; border-radius: 999px; background: rgba(15,23,42,.62); color: #fff; font-size: 26px; font-weight: 700; letter-spacing: .08em; }
+</style>
+<style>
+  .set { display: flex; align-items: center; gap: 28px; padding: 26px 44px; }
+  .ico { flex: 0 0 auto; width: 76px; height: 76px; border-radius: 20px; background: #f5f3ff; border: 2px solid #ddd6fe; display: flex; align-items: center; justify-content: center; }
+  .ico svg { width: 44px; height: 44px; stroke: #7c3aed; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .set-t { flex: 1 1 auto; min-width: 0; }
+  .set-t b { display: block; font-size: 40px; font-weight: 800; }
+  .set-t small { display: block; margin-top: 4px; font-size: 28px; color: #64748b; }
+  .sw { flex: 0 0 auto; width: 128px; height: 70px; border-radius: 999px; background: #7c3aed; position: relative; }
+  .sw::after { content: ""; position: absolute; top: 7px; right: 7px; width: 56px; height: 56px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.2); }
+  .on { font-size: 30px; font-weight: 800; color: #6d28d9; }
+  .list { padding: 18px 28px 22px; display: flex; flex-direction: column; gap: 10px; }
+  .wrap { padding-top: 36px; gap: 20px; }
+  .bar { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 6px; }
+  .bar .sel { font-size: 32px; font-weight: 700; color: #334155; }
+  .del { display: inline-flex; align-items: center; gap: 12px; background: #ef4444; color: #fff; border-radius: 18px; padding: 16px 32px; font-size: 34px; font-weight: 800; box-shadow: 0 6px 16px rgba(239,68,68,.28); }
+  .del svg { width: 36px; height: 36px; stroke: #fff; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .row { display: flex; align-items: center; gap: 24px; padding: 10px 22px; background: #faf5ff; border: 2px solid #c4b5fd; border-radius: 22px; }
+  .row .av { width: 64px; height: 64px; font-size: 32px; }
+  .row .txt { font-size: 32px; }
+  .cb { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 10px; background: #7c3aed; display: flex; align-items: center; justify-content: center; }
+  .cb svg { width: 34px; height: 34px; stroke: #fff; fill: none; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="card set">
+    <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></div>
+    <div class="set-t"><b>24時間後に自動で削除</b><small>12/08 09:11 に消えます</small></div>
+    <span class="on">ON</span>
+    <span class="sw" role="img" aria-label="オン"></span>
+  </section>
+  <section class="card list">
+    <div class="bar">
+      <span class="sel">3件を選択中</span>
+      <span class="del"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>まとめて削除（3件）</span>
+    </div>
+    <div class="row"><span class="cb"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="av">D</div><div class="txt">【デモ】朝5時に起きて、白湯を1杯…</div><span class="badge b-done">投稿済み</span></div>
+    <div class="row"><span class="cb"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="av">D</div><div class="txt">【デモ】カフェで30分だけ作業。場所を…</div><span class="badge b-done">投稿済み</span></div>
+    <div class="row"><span class="cb"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="av">D</div><div class="txt">【デモ】読書メモは3行まで。続けるため…</div><span class="badge b-done">投稿済み</span></div>
+  </section>
+</div>
+<div class="imgnote">イメージ</div>
+</body>
+<!--
+  Version History
+  ver1.0 (2026-12-07) - 新規。投票ページの見本用の実画面モック（TTP2 の見た目・1280x720・右下に「イメージ」）
+-->
+</html>
