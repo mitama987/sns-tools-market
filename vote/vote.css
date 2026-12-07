@@ -16,8 +16,9 @@
   --bar-track: #f1e6da;
   --ok: #1f7a4a;
   --err: #b3261e;
-  --font: "LINE Seed JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, sans-serif;
-  --num: "Inter", "LINE Seed JP", "Hiragino Sans", sans-serif;
+  /* 端末の文字（Web フォントを読まない＝最初の表示を待たせない） */
+  --font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+  --num: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -82,7 +83,11 @@ button, textarea { font: inherit; letter-spacing: inherit; color: inherit; }
 .v-row.is-mine { box-shadow: inset 0 0 0 2px var(--accent), var(--card-shadow); }
 /* 名前は行の幅いっぱい（ボタンと並べると 1〜2 字で折れる）。棒・票の数・ボタンはその下に並べる */
 .v-name { grid-column: 1 / -1; display: block; font-size: 16px; font-weight: 700; line-height: 1.5; text-wrap: pretty; word-break: auto-phrase; }
-.v-rank { display: inline-block; min-width: 1.9em; margin-right: 4px; font-family: var(--num); font-weight: 700; color: var(--mute); letter-spacing: 0; }
+/* 連番（受付中も締切後も同じ番号）。締切後だけ前に「N位」 */
+.v-no { display: inline-block; min-width: 1.7em; margin-right: 4px; font-family: var(--num); font-weight: 700; color: var(--accent); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.v-place { display: inline-block; margin-right: 8px; padding: 0 7px; border-radius: 6px; background: var(--bar-track); color: var(--ink); font-family: var(--num); font-size: 13px; font-weight: 700; line-height: 1.8; letter-spacing: 0; vertical-align: 1px; }
+/* 票の数が届くまでの仮の印（静かに） */
+.v-count-wait { display: inline-block; width: 2.4em; height: 10px; border-radius: 5px; background: var(--bar-track); vertical-align: middle; }
 .v-meter { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
 .v-row.is-closed .v-meter { grid-column: 1 / -1; margin-top: 4px; }
 .v-track { height: 6px; border-radius: 3px; background: var(--bar-track); overflow: hidden; }
@@ -184,4 +189,6 @@ Version History
 - ver1.0 (2026-12-07): 新規。見出し・締切・残りの票（上に残る）・候補の行（票の棒と「欲しい／選択中」）・ⓘ の補足・追加の案・締切後・読み込み中・読み込めない・失敗のお知らせ。
 - ver1.1 (2026-12-07): テラコッタに決定。既定の色（:root）をテラコッタに（地 #fbf6ef・強い色 #b4472f・票の棒 砂色 #c9ae93）。切り替えなしで本番のページがこの色になる
                        色は変数にまとめ、見本（vote/mock/）では html[data-tone] で 3 案を差し替える
+- ver2.0 (2026-12-07): 候補の頭に連番（.v-no・テラコッタ）、締切後の順位（.v-place「N位」）、票の数が届くまでの仮の印（.v-count-wait）。
+                       Google Fonts（LINE Seed JP・Inter）をやめて端末の文字に（最初の表示を待たせない）。.v-rank は .v-no と .v-place に分けた
 */

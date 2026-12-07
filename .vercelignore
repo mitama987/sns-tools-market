@@ -6,3 +6,4 @@ thumbs/test/
 .git/
 gas/
 vote/mock/
+tests/
