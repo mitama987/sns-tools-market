@@ -242,8 +242,7 @@
 
   function buildRow(id, place) {
     var o = S.byId[id];
-    var li = el('li', S.closed ? 'v-row is-closed' : 'v-row');
-    if (o.img) li.appendChild(figure(o));
+    var li = el('li', (S.closed ? 'v-row is-closed' : 'v-row') + (o.img ? ' has-fig' : ''));
     var name = el('span', 'v-name');
     var nameId = 'v-name-' + id;
     name.id = nameId;
@@ -252,6 +251,7 @@
     name.appendChild(document.createTextNode(o.title));
     if (S.closed && S.mine.indexOf(id) >= 0) name.appendChild(el('span', 'v-mine-tag', 'あなたの票'));
     li.appendChild(name);
+    if (o.img) li.appendChild(figure(o)); // 番号と名前 → 絵 → 票の順（絵の下に名前だと、次の候補の絵と取り違えやすい）
     var meter = el('div', 'v-meter');
     var track = el('span', 'v-track');
     var bar = el('span', 'v-bar');
@@ -589,4 +589,5 @@ Version History
 - ver2.0 (2026-12-07): GAS をやめ、同じオリジンの /api/vote（Vercel Function＋Upstash Redis）に。候補は /vote/config/<製品>.json を読んで、
                        数を待たずに番号つきの一覧を出す（数は届くまで仮の印）。受付中は番号の順のまま、締切後だけ票の多い順（「N位」と番号を両方出す）
 - ver2.1 (2026-12-07): 候補の絵。設定の img（/vote/img/ の下だけ）があればカードの上に幅いっぱいの <img>（640x360・16:9・最初の 2 枚は eager・残りは lazy）
+- ver2.2 (2026-12-07): 絵は番号と名前の下へ（名前 → 絵 → 票）・絵のある行に .has-fig（ゆうさん「どれがどれかわかりづらい」）
 */

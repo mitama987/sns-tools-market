@@ -1,9 +1,9 @@
-"""投票ページの「実画面モック」を描いて、カードの上に出す絵（640x360 WebP）にする。
+"""投票ページの「実画面モック」を描いて、カードに出す絵（1280x720 WebP）にする。
 
   uv run --no-project --with playwright --with pillow python scripts/vote_screens/render.py [写しを置くフォルダ]
 
 - 元: scripts/vote_screens/<id>.html（1280x720・共通は base.css）。並びと題は vote/config/ttp2.json
-- 出す物: vote/img/ttp2/<id>.webp（640x360・60KB 未満）
+- 出す物: vote/img/ttp2/<id>.webp（1280x720・120KB 未満・2 倍で描いて縮める）
 - 写しのフォルダを渡すと、<no>_<id>.png（1280x720）・<id>.webp・contact_sheet.png（2 列・番号つき）も置く
 - はみ出し（画面の外に出た物・.fit の文字が切れた物）があれば名前を出して 1 で終わる
 Uses an already installed Chromium. Do NOT run `playwright install` (it removes other projects' builds).
@@ -49,7 +49,7 @@ problems = []
 made = []
 with sync_playwright() as pw:
     b = pw.chromium.launch()
-    pg = b.new_page(viewport={'width': 1280, 'height': 720}, device_scale_factor=1)
+    pg = b.new_page(viewport={'width': 1280, 'height': 720}, device_scale_factor=2)  # 2 倍で描いて 1280x720 に縮める（高精細の画面でも文字が荒れない）
     reqs = []
     pg.on('request', lambda r: reqs.append(r.url))
     for o in cfg['options']:
@@ -62,12 +62,12 @@ with sync_playwright() as pw:
             problems.append((oid, bad))
         png = (copy_dir or HERE) / ('%02d_%s.png' % (no, oid))
         pg.screenshot(path=str(png))
-        im = Image.open(png).convert('RGB').resize((640, 360), Image.LANCZOS)
+        im = Image.open(png).convert('RGB').resize((1280, 720), Image.LANCZOS)
         wp = OUT_IMG / (oid + '.webp')
-        q = 86
+        q = 90
         while True:
             im.save(wp, 'WEBP', quality=q, method=6)
-            if wp.stat().st_size < 60000 or q <= 50:
+            if wp.stat().st_size < 120000 or q <= 60:
                 break
             q -= 6
         if copy_dir:
@@ -99,7 +99,7 @@ if copy_dir:
         x = GAP + (i % 2) * (W + GAP)
         y = GAP + (i // 2) * (CAP + H + GAP)
         d.text((x, y + 6), '%d. %s（%s）' % (no, title, oid), fill='#23201c', font=font)
-        sheet.paste(Image.open(wp).convert('RGB'), (x, y + CAP))
+        sheet.paste(Image.open(wp).convert('RGB').resize((W, H), Image.LANCZOS), (x, y + CAP))
     sheet.save(copy_dir / 'contact_sheet.png')
     print('contact sheet:', copy_dir / 'contact_sheet.png')
 
@@ -110,3 +110,4 @@ print('all ok')
 
 # Version History
 # ver1.0 (2026-12-07): 新規。10 枚を描いて 640x360 WebP に（60KB 未満まで画質を下げる）・はみ出しの検査・2 列の一覧
+# ver1.1 (2026-12-07): 2 倍で描いて 1280x720 WebP に（ゆうさん「解像度が荒い」・120KB 未満）
