@@ -221,6 +221,14 @@
       lead.appendChild(el('span', 'nw', '票が多いものから順に作ります。'));
       head.appendChild(lead);
     }
+    // 絵のある製品だけ「画像はすべてイメージ」と最初に断る（絵の中には札を描かない・ゆうさん 12/07）
+    var hasImg = Object.keys(S.byId).some(function (k) { return !!S.byId[k].img; });
+    if (hasImg) {
+      var note = el('p', 'v-imgnote');
+      note.appendChild(el('span', 'nw', '※ 画像はすべてイメージです'));
+      note.appendChild(el('span', 'nw', '（実際の画面とは変わることがあります）'));
+      head.appendChild(note);
+    }
     ui.due = el('p', 'v-due');
     head.appendChild(ui.due);
     return head;
@@ -590,4 +598,5 @@ Version History
                        数を待たずに番号つきの一覧を出す（数は届くまで仮の印）。受付中は番号の順のまま、締切後だけ票の多い順（「N位」と番号を両方出す）
 - ver2.1 (2026-12-07): 候補の絵。設定の img（/vote/img/ の下だけ）があればカードの上に幅いっぱいの <img>（640x360・16:9・最初の 2 枚は eager・残りは lazy）
 - ver2.2 (2026-12-07): 絵は番号と名前の下へ（名前 → 絵 → 票）・絵のある行に .has-fig（ゆうさん「どれがどれかわかりづらい」）
+- ver2.5 (2026-12-07): 絵のある製品は見出しの下に「※ 画像はすべてイメージです…」（.v-imgnote）。絵の中の「イメージ」の札はやめた
 */

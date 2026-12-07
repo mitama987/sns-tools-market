@@ -39,7 +39,6 @@ body { position: relative; background: #f1f5f9; color: #0f172a; font-family: Int
 .met svg { width: 38px; height: 38px; stroke: #7c3aed; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* 右下の「イメージ」（まだ無い機能の見本だと分かるように） */
-.imgnote { position: absolute; right: 20px; bottom: 18px; padding: 6px 22px; border-radius: 999px; background: rgba(15, 23, 42, .66); color: #fff; font-size: 30px; font-weight: 700; letter-spacing: .08em; }
 
 /*
 Version History
