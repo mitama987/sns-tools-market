@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>3. 投稿の自動削除（イメージ）</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .set { padding: 28px 44px; }
+  .list { padding: 20px 28px 24px; display: flex; flex-direction: column; gap: 12px; }
+  .wrap { gap: 22px; padding-top: 30px; justify-content: flex-start; }
+  .bar { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 2px; }
+  .bar .sub { color: #334155; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="card set row">
+    <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></div>
+    <div class="h grow fit">24時間後に自動で削除</div>
+    <span class="on">ON</span><span class="sw" role="img" aria-label="オン"></span>
+  </section>
+  <section class="card list">
+    <div class="bar">
+      <span class="sub fit">3件を選択中</span>
+      <span class="btn red"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>まとめて削除（3件）</span>
+    </div>
+    <div class="sel"><span class="cb"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="av">D</div><div class="post">【デモ】朝5時に起きて、白湯を1杯…</div></div>
+    <div class="sel"><span class="cb"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="av">D</div><div class="post">【デモ】カフェで30分だけ作業…</div></div>
+    <div class="sel"><span class="cb"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="av">D</div><div class="post">【デモ】読書メモは3行まで…</div></div>
+  </section>
+</div>
+<div class="imgnote">イメージ</div>
+</body>
+<!--
+  Version History
+  ver1.0 (2026-12-07) - 新規（vote/mock-img/screens/f03.html を元に）。「投稿済み」の札と消える時刻の補いを外し、文字を大きく（見出し 48px・投稿 40px・ボタン 40px）
+-->
+</html>

@@ -41,6 +41,33 @@ test('ttp2 の設定: 10 件・連番 1〜10・ID は決めた順・3 票・締�
   assert.equal(cfg.options[9].title, 'インスタのストーリーズにシェア');
 });
 
+// WebP の幅と高さ（VP8 ／ VP8L ／ VP8X の頭だけ読む）
+function webpSize(buf) {
+  assert.equal(buf.toString('ascii', 0, 4), 'RIFF');
+  assert.equal(buf.toString('ascii', 8, 12), 'WEBP');
+  const kind = buf.toString('ascii', 12, 16);
+  if (kind === 'VP8 ') return { w: buf.readUInt16LE(26) & 0x3fff, h: buf.readUInt16LE(28) & 0x3fff };
+  if (kind === 'VP8L') { const b = buf.readUInt32LE(21); return { w: (b & 0x3fff) + 1, h: ((b >> 14) & 0x3fff) + 1 }; }
+  if (kind === 'VP8X') return { w: buf.readUIntLE(24, 3) + 1, h: buf.readUIntLE(27, 3) + 1 };
+  throw new Error('unknown webp ' + kind);
+}
+
+test('ttp2 の候補の絵: 10 件とも /vote/img/ttp2/<id>.webp・640x360・60KB 未満（確かめ用の設定には絵が無い）', () => {
+  const raw = JSON.parse(fs.readFileSync(path.join(CONFIG_DIR, 'ttp2.json'), 'utf8'));
+  const root = path.join(__dirname, '..', '..');
+  raw.options.forEach((o) => {
+    assert.equal(o.img, '/vote/img/ttp2/' + o.id + '.webp', o.id);
+    const buf = fs.readFileSync(path.join(root, o.img));
+    assert.ok(buf.length < 60000, o.id + ' ' + buf.length + ' B');
+    assert.deepEqual(webpSize(buf), { w: 640, h: 360 }, o.id);
+    assert.ok(fs.existsSync(path.join(root, 'scripts', 'vote_screens', o.id + '.html')), o.id + ' の元の HTML');
+  });
+  ['test', 'test-closed'].forEach((p) => {
+    const t = JSON.parse(fs.readFileSync(path.join(CONFIG_DIR, p + '.json'), 'utf8'));
+    assert.ok(t.options.every((o) => !o.img), p);
+  });
+});
+
 test('設定のファイルはどれも形が正しい（製品名＝ファイル名・ID と番号が重ならない）', () => {
   const files = fs.readdirSync(CONFIG_DIR).filter((f) => f.endsWith('.json'));
   assert.ok(files.length >= 3);
@@ -370,4 +397,5 @@ test('redisEnv(): KV_REST_API_* と UPSTASH_REDIS_REST_* のどちらでも拾�
 /*
 Version History
 - ver2.0 (2026-12-07): 新規。GAS → Vercel Functions＋Upstash Redis に移した API のテスト（設定・状態・投票・同時押し・締切・入力・案・REST のつなぎ）
+- ver2.1 (2026-12-07): ttp2 の候補の絵（10 件・640x360・60KB 未満・元の HTML がある・確かめ用には無い）
 */

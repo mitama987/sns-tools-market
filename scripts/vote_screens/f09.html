@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>6. 長文の添付（イメージ）</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .comp { padding: 32px 44px; display: flex; flex-direction: column; gap: 24px; }
+  .box { border: 2px solid #cbd5e1; border-radius: 24px; padding: 22px 30px; font-size: 42px; font-weight: 500; color: #1e293b; }
+  .att { border: 2px solid #c4b5fd; background: #faf5ff; border-radius: 24px; padding: 24px 30px 0; overflow: hidden; height: 300px; position: relative; }
+  .att .row { gap: 20px; }
+  .att .ico { width: 72px; height: 72px; border-radius: 18px; background: #fff; }
+  .att .ico svg { width: 42px; height: 42px; }
+  .att .t { font-size: 42px; font-weight: 800; color: #4c1d95; }
+  .att .n { font-size: 34px; font-weight: 700; color: #6d28d9; }
+  .lines { margin-top: 18px; font-size: 34px; line-height: 1.6; color: #475569; }
+  .att::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 150px; background: linear-gradient(rgba(250, 245, 255, 0), #faf5ff 85%); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="card comp">
+    <div class="box">【デモ】続きは添付の長文で</div>
+    <div class="att">
+      <div class="row">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></svg></div>
+        <div class="t grow fit">長文を添付（10,000字まで）</div>
+        <span class="n">3,200字</span>
+      </div>
+      <div class="lines">朝5時に起きる生活を3週間つづけてみました。<br>はじめの1週間は、正直つらかったです。<br>変わったのは、夜の過ごし方でした。</div>
+    </div>
+  </section>
+</div>
+<div class="imgnote">イメージ</div>
+</body>
+<!--
+  Version History
+  ver1.0 (2026-12-07) - 新規。短い本文＋長文の添付（10,000字まで・下はぼかし）
+-->
+</html>

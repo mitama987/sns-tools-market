@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>5. トピックタグを付けて投稿（イメージ）</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .comp { padding: 36px 48px; display: flex; flex-direction: column; gap: 26px; }
+  .box { border: 2px solid #cbd5e1; border-radius: 24px; padding: 28px 32px; height: 200px; font-size: 42px; font-weight: 500; color: #1e293b; line-height: 1.5; }
+  .tag { display: flex; align-items: center; gap: 24px; }
+  .tag .chip { font-size: 42px; padding: 12px 32px; background: #7c3aed; color: #fff; border-color: #7c3aed; }
+  .tag .chip svg { width: 40px; height: 40px; }
+  .tag .x { font-weight: 500; opacity: .8; margin-left: 6px; }
+  .foot { display: flex; justify-content: flex-end; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="card comp">
+    <div class="box">【デモ】朝5時に起きて、<br>白湯を1杯飲むところから</div>
+    <div class="tag">
+      <span class="lbl fit">トピックタグ</span>
+      <span class="chip"><svg viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>朝活<span class="x">×</span></span>
+    </div>
+    <div class="foot"><span class="btn">投稿する</span></div>
+  </section>
+</div>
+<div class="imgnote">イメージ</div>
+</body>
+<!--
+  Version History
+  ver1.0 (2026-12-07) - 新規。投稿を書く画面にトピックタグ「朝活」を付けた様子
+-->
+</html>

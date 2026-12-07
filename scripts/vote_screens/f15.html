@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>10. インスタのストーリーズにシェア（イメージ）</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .wrap { flex-direction: row; align-items: center; gap: 48px; }
+  .set { flex: 1 1 auto; padding: 40px 44px; display: flex; flex-direction: column; gap: 30px; }
+  .set .lbl { font-size: 34px; }
+  .set .h { font-size: 44px; line-height: 1.4; }
+  .set .h span { display: block; white-space: nowrap; }
+  .set .row { align-items: center; }
+  .story { flex: 0 0 auto; width: 300px; height: 534px; border-radius: 36px; padding: 22px; background: linear-gradient(165deg, #6d28d9, #a855f7 55%, #ec4899); position: relative; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 12px 30px rgba(15, 23, 42, .18); }
+  .story .bars { position: absolute; top: 18px; left: 22px; right: 22px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .85); }
+  .story .pc { background: #fff; border-radius: 24px; padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+  .story .pc .av { width: 60px; height: 60px; font-size: 30px; }
+  .story .pc .nm { font-size: 28px; font-weight: 700; color: #334155; }
+  .story .pc p { font-size: 28px; line-height: 1.45; color: #1e293b; font-weight: 500; }
+  .story .cap { position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; color: #fff; font-size: 30px; font-weight: 800; letter-spacing: .06em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="card set">
+    <div class="lbl fit">投稿の設定</div>
+    <div class="row">
+      <div class="h grow"><span>投稿したら</span><span>インスタの</span><span>ストーリーズにもシェア</span></div>
+      <span class="sw" role="img" aria-label="オン"></span>
+    </div>
+  </section>
+  <div class="story" aria-label="ストーリーズの見え方">
+    <span class="bars"></span>
+    <div class="pc">
+      <div class="av">D</div>
+      <p>【デモ】<br>朝5時に起きて<br>白湯を1杯から</p>
+    </div>
+    <div class="cap">ストーリーズ</div>
+  </div>
+</div>
+<div class="imgnote">イメージ</div>
+</body>
+<!--
+  Version History
+  ver1.0 (2026-12-07) - 新規。「投稿したらインスタのストーリーズにもシェア」ON と、縦長のストーリーズの見え方（ロゴは使わず文字だけ）
+-->
+</html>

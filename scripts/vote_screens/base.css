@@ -1,0 +1,47 @@
+/* 投票ページの「実画面モック」の共通（TTP2 の見た目: slate＋violet・Noto Sans JP・1280x720 で描いて 640x360 に縮める）
+   スマホでは幅 320px 前後で見える（1/4）。主な文字 46px 以上・補いの文字 32px 以上・1 枚に置く物は少なく */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1280px; height: 720px; overflow: hidden; }
+body { position: relative; background: #f1f5f9; color: #0f172a; font-family: Inter, "Noto Sans JP", "Yu Gothic UI", "Hiragino Sans", "Meiryo", system-ui, sans-serif; -webkit-font-smoothing: antialiased; line-height: 1.3; }
+.wrap { padding: 48px 64px; display: flex; flex-direction: column; justify-content: center; gap: 28px; height: 100%; }
+.card { background: #fff; border: 2px solid #e2e8f0; border-radius: 32px; box-shadow: 0 4px 14px rgba(15, 23, 42, .05); }
+.pad { padding: 32px 44px; }
+
+/* 文字 */
+.h { font-size: 48px; font-weight: 800; letter-spacing: .01em; }
+.sub { font-size: 34px; font-weight: 500; color: #64748b; }
+.lbl { font-size: 34px; font-weight: 700; color: #64748b; }
+.post { flex: 1 1 auto; min-width: 0; font-size: 40px; font-weight: 500; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fit { white-space: nowrap; }
+
+/* 部品 */
+.row { display: flex; align-items: center; gap: 28px; }
+.grow { flex: 1 1 auto; min-width: 0; }
+.av { flex: 0 0 auto; width: 84px; height: 84px; border-radius: 50%; background: #7c3aed; color: #fff; font-weight: 800; font-size: 42px; display: flex; align-items: center; justify-content: center; }
+.av.gray { background: #94a3b8; }
+.ico { flex: 0 0 auto; width: 88px; height: 88px; border-radius: 24px; background: #f5f3ff; border: 2px solid #ddd6fe; display: flex; align-items: center; justify-content: center; }
+.ico svg { width: 50px; height: 50px; stroke: #7c3aed; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sw { flex: 0 0 auto; width: 140px; height: 78px; border-radius: 999px; background: #7c3aed; position: relative; }
+.sw::after { content: ""; position: absolute; top: 8px; right: 8px; width: 62px; height: 62px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0, 0, 0, .2); }
+.on { flex: 0 0 auto; font-size: 36px; font-weight: 800; color: #6d28d9; }
+.btn { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 14px; background: #7c3aed; color: #fff; border-radius: 22px; padding: 18px 36px; font-size: 40px; font-weight: 800; white-space: nowrap; box-shadow: 0 8px 18px rgba(124, 58, 237, .28); }
+.btn svg { width: 42px; height: 42px; stroke: #fff; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.btn.red { background: #ef4444; box-shadow: 0 8px 18px rgba(239, 68, 68, .28); }
+.chip { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 12px; border-radius: 999px; padding: 10px 28px; font-size: 36px; font-weight: 700; white-space: nowrap; background: #f5f3ff; color: #5b21b6; border: 2px solid #ddd6fe; }
+.chip svg { width: 36px; height: 36px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.cb { flex: 0 0 auto; width: 56px; height: 56px; border-radius: 12px; background: #7c3aed; display: flex; align-items: center; justify-content: center; }
+.cb svg { width: 40px; height: 40px; stroke: #fff; fill: none; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.sel { display: flex; align-items: center; gap: 24px; padding: 8px 24px; background: #faf5ff; border: 2px solid #c4b5fd; border-radius: 24px; }
+.sel .av { width: 68px; height: 68px; font-size: 34px; }
+.met { display: flex; gap: 44px; font-size: 36px; color: #475569; }
+.met span { display: inline-flex; align-items: center; gap: 12px; white-space: nowrap; }
+.met b { color: #0f172a; font-weight: 800; }
+.met svg { width: 38px; height: 38px; stroke: #7c3aed; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* 右下の「イメージ」（まだ無い機能の見本だと分かるように） */
+.imgnote { position: absolute; right: 20px; bottom: 18px; padding: 6px 22px; border-radius: 999px; background: rgba(15, 23, 42, .66); color: #fff; font-size: 30px; font-weight: 700; letter-spacing: .08em; }
+
+/*
+Version History
+- ver1.0 (2026-12-07): 新規。f01／f03 の見本（vote/mock-img/screens/）の共通部分を外に出し、文字を大きく（主 46px 以上・補い 32px 以上）
+*/

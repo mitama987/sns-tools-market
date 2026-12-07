@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>9. 別アカウントへ投稿をまとめてコピー（イメージ）</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .wrap { gap: 22px; }
+  .list { padding: 20px 28px; display: flex; flex-direction: column; gap: 12px; }
+  .dest { padding: 22px 26px 22px 40px; gap: 24px; }
+  .dest .btn { font-size: 38px; padding: 16px 32px; }
+  .pick { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 2px solid #cbd5e1; border-radius: 20px; padding: 12px 22px; font-size: 38px; font-weight: 700; white-space: nowrap; }
+  .pick svg { width: 40px; height: 40px; stroke: #64748b; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="card list">
+    <div class="sel"><span class="cb"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="av">D</div><div class="post">【デモ】朝5時に起きて、白湯を1杯…</div></div>
+    <div class="sel"><span class="cb"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="av">D</div><div class="post">【デモ】カフェで30分だけ作業…</div></div>
+    <div class="sel"><span class="cb"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="av">D</div><div class="post">【デモ】読書メモは3行まで…</div></div>
+  </section>
+  <section class="card dest row">
+    <span class="lbl fit">コピー先</span>
+    <span class="pick">@demo_account2<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+    <span class="btn">まとめてコピー（3件）</span>
+  </section>
+</div>
+<div class="imgnote">イメージ</div>
+</body>
+<!--
+  Version History
+  ver1.0 (2026-12-07) - 新規。3 件を選んで、コピー先 @demo_account2 →「まとめてコピー（3件）」
+-->
+</html>
