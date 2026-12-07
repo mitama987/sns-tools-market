@@ -1,5 +1,17 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-07 機能投票 ver2.0: GAS → Vercel Functions＋Upstash Redis・連番（branch: `feature/vote-vercel`）
+- 理由: 一覧が GAS（1 回 2.3〜3.2 秒・302 転送＋シート読み込み）を待っていた。ゆうさん「GAS なしで作り直し・機能の頭に連番」
+- `api/vote.js`・`api/_lib/vote.js` ver2.0（新規）: 同じオリジンの `/api/vote`（GET 状態／POST vote・idea・エラー名は前と同じ・`Cache-Control: no-store`）。Upstash の REST に fetch だけ（依存なし）。3 票の上限と案の 1 日 5 件は Lua（EVAL）で判定と書き込みを 1 度に。鍵は `vote:<製品>:…`
+- `vote/config/ttp2.json`（新規・正本）: 10 件に連番 1〜10（ID は前のまま f01〜f15 の 10 件）・締切 2026-12-13 23:59:59 JST・3 票。確かめ用 `test.json`・`test-closed.json`
+- `vercel.json`（新規）: 関数を hnd1・`vote/config/**` を同梱。`.vercelignore` に `tests/`
+- `vote/vote.js` ver2.0: GAS の呼び出しを全部やめた。設定を読んですぐ番号つきの一覧を出し、数は届くまで仮の印。受付中は番号の順・締切後は票の多い順（「N位」＋番号）
+- `vote/vote.css` ver2.0: `.v-no`（連番）・`.v-place`（順位）・`.v-count-wait`、Google Fonts をやめて端末の文字に
+- `vote/ttp2/index.html` ver2.0: Web フォントの読み込みをやめ、設定を preload。`?v=20261207c`
+- テスト `tests/vote/vote.test.js` 32 件（FakeRedis・同時押し含む）・`lua_check.py`（本物の Lua を lupa で）10 項目・`live_check.py`・`browser_check.py`・`dev_server.js`
+- `scripts/vote_ideas.py`（新規）: 追加の案を Redis から読む（env ファイルはリポジトリの外）
+- `gas/vote/README.md`・`.docs/vote-design.md` ver2.0: GAS は引退（デプロイとシートは消していない）
+
 ## 2026-12-07 TTP2 手順書: 「今月の投稿数」の絵を撮り直し
 - `ttp2/shots/usage-free.png` を差し替え（TTP2 main `210fe34` で設定の一言の「す。」だけ次の行に落ちるのを直したあとの画面）。無料版のテスト用ユーザー・GET だけ（書き込みの通過 0・遮断 0）・撮影後の状態は停止のまま。テスト 64 件通過
 

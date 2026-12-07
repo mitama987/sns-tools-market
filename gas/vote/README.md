@@ -1,4 +1,7 @@
-# 機能投票 API（GAS）
+# 機能投票 API（GAS）— 引退
+
+> **引退（2026-12-07）**: 投票は Vercel Functions＋Upstash Redis（`api/vote.js`・`.docs/vote-design.md`）に移した。遅かったため（1 回 2.3〜3.2 秒）。
+> このフォルダ・GAS のデプロイ・スプレッドシートは消さずに残している（ページからはもう呼ばない）。消すかは持ち主が決める。
 
 「ThreadsToolsPro2（TTP2）に次に入れる機能」の投票を受ける Google Apps Script の Web アプリと、票をためるスプレッドシート。
 ページ（`https://market.youpapatools.com/vote/ttp2/`）は別に作る。このフォルダは Vercel に配信しない（ルートの `.vercelignore` に `gas/`）。
@@ -67,3 +70,4 @@ clasp deploy -i AKfycbxCZoNrBLHdfDWeXmSATeQPfXzLwYHEthB2yPlH83xMSDuRV9sWeHaCvzdj
 ---
 Version History
 - ver1.0 (2026-12-06): 新規。シート・スクリプト・デプロイの ID、初回の承認、タブ、API、ページからの呼び方、出し直しとテストの手順
+- ver2.0 (2026-12-07): 引退の印（Vercel＋Upstash に移した・消していない）

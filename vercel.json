@@ -1,0 +1,9 @@
+{
+  "regions": ["hnd1"],
+  "functions": {
+    "api/vote.js": {
+      "includeFiles": "vote/config/**",
+      "maxDuration": 10
+    }
+  }
+}

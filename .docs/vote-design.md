@@ -2,54 +2,97 @@
 
 ## 何か
 
-ツールの使い手に「次に欲しい機能」を投票してもらうページ。1 人 3 票（設定で変えられる）・締切まで受け付け、票の多いものから作る。追加の案（200 字まで）も受け取る。
-ページは静的（Vercel）、票は GAS の Web アプリ経由で Google スプレッドシートにためる。ログインなし・投票者はブラウザの localStorage の ID（`vote_voter_id`）で見分ける。
+ツールの使い手に「次に欲しい機能」を投票してもらうページ。1 人 3 票（設定で変えられる）・締切まで受け付け、票の多いものから作る。追加の案（200 字まで・1 人 1 日 5 件・公開しない）も受け取る。
+ページは静的（Vercel）、票は同じ Vercel プロジェクトの関数 `/api/vote` が Upstash Redis にためる（2026-12-07 に GAS から移した・ver2.0）。ログインなし・投票者はブラウザの localStorage の ID（`vote_voter_id`・UUID v4）で見分ける。
 
-色はテラコッタ（マーケットの色）: 地 クリーム `#fbf6ef`・ボタンと「あと N 票」 `#b4472f`・票の棒 砂色 `#c9ae93`。`vote/vote.css` の `:root` が既定で、切り替えはない（2026-12-07 ゆうさん決定）。
+色はテラコッタ（マーケットの色）: 地 クリーム `#fbf6ef`・ボタンと「あと N 票」と連番 `#b4472f`・票の棒 砂色 `#c9ae93`。`vote/vote.css` の `:root` が既定で、切り替えはない（2026-12-07 ゆうさん決定）。文字は端末の文字（Web フォントは読まない）。
+
+## なぜ GAS をやめたか（ver2.0）
+
+GAS の Web アプリは 1 回 2.3〜3.2 秒（302 の転送＋シートの読み込み）かかり、ページ（0.1 秒）が出ても一覧がそれを待っていた。
+いまは、候補を静的な `vote/config/<製品>.json` から先に描き（数を待たない）、票の数と「自分の票」だけを同じオリジンの `/api/vote` に聞く。
+
+## 見え方
+
+- 候補の頭に連番（`1.`〜`10.`・設定の `no`）。受付中は番号の順のまま（「3 番が欲しい」と言えるように並べ替えない）
+- 締切後だけ票の多い順に並べ替え、頭に「N位」、番号はそのまま（同じ票数は同じ順位・番号の順）
+- 票の数は API の返事が来るまで控えめな仮の印（`.v-count-wait`）。押したらすぐ画面を変え、返事で合わせる
 
 ## URL
 
 | 物 | 場所 |
 |---|---|
 | 本番のページ（TTP2） | https://market.youpapatools.com/vote/ttp2/ （noindex） |
+| API | https://market.youpapatools.com/api/vote （`api/vote.js`・`Cache-Control: no-store`・東京 hnd1） |
+| 設定（候補・締切・票数） | `vote/config/ttp2.json`（ページも API も同じ物を読む）。`test.json`・`test-closed.json` は確かめ用（どこからもリンクしない） |
 | 見本（色の案 3 つ・product test） | `vote/mock/index.html`。手元だけ（`.vercelignore` で本番に出さない） |
-| API（GAS /exec） | https://script.google.com/macros/s/AKfycbxCZoNrBLHdfDWeXmSATeQPfXzLwYHEthB2yPlH83xMSDuRV9sWeHaCvzdj7kZ-Bj6qrg/exec |
-| シート | https://docs.google.com/spreadsheets/d/103STGDMtyWyHQgWq35y2JjRnQRNt7BiW7JFU7KVGiww/edit |
-
-API の形・エラー・出し直し・テストは `gas/vote/README.md`（`gas/` は本番に出さない）。
+| 保存先 | Upstash Redis（Vercel の Marketplace でこのプロジェクトにつないだ無料枠）。URL と鍵は Vercel の環境変数 `KV_REST_API_URL`・`KV_REST_API_TOKEN`（値はリポジトリに書かない） |
 
 ## ファイル
 
 - `vote/vote.css` — 見た目（製品に依らない）
-- `vote/vote.js` — 動き（製品は `<body data-product="…">` で決まる）
-- `vote/<製品>/index.html` — 製品ごとのページ（題・説明・OGP・data-product だけが違う）
-- `gas/vote/` — GAS（Code.js・logic.js・テスト）
+- `vote/vote.js` — 動き（製品は `<body data-product="…">` で決まる・設定を読んで描き、数は `/api/vote`）
+- `vote/<製品>/index.html` — 製品ごとのページ（題・説明・OGP・data-product・設定の先読みだけが違う）
+- `vote/config/<製品>.json` — `{product, title, deadline, maxVotes, options:[{no, id, title}]}`
+- `api/vote.js` — Vercel Function（入口）。中身は `api/_lib/vote.js`（決まり・Lua・Upstash の REST）
+- `vercel.json` — 関数の場所（hnd1）と、関数に `vote/config/**` を同梱する設定
+- `tests/vote/` — テスト（本番に出さない）
+- `scripts/vote_ideas.py` — 追加の案を読む
+- `gas/vote/` — 引退した GAS（消さずに残す・本番に出さない）
 
-## シート（タブ・列の順番は変えない）
+## API
 
-- `設定`: 製品 | 題名 | 締切（`2026-12-13T23:59:59+09:00` の形） | 1人の票数
-- `候補`: 製品 | ID | 機能名 | 補足 | 並び順 | 表示（TRUE/FALSE）
-- `票`: 製品 | 投票者ID | 候補ID | 日時（取り消すと行が消える）
-- `追加の案`: 日時 | 製品 | 投票者ID | 本文
+- `GET /api/vote?product=ttp2&voter=<uuid>` → `{ok, product, closed, maxVotes, counts:{id:n}, mine:[id]}`（voter は省略可）
+- `POST /api/vote`（JSON）
+  - `{action:'vote', product, voter, option, on:true|false}` → 同じ形
+  - `{action:'idea', product, voter, text}` → `{ok:true}`
+- 失敗は `{ok:false, error}`: `bad_product`・`bad_voter`・`bad_option`・`bad_text`・`bad_request`（400）／`closed`（403）／`limit`（409）／`too_many_ideas`（429）／`server_error`（500）
+- 同じ票の追加・無い票の取り消しはエラーにしない（そのまま ok）。設定から消した候補の票は数えない
 
-## 候補を足す
+## Redis の鍵（製品ごと）
 
-`候補` タブに 1 行足すだけ（製品・ほかと重ならない ID・機能名・補足・並び順・TRUE）。再デプロイもページの直しも要らない（毎回シートを読む）。隠すときは 表示 を FALSE。
+- `vote:<製品>:counts` — HASH 候補ID → 票数
+- `vote:<製品>:mine:<投票者ID>` — SET その人が今入れている候補ID
+- `vote:<製品>:ideas` — LIST 追加の案（`{at, voter, text}` の JSON・古い順）
+- `vote:<製品>:ideas:day:<日本時間の日付>:<投票者ID>` — その日の案の数（2 日で消える）
+
+3 票の上限は Lua（EVAL）の中で「数える→入れる」を 1 度にやる（2 つ同時に押しても 4 票にならない）。案の 1 日 5 件も同じ。
+
+## 候補を足す・直す
+
+`vote/config/ttp2.json` の `options` に 1 行足して（ほかと重ならない `id`・次の `no`・`title`）、main に push するだけ（Vercel が自動で出す）。
+- `id` は一度出したら変えない（票は `id` に付く）。消すと、その候補の票は数えなくなる（Redis には残る）
+- 締切・票数も同じファイル（`deadline` は `2026-12-13T23:59:59+09:00` の形）
+- 直したら `node --test tests/vote/vote.test.js`（ttp2 の 10 件と番号の並びを見ているので、変えたらテストも合わせる）
+
+## 追加の案を読む（レイナ）
+
+```
+vercel env pull C:\Users\mitam\.secrets\market-vote.env --environment=production   # 初回だけ（リポジトリの外）
+uv run --no-project python scripts/vote_ideas.py ttp2
+```
 
 ## ほかの製品で新しい投票を開く
 
-1. `設定` に 1 行（製品の名前・題名・締切・票数）
-2. `候補` にその製品の行（1 行 = 1 候補）
-3. `vote/ttp2/index.html` を `vote/<製品>/index.html` に写し、`data-product`・`<title>`・description・OGP（og:url・og:image）を直す
-4. main に push（Vercel が自動で出す）→ `https://market.youpapatools.com/vote/<製品>/` が 200・候補が出るのを確かめる
+1. `vote/config/<製品>.json` を作る（product はファイル名と同じ・英小文字と数字とハイフン）
+2. `vote/ttp2/index.html` を `vote/<製品>/index.html` に写し、`data-product`・設定の先読み（preload の href）・`<title>`・description・OGP を直す
+3. main に push → `https://market.youpapatools.com/vote/<製品>/` が 200・番号つきの候補が出るのを確かめる
 
-## 本番で確かめること（2026-12-07 の初回と同じ）
+## テストと確かめ
 
-- `/vote/ttp2/` が 200・`data-product="ttp2"` と noindex を含む／`/vote/mock/` と `/gas/vote/Code.js` は 404
-- 360px で候補が全部出る・横はみ出し 0・「あと N 票」の色が rgb(180, 71, 47)
-- 本番で 1 票入れてすぐ取り消し、GET の票数が前と同じに戻る
+- `node --test tests/vote/vote.test.js` — 決まり（FakeRedis・同時押し・締切・入力・案・REST のつなぎ）
+- `uv run --no-project --with lupa python tests/vote/lua_check.py` — 本物の Lua を動かす
+- `node tests/vote/dev_server.js 5602 800` — 手元で静的ファイル＋API（メモリ）を出す（数を 0.8 秒遅らせて「一覧が先」を見る）
+- `uv run --no-project python tests/vote/live_check.py <URL>` — 実物の API（product test／test-closed だけ・後片付けまで）。`--ttp2-once` で本番 ttp2 に 1 票入れて外す
+- `uv run --no-project --with playwright python tests/vote/browser_check.py <URL> --as test --interact` — 360px の画面（`playwright install` は実行しない）
+
+## 本番で確かめること
+
+- `/vote/ttp2/` が 200・番号つきの 10 件が数より先に出る・横はみ出し 0／`/vote/mock/` と `/gas/vote/Code.js` と `/tests/vote/vote.test.js` は 404
+- `live_check.py --ttp2-once`: 新しい投票者で 1 票入れて外し、数が前と同じに戻る（ttp2 に余計な鍵が残らない）
 
 ---
 Version History
 - ver1.0 (2026-12-07): 新規。何か・URL・ファイル・シート・候補の足し方・ほかの製品で開く手順・本番の確かめ方
 - ver1.1 (2026-12-07): テラコッタに決定（vote.css の既定）・見本は本番に出さない
+- ver2.0 (2026-12-07): GAS → Vercel Functions＋Upstash Redis・連番。設定は vote/config/<製品>.json（候補の足し方＝JSON を直して push）、一覧は数を待たずに出す、受付中は番号の順・締切後は票の多い順、案は scripts/vote_ideas.py で読む。GAS とシートは引退（消していない）
