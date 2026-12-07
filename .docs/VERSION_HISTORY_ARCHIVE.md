@@ -1,5 +1,10 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-07 機能投票: 機能の絵の見本（branch: `feature/vote-images`・main には未反映・未配備）
+- `vote/mock-img/index.html` ver1.0（新規・見本だけ・本番の vote.js／vote.css／ttp2 は無変更）: #1 投稿の分析・#3 投稿の自動削除に絵を入れ、下の帯（または `?m=sunburst|flare&l=a|b`）で絵のモデル（gpt-image-2.6-sunburst／flare）× 置き方（A カードの上に全幅 16:9・角丸／B 名前の左に 88px 角）を切り替え。票数は仮（`/api/vote` を見本の中で差し替え・本物の API に送らない）
+- `vote/mock-img/img/` 8 枚（WebP・640x360 が 8〜13KB、176 角が 2〜4KB）。`loading="lazy"`・width／height あり。176 角は真四角に切ると目・ハート・時計が切れるので 4:3 に詰めて正方形に収めた
+- 絵の生成は ClaudeCompany `scripts/blog_assets/gen_ttp2_vote_feature_imgs.py`（4 枚・$0.14）。元の PNG とスクショは ClaudeCompany `outputs/99_ops/2026-12-07_ttp2-vote/img_samples/`
+
 ## 2026-12-07 機能投票 ver2.0: GAS → Vercel Functions＋Upstash Redis・連番（branch: `feature/vote-vercel`）
 - 理由: 一覧が GAS（1 回 2.3〜3.2 秒・302 転送＋シート読み込み）を待っていた。ゆうさん「GAS なしで作り直し・機能の頭に連番」
 - `api/vote.js`・`api/_lib/vote.js` ver2.0（新規）: 同じオリジンの `/api/vote`（GET 状態／POST vote・idea・エラー名は前と同じ・`Cache-Control: no-store`）。Upstash の REST に fetch だけ（依存なし）。3 票の上限と案の 1 日 5 件は Lua（EVAL）で判定と書き込みを 1 度に。鍵は `vote:<製品>:…`
@@ -311,3 +316,11 @@ Chrome実機での再現・APIバイセクトにより、公開時検証の仕�
 - vote/ttp2/index.html ver1.1: テラコッタ（vote.css の既定）。vote.css / vote.js の読み込みを ?v=20261207b に
 - vote/mock/index.html ver1.1: グレーの値を見本の中に移した（切り替えはそのまま動く）。.vercelignore に vote/mock/ を足し、見本は本番に出さない
 - .docs/vote-design.md ver1.0（新規）: 何か・URL・シート・候補の足し方（候補タブに 1 行）・ほかの製品で開く手順（設定 1 行＋候補の行＋vote/ttp2/index.html を写して data-product）
+## 2026-12-07 機能投票: 候補のカードの上に実画面モックの絵（feature/vote-images・main には未マージ）
+- scripts/vote_screens/ ver1.0（新規）: 10 枚の元の HTML（base.css・f01〜f15）と render.py（640x360 WebP・はみ出し／文字の切れ／「イメージ」との重なりの検査・2 列の一覧）。f01・f03 は見本（vote/mock-img/screens/）から作り直し、物を減らして文字を大きく
+- vote/img/ttp2/<id>.webp: 10 枚（10〜22KB）
+- vote/config/ttp2.json: 候補ごとに img
+- vote/vote.js ver2.1・vote/vote.css ver2.1・vote/ttp2/index.html ver2.1（?v=20261207d）: 絵をカードの上に（.v-fig・16:9・縁の 2px 手前まで・最初の 2 枚 eager）
+- tests/vote/vote.test.js ver2.1: 絵 10 件の大きさと重さ・確かめ用の設定には絵が無い（32 → 33 件）
+- .vercelignore: vote/mock-img/（見本）を本番に出さない
+- .docs/vote-design.md ver2.2: 候補の絵の節

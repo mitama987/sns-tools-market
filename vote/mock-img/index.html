@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ja" data-model="sunburst" data-layout="a">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>見本: 機能の絵（モデル × 置き方）</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../vote.css?v=20261207c">
+<style>
+  /* 見本のための切り替え帯（ページの外） */
+  body { padding-bottom: 56px; }
+  .mi-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; box-shadow: 0 -2px 10px rgba(0,0,0,.15); background: #23201c; color: #fbf6ef; font-size: 12px; }
+  .mi-bar .mi-in { max-width: 600px; margin: 0 auto; padding: 6px 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+  .mi-grp { display: inline-flex; align-items: center; gap: 4px; }
+  .mi-grp b { font-weight: 700; margin-right: 2px; }
+  .mi-bar button { min-height: 30px; padding: 0 10px; border: 1px solid #7d766e; border-radius: 999px; background: transparent; color: #fbf6ef; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .mi-bar button[aria-pressed="true"] { background: #b4472f; border-color: #b4472f; }
+
+  /* 機能の絵（案）。#1 と #3 だけ入っている */
+  .v-fig { display: block; background: var(--bar-track); }
+  /* A: カードの上に全幅（16:9・角丸） */
+  html[data-layout="a"] .v-fig-b { display: none; }
+  html[data-layout="a"] .v-fig-a { grid-column: 1 / -1; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 8px; margin: 0 0 6px; }
+  /* B: 名前の左に小さな絵（88px 角） */
+  html[data-layout="b"] .v-fig-a { display: none; }
+  .v-namebox { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; }
+  .v-namebox .v-name { flex: 1 1 auto; min-width: 0; }
+  html[data-layout="b"] .v-fig-b { flex: 0 0 88px; width: 88px; height: 88px; border-radius: 10px; }
+  /* 実画面は A だけ作った。B を選んでも A の置き方で見せる */
+  html[data-model="screen"][data-layout="b"] .v-fig-b { display: none; }
+  html[data-model="screen"][data-layout="b"] .v-fig-a { display: block; grid-column: 1 / -1; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 8px; margin: 0 0 6px; }
+</style>
+<script>
+  // 見本だけ: /api/vote を仮の票数で返す（本物の API には送らない）
+  (function () {
+    var counts = { f01: 14, f02: 6, f03: 9, f05: 4, f08: 3, f09: 2, f12: 7, f13: 11, f14: 5, f15: 3 };
+    var mine = [];
+    function state() { return { ok: true, counts: JSON.parse(JSON.stringify(counts)), mine: mine.slice(), maxVotes: 3, closed: false }; }
+    function reply(obj) { return Promise.resolve(new Response(JSON.stringify(obj), { headers: { 'Content-Type': 'application/json' } })); }
+    var realFetch = window.fetch.bind(window);
+    window.fetch = function (url, opts) {
+      if (String(url).indexOf('/api/vote') === 0) {
+        if (opts && opts.method === 'POST') {
+          var p = JSON.parse(opts.body || '{}');
+          if (p.action === 'vote') {
+            var i = mine.indexOf(p.option);
+            if (p.on && i < 0) { mine.push(p.option); counts[p.option] += 1; }
+            if (!p.on && i >= 0) { mine.splice(i, 1); counts[p.option] -= 1; }
+          }
+          return reply(state());
+        }
+        return reply(state());
+      }
+      return realFetch(url, opts);
+    };
+  })();
+</script>
+</head>
+<body data-product="ttp2">
+<div class="mi-bar" role="group" aria-label="見本の切り替え"><div class="mi-in">
+  <span class="mi-grp"><b>絵</b><button type="button" data-set="model" data-val="sunburst">sunburst</button><button type="button" data-set="model" data-val="flare">flare</button><button type="button" data-set="model" data-val="screen">実画面</button></span>
+  <span class="mi-grp"><b>置き方</b><button type="button" data-set="layout" data-val="a">A 上に大きく</button><button type="button" data-set="layout" data-val="b">B 左に小さく</button></span>
+</div></div>
+<div class="mk-back"><div class="mk-in"><a href="../../" title="Youパパツールマーケット（ほかのツール）"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="1.5" y="1.5" width="19" height="19" rx="4" fill="#C2533C"/><path d="M6 15V7l3 5 3-5v8" fill="none" stroke="#FBEDD9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15.5" cy="15" r="1.2" fill="#FBEDD9"/></svg><span class="mk-t"><span class="mk-name">Youパパツールマーケット</span><span class="mk-sub">SNS Tools · 9 items</span></span></a></div></div>
+<main class="v-wrap" id="vote" aria-busy="true">
+  <div class="v-head"><span class="v-skel v-skel-title"></span><span class="v-skel v-skel-line"></span><span class="v-skel v-skel-line short"></span></div>
+  <div class="v-list"><div class="v-skel-row"></div><div class="v-skel-row"></div><div class="v-skel-row"></div></div>
+</main>
+<div class="v-toast" id="v-toast" role="status" aria-live="polite" hidden></div>
+<script src="../vote.js?v=20261207c"></script>
+<script>
+  // 見本だけ: 描かれた行に絵を差し込む（本番では config の img と vote.js で入れる想定）
+  (function () {
+    var IMGS = ['f01', 'f03'];
+    var html = document.documentElement;
+    var qs = new URLSearchParams(location.search);
+    if (/^(sunburst|flare|screen)$/.test(qs.get('m') || '')) html.dataset.model = qs.get('m');
+    if (/^(a|b)$/.test(qs.get('l') || '')) html.dataset.layout = qs.get('l');
+
+    function src(id, kind) {
+      // 実画面は A（16:9）だけ。B の枠も 640 の絵を指す（壊れた画像を出さない）
+      var big = kind === 'a' || html.dataset.model === 'screen';
+      return 'img/' + id + '_' + html.dataset.model + (big ? '_640x360.webp' : '_176fit.webp');
+    }
+    function img(id, kind) {
+      var im = document.createElement('img');
+      im.className = 'v-fig v-fig-' + kind;
+      im.alt = '';
+      im.loading = 'lazy';
+      im.decoding = 'async';
+      im.width = kind === 'a' ? 640 : 88;
+      im.height = kind === 'a' ? 360 : 88;
+      im.dataset.id = id;
+      im.src = src(id, kind);
+      return im;
+    }
+    function decorate() {
+      IMGS.forEach(function (id) {
+        var name = document.getElementById('v-name-' + id);
+        if (!name || name.parentNode.classList.contains('v-namebox')) return;
+        var li = name.parentNode;
+        li.insertBefore(img(id, 'a'), name);
+        var box = document.createElement('div');
+        box.className = 'v-namebox';
+        li.insertBefore(box, name);
+        box.appendChild(img(id, 'b'));
+        box.appendChild(name);
+      });
+    }
+    function refresh() {
+      document.querySelectorAll('.v-fig').forEach(function (im) {
+        im.src = src(im.dataset.id, im.classList.contains('v-fig-a') ? 'a' : 'b');
+      });
+      document.querySelectorAll('.mi-bar button').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(html.dataset[b.dataset.set] === b.dataset.val));
+      });
+    }
+    new MutationObserver(decorate).observe(document.getElementById('vote'), { childList: true, subtree: true });
+    document.querySelectorAll('.mi-bar button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        html.dataset[b.dataset.set] = b.dataset.val;
+        var u = new URL(location.href);
+        u.searchParams.set('m', html.dataset.model);
+        u.searchParams.set('l', html.dataset.layout);
+        history.replaceState(null, '', u);
+        refresh();
+      });
+    });
+    decorate();
+    refresh();
+  })();
+</script>
+<!--
+  Version History
+  ver1.1 (2026-12-07) - 絵に「実画面」（m=screen）を追加。TTP2 の画面に似せた HTML（screens/f01.html・f03.html）を Playwright で撮った 640x360。実画面は A だけで、B を選んでも A の置き方で出す
+  ver1.0 (2026-12-07) - 新規。機能の絵の見本（#1 分析・#3 自動削除）。絵のモデル（gpt-image-2.6-sunburst／flare）× 置き方（A 上に全幅 16:9／B 名前の左に 88px・4:3 を正方形に収めた絵）を下の帯か ?m=&l= で切り替え。票数は仮（/api/vote を差し替え）
+-->
+</body>
+</html>

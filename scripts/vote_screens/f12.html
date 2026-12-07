@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>7. 投稿の失敗をメールでお知らせ（イメージ）</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .mail { padding: 30px 44px; display: flex; flex-direction: column; gap: 20px; }
+  .mail .ico { background: #fef2f2; border-color: #fecaca; }
+  .mail .ico svg { stroke: #dc2626; }
+  .kv { display: grid; grid-template-columns: auto 1fr; column-gap: 32px; row-gap: 10px; padding-left: 116px; font-size: 36px; }
+  .kv dt { color: #64748b; font-weight: 700; }
+  .kv dd { color: #1e293b; font-weight: 500; white-space: nowrap; }
+  .set { padding: 26px 44px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="card mail">
+    <div class="row">
+      <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div>
+      <div class="h grow fit">【TTP2】投稿に失敗しました</div>
+    </div>
+    <dl class="kv">
+      <dt>時刻</dt><dd>12/07 09:00</dd>
+      <dt>アカウント</dt><dd>@demo_account</dd>
+      <dt>理由</dt><dd>画像を読み込めませんでした</dd>
+    </dl>
+  </section>
+  <section class="card set row">
+    <div class="h grow fit" style="font-size:44px">失敗したらメールで知らせる</div>
+    <span class="on">ON</span><span class="sw" role="img" aria-label="オン"></span>
+  </section>
+</div>
+<div class="imgnote">イメージ</div>
+</body>
+<!--
+  Version History
+  ver1.0 (2026-12-07) - 新規。失敗のお知らせメール（時刻・アカウント・理由）と「失敗したらメールで知らせる」ON
+-->
+</html>

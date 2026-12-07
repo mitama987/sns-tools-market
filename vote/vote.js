@@ -12,6 +12,8 @@
   var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
   var IDEA_MAX = 200;
   var TIMEOUT_MS = 15000;
+  var IMG_RE = /^\/vote\/img\/[a-z0-9\/_-]+\.(webp|png|jpg)$/; // 候補の絵（設定の img）は自分のサイトの /vote/img/ だけ
+  var EAGER_IMAGES = 2;   // 最初の 2 枚は画面に入っているので待たずに読む（残りは近づいたら）
 
   var body = document.body;
   var root = document.getElementById('vote');
@@ -162,7 +164,7 @@
     var opts = (cfg.options || []).slice().sort(function (a, b) { return (Number(a.no) || 0) - (Number(b.no) || 0); });
     opts.forEach(function (o, i) {
       if (!o || !o.id || byId[o.id]) return;
-      byId[o.id] = { no: Number(o.no) || i + 1, title: String(o.title || ''), count: null, i: i };
+      byId[o.id] = { no: Number(o.no) || i + 1, title: String(o.title || ''), img: IMG_RE.test(o.img || '') ? o.img : '', count: null, i: i };
       order.push(o.id);
     });
     var deadlineMs = Date.parse(cfg.deadline);
@@ -240,7 +242,7 @@
 
   function buildRow(id, place) {
     var o = S.byId[id];
-    var li = el('li', S.closed ? 'v-row is-closed' : 'v-row');
+    var li = el('li', (S.closed ? 'v-row is-closed' : 'v-row') + (o.img ? ' has-fig' : ''));
     var name = el('span', 'v-name');
     var nameId = 'v-name-' + id;
     name.id = nameId;
@@ -249,6 +251,7 @@
     name.appendChild(document.createTextNode(o.title));
     if (S.closed && S.mine.indexOf(id) >= 0) name.appendChild(el('span', 'v-mine-tag', 'あなたの票'));
     li.appendChild(name);
+    if (o.img) li.appendChild(figure(o)); // 番号と名前 → 絵 → 票の順（絵の下に名前だと、次の候補の絵と取り違えやすい）
     var meter = el('div', 'v-meter');
     var track = el('span', 'v-track');
     var bar = el('span', 'v-bar');
@@ -272,10 +275,26 @@
     return li;
   }
 
+  // 候補の絵（設定に img がある候補だけ・カードの上に幅いっぱい・16:9 の場所を先に取って行がずれない）
+  var imgSeen = 0;
+  function figure(o) {
+    var im = document.createElement('img');
+    im.className = 'v-fig';
+    im.width = 640;
+    im.height = 360;
+    im.alt = o.title + 'のイメージ';
+    im.decoding = 'async';
+    im.loading = imgSeen < EAGER_IMAGES ? 'eager' : 'lazy';
+    imgSeen += 1;
+    im.src = o.img;
+    return im;
+  }
+
   function renderOpen() {
     root.innerHTML = '';
     root.removeAttribute('aria-busy');
     rows = {};
+    imgSeen = 0;
     root.appendChild(renderHead());
 
     var left = el('div', 'v-left');
@@ -311,6 +330,7 @@
     root.innerHTML = '';
     root.removeAttribute('aria-busy');
     rows = {};
+    imgSeen = 0;
     ui.leftNum = null;
     root.appendChild(renderHead());
     var note = el('p', 'v-closed-note', '投票は締め切りました');
@@ -568,4 +588,6 @@ Version History
                        締切の表示（日本時間・あと N日 N時間）、ⓘ の補足、追加の案（200 字・文字数・受け取りました！）、締切後の結果
 - ver2.0 (2026-12-07): GAS をやめ、同じオリジンの /api/vote（Vercel Function＋Upstash Redis）に。候補は /vote/config/<製品>.json を読んで、
                        数を待たずに番号つきの一覧を出す（数は届くまで仮の印）。受付中は番号の順のまま、締切後だけ票の多い順（「N位」と番号を両方出す）
+- ver2.1 (2026-12-07): 候補の絵。設定の img（/vote/img/ の下だけ）があればカードの上に幅いっぱいの <img>（640x360・16:9・最初の 2 枚は eager・残りは lazy）
+- ver2.2 (2026-12-07): 絵は番号と名前の下へ（名前 → 絵 → 票）・絵のある行に .has-fig（ゆうさん「どれがどれかわかりづらい」）
 */
