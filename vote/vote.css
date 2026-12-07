@@ -76,8 +76,8 @@ button, textarea { font: inherit; letter-spacing: inherit; color: inherit; }
 /* 3) 候補の一覧 */
 .v-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }
 /* 絵のある一覧は、候補どうしの間を広く・縁をはっきり（どの絵がどの候補か分かるように） */
-.v-list:has(.has-fig) { gap: 26px; }
-.v-row.has-fig { border: 1.5px solid #dcc6ae; box-shadow: 0 2px 10px rgba(90, 60, 30, .08); padding-top: 14px; }
+.v-list:has(.has-fig) { gap: 32px; }
+.v-row.has-fig { border: 2px solid #8a6d55; border-radius: 14px; box-shadow: 0 3px 12px rgba(90, 60, 30, .12); padding-top: 14px; } /* 1 件ずつ濃い枠で囲む（ゆうさん「1個1個枠をかこんで」） */
 .v-row.has-fig .v-name { font-size: 17px; }
 .v-row {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 14px; row-gap: 4px;
@@ -200,4 +200,5 @@ Version History
                        Google Fonts（LINE Seed JP・Inter）をやめて端末の文字に（最初の表示を待たせない）。.v-rank は .v-no と .v-place に分けた
 - ver2.1 (2026-12-07): 候補の絵（.v-fig・カードの上に縁の 2px 手前まで広げる・16:9）
 - ver2.2 (2026-12-07): 絵のある一覧は候補の間を 26px・縁を濃く＋薄い影・名前 17px、絵は名前の下（上の負の余白をやめた）・絵は 1280x720
+- ver2.3 (2026-12-07): 絵のある候補は 1 件ずつ濃い枠（2px #8a6d55・角 14px・影）で囲む・候補の間 32px
 */
