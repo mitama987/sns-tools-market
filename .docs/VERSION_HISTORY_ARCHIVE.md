@@ -1,5 +1,10 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-07 機能投票: 機能の絵の見本（branch: `feature/vote-images`・main には未反映・未配備）
+- `vote/mock-img/index.html` ver1.0（新規・見本だけ・本番の vote.js／vote.css／ttp2 は無変更）: #1 投稿の分析・#3 投稿の自動削除に絵を入れ、下の帯（または `?m=sunburst|flare&l=a|b`）で絵のモデル（gpt-image-2.6-sunburst／flare）× 置き方（A カードの上に全幅 16:9・角丸／B 名前の左に 88px 角）を切り替え。票数は仮（`/api/vote` を見本の中で差し替え・本物の API に送らない）
+- `vote/mock-img/img/` 8 枚（WebP・640x360 が 8〜13KB、176 角が 2〜4KB）。`loading="lazy"`・width／height あり。176 角は真四角に切ると目・ハート・時計が切れるので 4:3 に詰めて正方形に収めた
+- 絵の生成は ClaudeCompany `scripts/blog_assets/gen_ttp2_vote_feature_imgs.py`（4 枚・$0.14）。元の PNG とスクショは ClaudeCompany `outputs/99_ops/2026-12-07_ttp2-vote/img_samples/`
+
 ## 2026-12-07 機能投票 ver2.0: GAS → Vercel Functions＋Upstash Redis・連番（branch: `feature/vote-vercel`）
 - 理由: 一覧が GAS（1 回 2.3〜3.2 秒・302 転送＋シート読み込み）を待っていた。ゆうさん「GAS なしで作り直し・機能の頭に連番」
 - `api/vote.js`・`api/_lib/vote.js` ver2.0（新規）: 同じオリジンの `/api/vote`（GET 状態／POST vote・idea・エラー名は前と同じ・`Cache-Control: no-store`）。Upstash の REST に fetch だけ（依存なし）。3 票の上限と案の 1 日 5 件は Lua（EVAL）で判定と書き込みを 1 度に。鍵は `vote:<製品>:…`
