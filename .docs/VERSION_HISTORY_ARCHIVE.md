@@ -345,3 +345,8 @@ Chrome実機での再現・APIバイセクトにより、公開時検証の仕�
 - scripts/vote_screens ver1.2: 絵の中の「イメージ」の札をやめた（10 枚を描き直し）
 - vote/ttp2/index.html ver2.5: ?v=20261207h
 - 本番の確かめ: 10 件とも枠 2px・ボタンは rgb(180,71,47)・断り書きあり・はみ出し 0。360px で一覧 0.13〜0.16 秒・票数 0.14〜0.17 秒（配備直後の 1 回目だけ 3.4 秒）。ttp2 に 1 票付けて外して全部 0
+
+## 2026-12-10 Chrome 拡張「Spike」の手引きとプライバシーポリシー（feature/spike-manual-privacy）
+- spike/privacy/index.html ver1.0（新規）: Spike（予約だけの版）のプライバシーポリシー。relist/privacy/ と同じ部品（lp.css・.policy・card・market-footer.js）・販売者「Youパパツールマーケット」・連絡先はお問い合わせフォームと特商法表記へのリンク。制定 2026-12-10。noindex
+- spike/manual/index.html ver1.0（新規）: Spike の使い方（もくじ＋10 節・番号つきの手順・画面の文の表）。スクショなしの文だけの版。購入ページは「準備中」。noindex
+- どちらもほかのページからはリンクしない（URL を知っている人だけ）。元の文は 29_xsched-ext の .docs/store/privacy-draft.md・manual-draft.md

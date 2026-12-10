@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spike プライバシーポリシー</title>
+<meta name="description" content="Chrome 拡張「Spike」が読む情報・パソコンの中に残すもの・外へ送る情報（ライセンスの確かめだけ）について。">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://market.youpapatools.com/spike/privacy/">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/lp.css?v=20261031">
+<style>
+  .policy { padding-top: 28px; padding-bottom: 40px; }
+  .policy .card + .card { margin-top: 14px; }
+  .policy h1 { font-size: 24px; margin: 0 0 6px; }
+  .policy .lead { color: #5A4E42; margin: 0 0 20px; }
+  .policy h2 { font-size: 18px; }
+  .policy ul { margin: 0; padding-left: 1.2em; }
+  .policy li { margin: 4px 0; }
+  .policy dl { margin: 0; font-size: 14px; }
+  .policy dt { font-weight: 700; color: #1B7670; font-size: 13px; margin-top: 10px; }
+  .policy dt:first-child { margin-top: 0; }
+  .policy dd { margin: 2px 0 0; }
+  .policy a { color: #1B7670; }
+  .policy .date { color: #6B6258; font-size: 13px; margin-top: 18px; }
+  .policy p { margin: 0 0 8px; }
+  .policy, .policy * { overflow-wrap: anywhere; }
+</style>
+</head>
+<body id="top">
+<header class="top"><div class="wrap">
+  <a class="brand" href="../../">Youパパツールマーケット</a>
+  <a class="back" href="../../">← ツール一覧</a>
+</div></header>
+
+<main class="wrap policy">
+  <h1>プライバシーポリシー（Chrome 拡張「Spike」）</h1>
+  <p class="lead">「Spike」は、CSV の行を X（x.com）の「予約投稿」にまとめて入れる Chrome 拡張です。拡張の中で扱う情報は、お使いのパソコンの中にだけ残します。外へ送るのは、ライセンスキーを入れているときの確かめだけで、送り先は販売者（Youパパツールマーケット）のサーバーだけです。</p>
+
+  <section class="card">
+    <h2>読む情報と使い道</h2>
+    <dl>
+      <dt>X の画面で読むもの</dt>
+      <dd>ログイン中の X のアカウントのユーザー名・予約の画面・予約済みポストの一覧。予約を入れるため、入れる前にアカウントの取り違えがないかを確かめるため、入れたあとに一覧と照らし合わせるためだけに使います。</dd>
+      <dt>X の画面が自分で行う通信の応答</dt>
+      <dd>X の画面が行う通信のうち、予約を作る・予約を取り消す・予約済みの一覧・画像のアップロードの終わり、に当たるものだけを読みます（予約のつもりがすぐ投稿されてしまったときに気づけるよう、投稿の通信の結果も読みます）。画像のアップロードは、宛先と結果（終わったか・失敗したか）だけを読み、画像の中身は読みません。通信を書き換えることはなく、拡張から X へ通信を送ることもありません。</dd>
+      <dt>CSV の中身</dt>
+      <dd>ご自身で選んだ CSV の行（ポストの文・日時・アカウントなど）。予約を入れるためだけに使います。</dd>
+      <dt>ご自身で選んだ画像</dt>
+      <dd>CSV の「素材」の列に書いた画像を、ご自身で選んだフォルダから読みます。X の投稿の画面の画像の欄に入れるためだけに使います。X への画像のアップロードは、ご自身で画像を付けたときと同じく、X の画面が行います。拡張は X の投稿の画面にファイルを渡すだけです。</dd>
+    </dl>
+    <p class="date">上のどれも、パソコンの外（販売者や第三者）へは送りません。</p>
+  </section>
+
+  <section class="card">
+    <h2>集めないもの</h2>
+    <p>お名前・住所・メールアドレス・パスワード・支払いの情報・Cookie・X のログイン情報（auth_token などのトークン）・DM は、読みません。アクセス解析や広告の計測のタグも入れていません。</p>
+  </section>
+
+  <section class="card">
+    <h2>外へ送る情報（ライセンスの確かめだけ）</h2>
+    <dl>
+      <dt>送り先</dt>
+      <dd>販売者のサーバー（Google の Firebase で動かしています）。</dd>
+      <dt>送るもの</dt>
+      <dd>ライセンスキー・端末を見分ける番号（拡張が作るランダムな番号で、パソコンの特徴からは作りません）・拡張の版。Cookie は付けません。</dd>
+      <dt>いつ</dt>
+      <dd>ライセンスキーを入れたとき（その後は 7 日に 1 回ほど、パネルを開いたときや予約を始めるときに確かめ直します）。キーを入れていない体験版では、何も送りません。</dd>
+      <dt>サーバーに残るもの</dt>
+      <dd>ライセンスキーごとの端末の番号（3 台まで）・それぞれを最初に確かめた時刻と最後に確かめた時刻・拡張の版。使い道は「1 つのキーを 3 台まで使えるかの確かめ」と「返金・取り消しの反映」だけです。</dd>
+      <dt>通信の記録</dt>
+      <dd>サーバーの会社（Google）の仕組みにより、IP アドレスを含む通信の記録（アクセスログ）が残ることがあります。</dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>パソコンの中に残るもの・消し方</h2>
+    <p>Chrome の拡張機能の保存領域（このパソコンの中）に、次を残します。</p>
+    <ul>
+      <li>予約の列（CSV の行と、行ごとの結果）と、予約の途中の状態</li>
+      <li>ライセンスキーと端末の番号</li>
+      <li>体験版で、その日に予約した行の数と日付（1 日 5 行までを数えるため）</li>
+      <li>画面の色と、最後に開いていたタブ</li>
+      <li>予約に付ける画像の写し（予約に入れ終わるまでの一時的なもので、入れ終わると消します）</li>
+    </ul>
+    <p style="margin-top:10px">消し方:</p>
+    <ul>
+      <li>［列を消す］: 予約の列と、残っている画像の写しが消えます</li>
+      <li>［外す］: ライセンスキーが消えます（端末の番号は残ります）</li>
+      <li>拡張を削除する: 上のすべてが消えます</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>第三者への提供</h2>
+    <p>読んだ情報・残した情報を、第三者に売ることも、渡すことも、広告に使うこともしません。</p>
+  </section>
+
+  <section class="card">
+    <h2>拡張が使う権限</h2>
+    <dl>
+      <dt>x.com（https://x.com/*）</dt><dd>X の画面で、ログイン中のアカウントを確かめ、予約を入れ、予約済みの一覧を確かめ・取り消すため。</dd>
+      <dt>サイドパネル（sidePanel）</dt><dd>ツールバーのボタンを押すと、画面の横に操作の画面を出すため。</dd>
+      <dt>保存（storage）</dt><dd>予約の列・ライセンスキーなどをパソコンの中に残すため。</dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>ご利用にあたって</h2>
+    <ul>
+      <li>Spike は、X の画面を自動で操作します（予約用の X の窓で、文字を入れてボタンを押します）。</li>
+      <li>X の利用規約と自動化のルールは、ご自身で確かめ、ご自身の責任でお使いください。</li>
+      <li>Spike は X の公式のものではなく、X（x.com）の運営会社とは関係ありません。</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>お問い合わせ</h2>
+    <ul>
+      <li>お問い合わせは <a href="https://forms.gle/sDG46hdxTo9E4p4CA" target="_blank" rel="noopener">お問い合わせフォーム</a> からお願いします。いただいた内容は、ご返信とサポートのためだけに使います。</li>
+      <li>販売者の情報は <a href="https://xtools-docs-auth.web.app/tokushoho.html" target="_blank" rel="noopener">特定商取引法に基づく表記</a> をご覧ください。</li>
+      <li>このページの内容を変えるときは、このページで知らせます。</li>
+    </ul>
+    <p class="date">制定: 2026 年 12 月 10 日</p>
+  </section>
+</main>
+
+<div data-mk-footer></div>
+<script src="../../assets/js/market-footer.js?v=20261101d"></script>
+</body>
+</html>
+<!--
+Version History
+- ver1.0 (2026-12-10): 新規。Chrome 拡張「Spike」（予約だけの版）のストア申請用のプライバシーポリシー。29_xsched-ext の .docs/store/privacy-draft.md の 2. を土台に、予約だけの版の機能に絞った。作りと販売者・連絡先の表記は relist/privacy/ と同じ
+-->
