@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<!--
+  ★ 販売前／販売中の切り替えは、すぐ下の <html> の data-sale の 1 か所だけ。
+    data-sale="before" … 販売前（購入ボタンは押せない・「審査が通りしだい販売を始めます」・体験版も「公開をお待ちください」）
+    data-sale="open"   … 販売中（購入ボタン＝/api/buy/spike_base・「まず無料の体験版」＝Chrome ウェブストア）
+  　中身は .pre-sale（販売前だけ出す）と .on-sale（販売中だけ出す）の 2 つを並べて書き、CSS で片方を隠している。
+-->
+<html lang="ja" data-sale="before">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spike｜1 週間ぶんの予約投稿を、CSV からまとめて｜Youパパツールマーケット</title>
+<meta name="description" content="Chrome 拡張「Spike」— CSV の行を、いまログインしている X のアカウントの「予約投稿」に、上から順に入れます。買い切り 10,000 円・PC 3 台まで・キーなしの体験版は 1 日 5 行まで。">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://market.youpapatools.com/spike/">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZKGY7RFRGX"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-ZKGY7RFRGX');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/lp.css?v=20261031">
+<style>
+  /* 販売前／販売中の出し分け（切り替えは <html data-sale> の 1 か所） */
+  html[data-sale="before"] .on-sale { display: none !important; }
+  html[data-sale="open"] .pre-sale { display: none !important; }
+
+  /* 文節の途中で折らない（見出し・ボタン・短い文） */
+  .ph { display: inline-block; }
+  .bal { text-wrap: balance; }
+  .nw { white-space: nowrap; }
+
+  .hero .kicker { display: flex; align-items: center; gap: 8px; }
+  .hero .kicker img { width: 28px; height: 28px; border-radius: 6px; }
+  .hero h1 { word-break: normal; }
+
+  /* 動く所（動画の置き場）。紹介動画ができたら <img> を YouTube の iframe に替え、aspect-ratio を 16 / 9 にする */
+  .media { margin: 0; border-radius: 10px; overflow: hidden; background: #fff; box-shadow: 0 12px 30px rgba(0,0,0,.35); aspect-ratio: 16 / 10; }
+  .media img, .media iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+  /* 押せない購入ボタン（販売前） */
+  .btn.is-off { background: transparent; border: 1px dashed rgba(255,255,255,.5); color: #CFC6B8; cursor: not-allowed; font-weight: 500; }
+  .btn.is-off:hover { background: transparent; }
+  .card .btn.is-off { border-color: #B9AE9E; color: #7A7064; }
+  .status { margin: 12px 0 0; font-size: 14px; color: #F2D3B8; display: flex; gap: 8px; align-items: baseline; }
+  .status::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #E8A87C; transform: translateY(-1px); }
+
+  /* できること 4 つ＝2×2 */
+  @media (min-width: 760px) { .features.four { grid-template-columns: repeat(2, 1fr); } }
+  .shots { display: grid; gap: 12px; margin: 16px 0 0; }
+  @media (min-width: 760px) { .shots { grid-template-columns: 1fr 1fr; } }
+  .shots img { border: 1px solid var(--line); border-radius: 6px; width: 100%; height: auto; }
+
+  /* CSV の見本 */
+  .csv-head { font-weight: 700; margin: 18px 0 6px; font-size: 15px; }
+  pre.csv { background: var(--cream-2); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; font-size: 13px; line-height: 1.6; margin: 0 0 6px; overflow-x: auto; }
+
+  /* 値段と体験版 */
+  .plan { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  .plan li { background: var(--cream-2); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; }
+  .plan b { display: block; margin-bottom: 2px; }
+  .plan span { font-size: 14px; color: #333; }
+  .buyhow { margin-top: 18px; }
+  .buyhow h3 { font-size: 15px; margin: 0 0 4px; }
+  .salebox { margin-top: 16px; border-radius: 6px; padding: 14px 16px; }
+  .salebox.pre-sale { background: var(--warn-bg); border: 1px solid #F0D9B5; }
+  .salebox.pre-sale b { display: block; color: #A8392A; margin-bottom: 2px; }
+  .salebox.pre-sale p { margin: 0; font-size: 14px; }
+  .salebox.on-sale { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 0; }
+  .btn.ghost { background: #fff; color: var(--persimmon-dark); border-color: var(--persimmon); }
+  .btn.ghost:hover { background: #FFF4EC; }
+
+  .final .btns { justify-content: center; margin: 12px 0 4px; }
+  .final .pre-sale.note { margin: 10px 0 0; font-size: 14px; color: #5A4E42; }
+
+  .more { margin: 0; padding-left: 1.2em; }
+  .more li { margin: 6px 0; }
+</style>
+</head>
+<body id="top">
+<header class="top"><div class="wrap">
+  <a class="brand" href="../">Youパパツールマーケット</a>
+  <a class="back" href="../#tools">← ツール一覧</a>
+</div></header>
+
+<div class="hero"><div class="wrap">
+  <div>
+    <div class="kicker"><img src="img/icon-128.png" alt="" width="28" height="28">Chrome 拡張「Spike」</div>
+    <h1 class="bal"><span class="ph">1 週間ぶんの</span><span class="ph">予約投稿を、</span><span class="ph">CSV から</span><span class="ph">まとめて。</span></h1>
+    <p>CSV の行を、いまログインしている X のアカウントの「予約投稿」に、上から順に入れる Chrome 拡張です。ポストを出すのは X 自身です（予約の時刻に X が出します）。</p>
+    <div class="price-line"><span class="yen">¥10,000</span><span class="note">買い切り（月額なし）・<span class="nw">PC 3 台まで</span></span></div>
+
+    <div class="btns pre-sale">
+      <span class="btn is-off" role="button" aria-disabled="true">購入する（準備中）</span>
+      <a class="btn sub" href="#howto">使い方を見る</a>
+    </div>
+    <p class="status pre-sale"><span><span class="ph">Chrome ウェブストアの</span><span class="ph">審査が通りしだい、</span><span class="ph">販売を始めます</span></span></p>
+
+    <div class="btns on-sale">
+      <a class="btn" href="https://stripe-webhook-r260221-01.web.app/api/buy/spike_base">購入する</a>
+      <a class="btn sub" href="https://chromewebstore.google.com/detail/jppbndbdebddhbchokbpipjpimjccdhf">まず無料の体験版</a>
+    </div>
+
+    <div class="safe">X の公式の物ではありません ／ 作った本人が販売・サポート</div>
+  </div>
+
+  <!-- 動く所（動画の置き場）: 紹介動画ができたら、下の <img> を
+       <iframe src="https://www.youtube-nocookie.com/embed/<動画ID>?rel=0" title="Spike 紹介動画" loading="lazy" allow="encrypted-media; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+       に差し替え、上の <style> の .media の aspect-ratio を 16 / 9 にする -->
+  <figure class="media" id="video">
+    <img src="img/shot-02.webp" width="1280" height="800" alt="Spike の画面: 上から順に、X の予約投稿へ。右のパネルに、行ごとの「予約済み」「待ち」と画像の枚数が出ている" loading="eager">
+  </figure>
+</div></div>
+
+<main>
+  <section class="block"><div class="wrap">
+    <div class="card">
+      <h2><span class="num">01</span>できること</h2>
+      <ul class="features four">
+        <li><b>入れる前に、下見</b><span>CSV を選ぶと、入れられる行と、入れられない行（と理由）を先に見せます。</span></li>
+        <li><b>上から順に、X の予約投稿へ</b><span>予約用の X の窓で、拡張が X の画面を操作して、1 行ずつ入れます。進みはパネルに出ます。</span></li>
+        <li><b>画像も付けられる</b><span>CSV の「素材」の列に書いたファイル名を、選んだフォルダから探します。<span class="nw">1 行 4 枚まで</span>（jpg・png・webp）。</span></li>
+        <li><b>一覧で確かめて、取り消せる</b><span>X の予約済みの一覧と、日時と本文を照らし合わせます。取り消しは、行ごとにも、まとめてもできます。</span></li>
+      </ul>
+      <div class="shots">
+        <img src="img/shot-01.webp" width="1280" height="800" loading="lazy" alt="Spike の画面: CSV を選ぶと、入れる前に下見できます。行ごとに日時・本文・画像が並ぶ">
+        <img src="img/shot-03.webp" width="1280" height="800" loading="lazy" alt="Spike の画面: 入れた予約は、一覧で確かめて、取り消せます。行ごとに「一覧で確かめ済み」と［取り消す］が出ている">
+      </div>
+    </div>
+  </div></section>
+
+  <section class="block" id="howto"><div class="wrap">
+    <div class="card">
+      <h2><span class="num">02</span>使い方</h2>
+      <ol class="steps">
+        <li>X にログインした Chrome で、ツールバーの Spike のボタンを押して、横の<span class="ph">パネルを開く</span></li>
+        <li>［CSV を選ぶ］で CSV を選び、下見で入れられる行を確かめる</li>
+        <li>［X に予約する］を押す。進みは<span class="ph">パネルに出る</span></li>
+      </ol>
+      <p class="csv-head">CSV はこの形（<span class="nw">1 行が予約 1 つ</span>）</p>
+<pre class="csv"><code>日時,本文,素材
+2026-12-20 07:30,朝のポストです,a.png
+2026-12-20 12:00,お昼のポストです,a.png|b.jpg
+2026-12-20 18:30,夕方のポストです,</code></pre>
+      <p class="small">列は 日時・本文（画像を付けるときは 素材）。Excel や Google スプレッドシートから書き出せます。</p>
+      <div class="links"><a href="manual/">手引き（CSV の作り方・うまくいかない時） ›</a></div>
+    </div>
+  </div></section>
+
+  <section class="block" id="price"><div class="wrap">
+    <div class="card">
+      <h2><span class="num">03</span>値段と体験版</h2>
+      <div class="pricebox">
+        <div class="pricetag"><div class="label">買い切り</div><div class="yen">¥10,000</div><div class="sub">月額なし・<span class="nw">PC 3 台まで</span></div></div>
+        <ul class="plan">
+          <li><b>体験版（無料）</b><span>ライセンスキーなしでも、<span class="nw">1 日 5 行まで</span><span class="nw">入れられます。</span></span></li>
+          <li><b>ライセンスキー</b><span>行数の制限がなくなります。1 つのキーで <span class="nw">PC 3 台まで</span>。つながらない時も、最後に確かめてから <span class="nw">14 日は</span>使えます。</span></li>
+        </ul>
+      </div>
+
+      <div class="buyhow">
+        <h3>買ってから使うまで</h3>
+        <ol class="steps">
+          <li>購入（決済は Stripe）</li>
+          <li>ライセンスキーがメールで届く<span class="ph">（銀行振込は入金確認後）</span></li>
+          <li>Chrome ウェブストアから Spike を Chrome に追加</li>
+          <li>サイドパネルにキーを貼り付けて確定</li>
+        </ol>
+      </div>
+
+      <div class="salebox pre-sale">
+        <b>販売前</b>
+        <p><span class="ph">Chrome ウェブストアの</span><span class="ph">審査が通りしだい、</span><span class="ph">販売を始めます。</span><span class="ph">体験版も、</span><span class="ph">公開をお待ちください。</span></p>
+      </div>
+      <div class="salebox on-sale">
+        <a class="btn" href="https://stripe-webhook-r260221-01.web.app/api/buy/spike_base">購入する</a>
+        <a class="btn ghost" href="https://chromewebstore.google.com/detail/jppbndbdebddhbchokbpipjpimjccdhf">まず無料の体験版</a>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="block"><div class="wrap">
+    <div class="notes">
+      <h2><span class="num">04</span>気をつける事</h2>
+      <ul>
+        <li>この拡張は、X の画面を自動で操作します。予約用の窓の中で、拡張が X の画面の文字やボタンを読み、文字を入れて、<span class="ph">X のボタンを押します</span></li>
+        <li>X の利用規約や自動化のルールは、使う方ご自身で確かめてください。使うのはご自身の責任です。X による利用の制限などについて、保証はできません</li>
+        <li>X の画面が変わると、動かなくなることがあります。そのときは、直した版を出します</li>
+        <li>この拡張は X の公式の物ではなく、X の運営会社とは関係ありません</li>
+        <li>1 回に取り込める CSV は <span class="nw">500 行まで</span>です。予約は、<span class="nw">5 分以上先</span>から <span class="nw">30 日先まで</span>です。同じ日時の 2 つ目は入れません。動画と GIF は、まだ入れられません</li>
+      </ul>
+    </div>
+  </div></section>
+
+  <section class="block"><div class="wrap">
+    <div class="card">
+      <h2><span class="num">05</span>よくある質問</h2>
+      <details class="faq"><summary>買う前に試せますか？</summary><p>ライセンスキーなしでも、<span class="nw">1 日 5 行まで</span>入れられます（体験版）。日付が変わると、<span class="nw">また 5 行</span>入れられます。</p></details>
+      <details class="faq"><summary>月額はかかりますか？</summary><p>かかりません。<span class="nw">10,000 円</span>の買い切りです。</p></details>
+      <details class="faq"><summary>何台の PC で使えますか？</summary><p>1 つのキーは、<span class="nw">3 台の PC</span> で使えます。<span class="nw">30 日</span>使っていない PC は、新しい PC にキーを入れる時に自動で外れます。</p></details>
+      <details class="faq"><summary>どの X のアカウントに入りますか？</summary><p>いま Chrome でログインしているアカウントです。別のアカウントに入れたいときは、先に X でそのアカウントに切り替えてください。</p></details>
+      <details class="faq"><summary>画像や動画は付けられますか？</summary><p>画像は付けられます（jpg・png・webp・<span class="nw">1 行 4 枚まで</span>・<span class="nw">1 枚 5MB まで</span>）。動画と GIF は、まだ入れられません。</p></details>
+      <details class="faq"><summary>パスワードや DM を読みますか？</summary><p>読みません。読むのは、X の画面にある情報（ログイン中のアカウントのユーザー名・予約の画面・予約済みの一覧）だけです。外へ送るのはライセンスの確かめ（キー・端末の番号・拡張の版）だけで、キーを入れていない体験版では送りません。</p></details>
+      <details class="faq"><summary>インターネットにつながらない時は？</summary><p>キーの確かめは、<span class="nw">7 日に 1 回ほど</span>自動で行います。つながらない時も、最後に確かめてから <span class="nw">14 日は</span>使えます。</p></details>
+      <details class="faq"><summary>使い方が分からないときは？</summary><p><a href="manual/">手引き</a>をご覧ください。解決しないときは、<a href="https://forms.gle/sDG46hdxTo9E4p4CA">お問い合わせフォーム</a>からご連絡ください。</p></details>
+    </div>
+  </div></section>
+
+  <section class="block"><div class="wrap">
+    <div class="card">
+      <h2><span class="num">06</span>くわしく</h2>
+      <ul class="more">
+        <li><a href="manual/">Spike の使い方（手引き）</a></li>
+        <li><a href="privacy/">Spike プライバシーポリシー</a></li>
+        <li><a href="https://xtools-docs-auth.web.app/tokushoho.html">特定商取引法に基づく表記</a></li>
+        <li><a href="https://forms.gle/sDG46hdxTo9E4p4CA">お問い合わせフォーム</a></li>
+      </ul>
+    </div>
+  </div></section>
+
+  <section class="block"><div class="wrap">
+    <div class="card final">
+      <div class="small">Spike（Chrome 拡張）</div>
+      <div class="yen">¥10,000 <span class="small">買い切り・<span class="nw">PC 3 台まで</span></span></div>
+      <div class="btns pre-sale"><span class="btn is-off" role="button" aria-disabled="true">購入する（準備中）</span></div>
+      <p class="pre-sale note"><span class="ph">Chrome ウェブストアの</span><span class="ph">審査が通りしだい、</span><span class="ph">販売を始めます</span></p>
+      <div class="btns on-sale">
+        <a class="btn" href="https://stripe-webhook-r260221-01.web.app/api/buy/spike_base">購入する</a>
+        <a class="btn ghost" href="https://chromewebstore.google.com/detail/jppbndbdebddhbchokbpipjpimjccdhf">まず無料の体験版</a>
+      </div>
+      <p class="small"><a href="../#tools">ほかのツールも見る ›</a></p>
+    </div>
+  </div></section>
+</main>
+
+<div data-mk-footer></div>
+<script src="../assets/js/market-footer.js?v=20261101d"></script>
+<script src="../assets/js/ref.js?v=20261114"></script>
+</body>
+</html>
+<!--
+Version History
+- ver1.0 (2026-12-11): 新規（見本・本番に出していない）。Chrome 拡張「Spike」の販売ページ。単機能ツールの簡易 LP（fb-like/ など・lp.css）の型。
+  販売前／販売中は <html data-sale> の 1 か所で切り替え（いまは before）。動画の置き場はスクショ（img/shot-02.webp）。noindex・ほかのページからはリンクしない。
+  文の正本は 29_xsched-ext の .docs/store/STORE_LISTING.md・spike/manual/・spike/privacy/
+-->

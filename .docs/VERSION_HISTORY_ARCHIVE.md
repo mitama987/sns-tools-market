@@ -359,3 +359,10 @@ Chrome実機での再現・APIバイセクトにより、公開時検証の仕�
 - spike/privacy/index.html ver1.0（新規）: Spike（予約だけの版）のプライバシーポリシー。relist/privacy/ と同じ部品（lp.css・.policy・card・market-footer.js）・販売者「Youパパツールマーケット」・連絡先はお問い合わせフォームと特商法表記へのリンク。制定 2026-12-10。noindex
 - spike/manual/index.html ver1.0（新規）: Spike の使い方（もくじ＋10 節・番号つきの手順・画面の文の表）。スクショなしの文だけの版。購入ページは「準備中」。noindex
 - どちらもほかのページからはリンクしない（URL を知っている人だけ）。元の文は 29_xsched-ext の .docs/store/privacy-draft.md・manual-draft.md
+
+## 2026-12-11 Chrome 拡張「Spike」の販売ページの見本（feature/spike-lp・main には未マージ＝本番に出していない）
+- spike/index.html ver1.0（新規）: 単機能ツールの簡易 LP（fb-like/ など・lp.css）の型。ヒーロー（得の一言・値段・ボタン・動画の置き場＝img/shot-02.webp）→ 01 できること 4 つ＋画面 2 枚 → 02 使い方 3 手＋CSV の見本 → 03 値段と体験版＋買ってから使うまで → 04 気をつける事（STORE_LISTING の文のまま）→ 05 よくある質問 8 → 06 くわしく（手引き・プライバシー・特商法・問い合わせ）→ 最後の購入の枠
+- 販売前／販売中は `<html data-sale="before|open">` の 1 か所で切り替え（.pre-sale／.on-sale を CSS で出し分け）。いまは before（購入ボタンは押せない・「Chrome ウェブストアの審査が通りしだい、販売を始めます」・体験版も「公開をお待ちください」）
+- noindex。ほかのページ（トップ・一覧）からはリンクしない。共通の lp.css・ref.js・market-footer.js は変えていない（足りない見た目はページの <style> の中）
+- spike/img/（新規）: shot-01〜03.webp（29_xsched-ext のストアのスクショ 01〜03 を WebP に）・icon-128.png
+- .docs/tests/check_spike_lp.py ver1.0（新規）: 販売前・販売中 × 幅 1280・390 の撮影と、はみ出し・1〜2 字落ち・購入ボタンの出し分けの確かめ。結果とスクショは .docs/spike-lp/
