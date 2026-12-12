@@ -118,16 +118,26 @@ def check(name, cond, got=None):
         fails.append(name)
 
 
-def K(player, ip='1.2.3.4', day='2026-12-08'):
+def K(player, ip='1.2.3.4', day='2026-12-08', stock='stock'):
+    """SPIN_LUA KEYS: spins, ipspins, stock, best, lock, total"""
     b = 'slot:test:'
-    return [b + 'spins:%s:%s' % (day, player), b + 'ipspins:%s:%s' % (day, ip), b + 'stock', b + 'best:' + player, b + 'lock:' + player]
+    return [b + 'spins:%s:%s' % (day, player), b + 'ipspins:%s:%s' % (day, ip), b + stock, b + 'best:' + player,
+            b + 'lock:' + player, b + 'total:' + player]
+
+
+def RK(keys):
+    """REFUND_LUA KEYS: spins, ipspins, stock, lock, total"""
+    return [keys[0], keys[1], keys[2], keys[4], keys[5]]
 
 
 STOCK = ['1', '3', '2', '10']  # rank1 3, rank2 10, rank3 unlimited
+NOW = 1797000000000             # ms (passed as ARGV[7])
+TOTAL_TTL = 777777
 
 
-def spin(s, keys, drawn, daily=3, ipdaily=9, stock=STOCK):
-    return run(s, SCRIPTS['s'], keys, [daily, ipdaily, 172800, drawn, 20000, 3] + stock)
+def spin(s, keys, drawn, daily=3, ipdaily=9, stock=STOCK, now=NOW, guarantee=(6, 1)):
+    # ARGV: daily, ip daily, count TTL, drawn rank, lock ms, lowest rank, now ms, total TTL, guarantee spin (0=off), guarantee rank, stock pairs
+    return run(s, SCRIPTS['s'], keys, [daily, ipdaily, 172800, drawn, 20000, 3, now, TOTAL_TTL, guarantee[0], guarantee[1]] + stock)
 
 
 def stock_of(res):
@@ -165,13 +175,14 @@ check('previous best empty', r[4] == [], r)
 r = spin(s, K('a'), 0)
 check('locked -> busy, count not used', r == ['busy'] and s.d[K('a')[0]] == '1', r)
 
-# 6) refund: count, ip count, stock, lock
-r = run(s, SCRIPTS['r'], [K('a')[0], K('a')[1], K('a')[2], K('a')[4]], [1])
-check('refund -> count 0, stock back to 3, lock gone', r[0] == 0 and dict(zip(r[1][::2], r[1][1::2]))['1'] == '3'
-      and K('a')[4] not in s.d and s.d[K('a')[1]] == '0', r)
-r = run(s, SCRIPTS['r'], [K('a')[0], K('a')[1], K('a')[2], K('a')[4]], [3])
+# 6) refund: count, ip count, total, stock, lock
+check('total counted (1) with TTL', s.d[K('a')[5]] == '1' and s.ttl[K('a')[5]] == TOTAL_TTL, (s.d.get(K('a')[5]), s.ttl))
+r = run(s, SCRIPTS['r'], RK(K('a')), [1])
+check('refund -> count 0, total 0, stock back to 3, lock gone', r[0] == 0 and dict(zip(r[1][::2], r[1][1::2]))['1'] == '3'
+      and K('a')[4] not in s.d and s.d[K('a')[1]] == '0' and s.d[K('a')[5]] == '0', r)
+r = run(s, SCRIPTS['r'], RK(K('a')), [3])
 check('refund again never goes below 0 / unlimited rank untouched', r[0] == 0 and s.d[K('a')[1]] == '0'
-      and '3' not in s.d[K('a')[2]], r)
+      and s.d[K('a')[5]] == '0' and '3' not in s.d[K('a')[2]], r)
 
 # 7) out of stock falls to the next lower rank; rank 3 limited & empty -> miss
 s = Store()
@@ -187,7 +198,7 @@ check('stock never below 0', all(int(v) >= 0 for v in s.d['slot:test:stock'].val
 
 # 8) kept: holding rank 2 -> rank 2 / rank 3 are kept, no stock used, no lock; rank 1 is a win
 s = Store()
-s.d[K('a')[3]] = {'rank': '2', 'code': 'NENMATSU-2-AAAAAA', 'promo': 'promo_x', 'expiresAt': '1'}
+s.d[K('a')[3]] = {'rank': '2', 'code': 'NENMATSU-2-AAAAAA', 'promo': 'promo_x', 'expiresAt': str(NOW + 3600000)}
 r = spin(s, K('a'), 2)
 check('hold 2, draw 2 -> kept, stock 2 untouched', r[0] == 'kept' and r[1] == 2 and stock_of(r)['2'] == '10'
       and K('a')[4] not in s.d, r)
@@ -202,8 +213,78 @@ s = Store()
 ranks = [spin(s, K('r%d' % i, ip='9.9.9.%d' % i), 1)[1] for i in range(10)]
 check('10 x rank1 -> 3 x 1, 7 x 2', sorted(ranks) == [1, 1, 1, 2, 2, 2, 2, 2, 2, 2], ranks)
 
+
+def five_misses(s, player, stock=STOCK, guarantee=(6, 1)):
+    """3 spins on day 1 and 2 on day 2 (daily keys differ, the total key is the same)"""
+    out = [spin(s, K(player, day='2026-12-12'), 0, stock=stock, guarantee=guarantee)[0] for _ in range(3)]
+    out += [spin(s, K(player, day='2026-12-13'), 0, stock=stock, guarantee=guarantee)[0] for _ in range(2)]
+    return out
+
+
+# 10) total spin 6 -> rank 1 whatever was drawn; 7th -> kept (holding a live rank 1)
+s = Store()
+first = five_misses(s, 'g')
+r6 = spin(s, K('g', day='2026-12-13'), 0)
+check('spins 1-5 follow the roll (miss)', first == ['miss'] * 5, first)
+check('6th spin (drawn miss) -> win rank 1, stock 1: 3 -> 2', r6[:2] == ['win', 1] and stock_of(r6)['1'] == '2', r6)
+s.d[K('g')[3]] = {'rank': '1', 'code': 'NENMATSU-1-AAAAAA', 'promo': 'promo_g', 'expiresAt': str(NOW + 3600000)}
+del s.d[K('g')[4]]
+r7 = spin(s, K('g', day='2026-12-14'), 3)
+check('7th spin (drawn 3) -> kept rank 1, stock untouched', r7[:2] == ['kept', 1] and stock_of(r7)['1'] == '2', r7)
+check('total is 7', s.d[K('g')[5]] == '7', s.d.get(K('g')[5]))
+s2 = Store()
+five_misses(s2, 'h')
+r = spin(s2, K('h', day='2026-12-13'), 2)
+check('6th spin (drawn 2) -> rank 1', r[:2] == ['win', 1], r)
+s3 = Store()
+five_misses(s3, 'i', guarantee=(0, 1))
+r = spin(s3, K('i', day='2026-12-13'), 0, guarantee=(0, 1))
+check('guarantee off (spin 0) -> 6th stays a miss', r[:2] == ['miss', 0], r)
+
+# 11) 6th spin when rank 1 is out of stock -> rank 2
+s = Store()
+st0 = ['1', '0', '2', '9']
+five_misses(s, 'j', stock=st0)
+r = spin(s, K('j', day='2026-12-13'), 0, stock=st0)
+check('6th spin, rank 1 stock 0 -> win rank 2', r[:2] == ['win', 2] and stock_of(r) == {'1': '0', '2': '8'}, r)
+
+# 12) limit / ip_limit / busy do not count the total
+s = Store()
+for _ in range(3):
+    spin(s, K('k'), 0)
+r = spin(s, K('k'), 0)
+check('limit -> total stays 3', r == ['limit'] and s.d[K('k')[5]] == '3', (r, s.d.get(K('k')[5])))
+s.d[K('m', ip='5.5.5.5')[1]] = '9'
+r = spin(s, K('m', ip='5.5.5.5'), 0)
+check('ip_limit -> no total', r == ['ip_limit'] and K('m')[5] not in s.d, r)
+s.d[K('n')[4]] = '1'
+r = spin(s, K('n'), 0)
+check('busy -> no total', r == ['busy'] and K('n')[5] not in s.d, r)
+
+# 13) an expired best counts as "not held": same / lower rank is a new win (not kept)
+s = Store()
+s.d[K('x')[3]] = {'rank': '2', 'code': 'NENMATSU-2-XXXXXX', 'promo': 'promo_x', 'expiresAt': str(NOW)}
+s.d[K('y')[3]] = {'rank': '2', 'code': 'NENMATSU-2-YYYYYY', 'promo': 'promo_y', 'expiresAt': str(NOW + 1)}
+s.d[K('z')[3]] = {'rank': '1', 'code': 'NENMATSU-1-ZZZZZZ', 'promo': 'promo_z', 'expiresAt': str(NOW - 1)}
+rx = spin(s, K('x'), 2)
+ry = spin(s, K('y'), 2)
+rz = spin(s, K('z'), 3)
+check('expiresAt == now -> expired -> draw 2 is a win (stock 2 used)', rx[:2] == ['win', 2] and stock_of(rx)['2'] == '9', rx)
+check('expiresAt == now + 1 -> still held -> kept', ry[:2] == ['kept', 2] and stock_of(ry)['2'] == '9', ry)
+check('expired rank 1, draw 3 -> win rank 3 (returns old best for the caller)', rz[:2] == ['win', 3]
+      and dict(zip(rz[4][::2], rz[4][1::2]))['promo'] == 'promo_z', rz)
+
+# 14) stock key with an epoch: starts from ARGV even if the old key is nearly empty; old key untouched
+s = Store()
+s.d['slot:test:stock'] = {'1': '2', '2': '9'}
+r = spin(s, K('e', stock='stock:2'), 1, stock=['1', '10', '2', '9'])
+check('new stock key starts at 10 -> 9', r[:2] == ['win', 1] and stock_of(r) == {'1': '9', '2': '9'}, r)
+check('old stock key untouched', s.d['slot:test:stock'] == {'1': '2', '2': '9'}, s.d['slot:test:stock'])
+
 print('\n%d failed' % len(fails) if fails else '\nall ok')
 sys.exit(1 if fails else 0)
 
 # Version History
+# ver1.1 (2026-12-12): KEYS に通算（total）・ARGV に今の時刻・通算の寿命・guarantee を足した並びに追従。6 回目の 1 位・在庫切れで 2 位・
+#                     limit／ip_limit／busy は数えない・期限切れの best は持っていない扱い・通算の戻し・在庫の新しい鍵（stock:2）を足した
 # ver1.0 (2026-12-07): 新規。SPIN_LUA / REFUND_LUA の本物の Lua を lupa で動かして確かめる

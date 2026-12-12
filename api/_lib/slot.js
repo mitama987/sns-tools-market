@@ -3,11 +3,15 @@
    保存先は Upstash Redis（REST に fetch で話す・api/_lib/vote.js と同じ）。鍵はキャンペーンごと:
      slot:<キャンペーン>:spins:<日本の日付>:<player>    その人のその日の回数（2 日で消える）
      slot:<キャンペーン>:ipspins:<日本の日付>:<IP>      その IP のその日の回数（2 日で消える）
-     slot:<キャンペーン>:stock                         HASH 等 → 残り（在庫に限りのある等だけ・無ければ設定から入れる）
+     slot:<キャンペーン>:stock                         HASH 等 → 残り（在庫に限りのある等だけ・無ければ設定から入れる）。
+                                                       設定の stockEpoch が 2 以上なら slot:<キャンペーン>:stock:<epoch>（在庫を数え直すとき）
+     slot:<キャンペーン>:total:<player>                その人の通算の回数（guarantee の判定用・終わり＋7 日で消える・ページには出さない）
      slot:<キャンペーン>:best:<player>                 HASH rank / code / promo（Stripe の ID）/ expiresAt / at（終わり＋7 日で消える）
      slot:<キャンペーン>:lock:<player>                 当たりのコードを Stripe で作っている間だけ立てる（20 秒で消える）
      slot:<キャンペーン>:orphans                       LIST 無効にできなかった古いコード（JSON {at, player, promo, code}・手で無効にする）
    回数の判定と加算・在庫の判定と減算・持っている等との比べは SPIN_LUA の中で 1 度にやる（同時に押しても超えない）。
+   通算 guarantee.spin 回目以降は、引いた等が guarantee.rank より下（はずれ含む）なら guarantee.rank にする（在庫切れなら下の等へ）。
+   期限（expiresAt）が過ぎたコードは「持っていない」扱い（同じ等・下の等でも新しいコード・古いコードは無効にしない）。
    当たり（今より良い等）は Stripe でプロモーションコード（1 回限り・72 時間か終わりの早いほう）を作り、保存してから古いコードを無効に。
    作るのに失敗したら回数と在庫を戻して try_again（REFUND_LUA）。
    期間・回数・在庫・確率・クーポン ID は slot/config/<キャンペーン>.json が正本（ページには配らない・vercel.json で塞ぐ） */
@@ -29,29 +33,37 @@ const STRIPE_TIMEOUT_MS = 3000;
 // 12_stripe-webhook の stripe-node v23 と同じ書き方）。アカウントの既定の版が変わっても形が変わらないように
 const STRIPE_VERSION = '2025-09-30.clover';
 
-// KEYS[1]=その人の回数 KEYS[2]=IP の回数 KEYS[3]=在庫 HASH KEYS[4]=その人の best HASH KEYS[5]=その人のロック
+// KEYS[1]=その人の回数 KEYS[2]=IP の回数 KEYS[3]=在庫 HASH KEYS[4]=その人の best HASH KEYS[5]=その人のロック KEYS[6]=その人の通算の回数
 // ARGV[1]=1 日の回数 ARGV[2]=IP の 1 日の回数 ARGV[3]=回数の寿命（秒） ARGV[4]=引いた等（0=はずれ） ARGV[5]=ロックの寿命（ms）
-// ARGV[6]=いちばん下の等 ARGV[7..]=在庫に限りのある等と初めの在庫の組（等, 数, 等, 数 …）
+// ARGV[6]=いちばん下の等 ARGV[7]=今の時刻（ms・best の期限切れの判定） ARGV[8]=通算の寿命（秒）
+// ARGV[9]=guarantee の通算回数（0=無し） ARGV[10]=guarantee の等 ARGV[11..]=在庫に限りのある等と初めの在庫の組（等, 数, 等, 数 …）
 // 返す物: {'busy'} / {'limit'} / {'ip_limit'} / {'miss'|'kept'|'win', 等, 今日の回数, 在庫 HASH（平たい配列）, 前の best HASH}
+// busy／limit／ip_limit では何も数えない（通算も）
 const SPIN_LUA = [
   "local function num(v) return tonumber(v or '0') or 0 end",
   "if redis.call('EXISTS', KEYS[5]) == 1 then return {'busy'} end",
   "local used = num(redis.call('GET', KEYS[1]))",
   "if used >= tonumber(ARGV[1]) then return {'limit'} end",
   "if num(redis.call('GET', KEYS[2])) >= tonumber(ARGV[2]) then return {'ip_limit'} end",
-  "for i = 7, #ARGV - 1, 2 do redis.call('HSETNX', KEYS[3], ARGV[i], ARGV[i + 1]) end",
+  "for i = 11, #ARGV - 1, 2 do redis.call('HSETNX', KEYS[3], ARGV[i], ARGV[i + 1]) end",
   "used = redis.call('INCR', KEYS[1])",
   "redis.call('EXPIRE', KEYS[1], tonumber(ARGV[3]))",
   "redis.call('INCR', KEYS[2])",
   "redis.call('EXPIRE', KEYS[2], tonumber(ARGV[3]))",
+  "local total = redis.call('INCR', KEYS[6])",
+  "redis.call('EXPIRE', KEYS[6], tonumber(ARGV[8]))",
   'local rank = tonumber(ARGV[4])',
   'local maxRank = tonumber(ARGV[6])',
+  'local gSpin = tonumber(ARGV[9])',
+  'local gRank = tonumber(ARGV[10])',
+  'if gSpin > 0 and total >= gSpin and (rank == 0 or rank > gRank) then rank = gRank end',
   'while rank > 0 do',
   "  local s = redis.call('HGET', KEYS[3], tostring(rank))",
   '  if (not s) or tonumber(s) > 0 then break end',
   '  if rank >= maxRank then rank = 0 else rank = rank + 1 end',
   'end',
   "local held = num(redis.call('HGET', KEYS[4], 'rank'))",
+  "if held > 0 and num(redis.call('HGET', KEYS[4], 'expiresAt')) <= tonumber(ARGV[7]) then held = 0 end",
   "local status = 'miss'",
   'if rank > 0 then',
   "  if held > 0 and held <= rank then status = 'kept'",
@@ -64,12 +76,14 @@ const SPIN_LUA = [
   "return {status, rank, used, redis.call('HGETALL', KEYS[3]), redis.call('HGETALL', KEYS[4])}",
 ].join('\n');
 
-// 当たりのコードを作れなかったときに戻す。KEYS[1]=その人の回数 KEYS[2]=IP の回数 KEYS[3]=在庫 HASH KEYS[4]=ロック / ARGV[1]=等
+// 当たりのコードを作れなかったときに戻す。KEYS[1]=その人の回数 KEYS[2]=IP の回数 KEYS[3]=在庫 HASH KEYS[4]=ロック
+// KEYS[5]=その人の通算の回数（戻さないと次の 1 回が guarantee にならない） / ARGV[1]=等
 // 返す物: {今日の回数, 在庫 HASH}
 const REFUND_LUA = [
   "local function num(v) return tonumber(v or '0') or 0 end",
   "if num(redis.call('GET', KEYS[1])) > 0 then redis.call('DECR', KEYS[1]) end",
   "if num(redis.call('GET', KEYS[2])) > 0 then redis.call('DECR', KEYS[2]) end",
+  "if num(redis.call('GET', KEYS[5])) > 0 then redis.call('DECR', KEYS[5]) end",
   'local rank = tonumber(ARGV[1])',
   "if rank > 0 and redis.call('HEXISTS', KEYS[3], tostring(rank)) == 1 then redis.call('HINCRBY', KEYS[3], tostring(rank), 1) end",
   "redis.call('DEL', KEYS[4])",
@@ -107,6 +121,20 @@ function normalizeConfig(raw) {
   const total = prizes.reduce((s, p) => s + p.bp, 0);
   if (!ranksOk || total > ROLL_MAX) return null;
   const pos = (v, d) => { const n = parseInt(v, 10); return n > 0 ? n : d; };
+  const isPosInt = (v) => typeof v === 'number' && Number.isInteger(v) && v > 0;
+  // 在庫の鍵の版（無ければ 1＝slot:<c>:stock）。書いてあって正の整数でなければ設定ごと null
+  let stockEpoch = 1;
+  if (raw.stockEpoch != null) {
+    if (!isPosInt(raw.stockEpoch)) return null;
+    stockEpoch = raw.stockEpoch;
+  }
+  // 通算 spin 回目以降は rank 以上を確定（無ければ無し）。書いてあって形がおかしければ設定ごと null
+  let guarantee = null;
+  if (raw.guarantee != null) {
+    const g = raw.guarantee;
+    if (typeof g !== 'object' || Array.isArray(g) || !isPosInt(g.spin) || !isPosInt(g.rank) || g.rank > prizes.length) return null;
+    guarantee = { spin: g.spin, rank: g.rank };
+  }
   return {
     raw,
     campaign: raw.campaign,
@@ -120,6 +148,8 @@ function normalizeConfig(raw) {
     codePrefix: String(raw.codePrefix || raw.campaign.toUpperCase()),
     codeHours: pos(raw.codeHours, 72),
     stripeProductLookupKey: String(raw.stripeProductLookupKey || ''),
+    stockEpoch,
+    guarantee,
     prizes,
   };
 }
@@ -166,12 +196,14 @@ function clientIp(headers) {
   return IP_RE.test(ip) ? ip : 'unknown';
 }
 
-function keys(campaign, day, player, ip) {
+/** epoch は在庫の鍵の版（1 は今の名前のまま・2 以上は stock:<epoch>） */
+function keys(campaign, day, player, ip, epoch) {
   const b = 'slot:' + campaign + ':';
   return {
     spins: b + 'spins:' + day + ':' + player,
     ipspins: b + 'ipspins:' + day + ':' + ip,
-    stock: b + 'stock',
+    stock: b + 'stock' + (epoch > 1 ? ':' + epoch : ''),
+    total: b + 'total:' + player,
     best: b + 'best:' + player,
     lock: b + 'lock:' + player,
     orphans: b + 'orphans',
@@ -222,7 +254,7 @@ function makeService(deps) {
   async function state(player) {
     if (!isValidPlayer(player)) return fail('bad_player');
     const t = now();
-    const k = keys(cfg.campaign, jstDate(t), player.toLowerCase(), '-');
+    const k = keys(cfg.campaign, jstDate(t), player.toLowerCase(), '-', cfg.stockEpoch);
     const out = await redis.pipeline([['GET', k.spins], ['HGETALL', k.stock], ['HGETALL', k.best]]);
     const used = Number(out[0]) || 0;
     return { status: 200, body: {
@@ -232,7 +264,7 @@ function makeService(deps) {
   }
 
   async function refund(k, rank) {
-    return redis.eval(REFUND_LUA, [k.spins, k.ipspins, k.stock, k.lock], [String(rank)]);
+    return redis.eval(REFUND_LUA, [k.spins, k.ipspins, k.stock, k.lock, k.total], [String(rank)]);
   }
 
   async function spin(b, ip) {
@@ -240,10 +272,13 @@ function makeService(deps) {
     const t = now();
     if (isClosed(t)) return fail('closed');
     const player = b.player.toLowerCase();
-    const k = keys(cfg.campaign, jstDate(t), player, ip || 'unknown');
+    const k = keys(cfg.campaign, jstDate(t), player, ip || 'unknown', cfg.stockEpoch);
     const drawn = rankFromRoll(cfg, roll());
-    const res = await redis.eval(SPIN_LUA, [k.spins, k.ipspins, k.stock, k.best, k.lock],
-      [cfg.dailySpins, cfg.ipDailySpins, COUNT_TTL, drawn, LOCK_MS, cfg.prizes.length].concat(limited).map(String));
+    const keepTtl = Math.max(1, Math.ceil((cfg.endMs + BEST_KEEP_MS - t) / 1000)); // best と通算は終わり＋7 日まで
+    const g = cfg.guarantee;
+    const res = await redis.eval(SPIN_LUA, [k.spins, k.ipspins, k.stock, k.best, k.lock, k.total],
+      [cfg.dailySpins, cfg.ipDailySpins, COUNT_TTL, drawn, LOCK_MS, cfg.prizes.length, t, keepTtl, g ? g.spin : 0, g ? g.rank : 0]
+        .concat(limited).map(String));
     if (!Array.isArray(res)) throw new Error('unexpected eval result');
     if (res[0] === 'busy') return fail('try_again');
     if (res[0] === 'limit' || res[0] === 'ip_limit') return fail(res[0]);
@@ -251,6 +286,8 @@ function makeService(deps) {
     const rank = Number(rankRaw) || 0;
     const left = Math.max(0, cfg.dailySpins - (Number(usedRaw) || 0));
     const prev = shapeBest(bestFlat);
+    // 期限の切れたコードは持っていない扱い（SPIN_LUA の held と同じ判定）。置き換えにも無効化にも数えない
+    const prevLive = prev && prev.expiresAt > t ? prev : null;
     const base = { ok: true, rank, left, stock: shapeStock(cfg, stockFlat) };
     if (status !== 'win') {
       return { status: 200, body: Object.assign(base, { best: prev, replaced: null, kept: status === 'kept' }) };
@@ -271,10 +308,9 @@ function makeService(deps) {
     }
     const best = { rank, code: pc.code || code, expiresAt: expSec * 1000 };
     try {
-      const ttl = Math.max(1, Math.ceil((cfg.endMs + BEST_KEEP_MS - t) / 1000));
       await redis.pipeline([
         ['HSET', k.best, 'rank', String(rank), 'code', best.code, 'promo', pc.id, 'expiresAt', String(best.expiresAt), 'at', String(t)],
-        ['EXPIRE', k.best, String(ttl)],
+        ['EXPIRE', k.best, String(keepTtl)],
         ['DEL', k.lock],
       ]);
     } catch (e) {
@@ -284,18 +320,18 @@ function makeService(deps) {
       return fail('try_again');
     }
     const oldPromo = flatToObject(bestFlat).promo;
-    if (prev && oldPromo) {
+    if (prevLive && oldPromo) {
       try {
         await stripe.deactivatePromotionCode(oldPromo);
       } catch (e) {
         console.error('[slot] deactivate old failed:', e && e.message);
         try {
-          await redis.pipeline([['RPUSH', k.orphans, JSON.stringify({ at: t, player, promo: oldPromo, code: prev.code })]]);
+          await redis.pipeline([['RPUSH', k.orphans, JSON.stringify({ at: t, player, promo: oldPromo, code: prevLive.code })]]);
         } catch (e2) { console.error('[slot] orphan save failed:', e2 && e2.message); }
       }
     }
     return { status: 200, body: Object.assign(base, {
-      best, replaced: prev ? { rank: prev.rank, code: prev.code } : null, kept: false,
+      best, replaced: prevLive ? { rank: prevLive.rank, code: prevLive.code } : null, kept: false,
     }) };
   }
 
@@ -400,5 +436,9 @@ module.exports = {
 
 /*
 Version History
+- ver1.1 (2026-12-12): 延長（12/14 まで）に合わせて: 設定の stockEpoch（在庫の鍵を stock:<epoch> に替えて数え直す）と guarantee
+  （通算 spin 回目以降は rank を確定・在庫切れなら下の等へ）を読む。通算の回数の鍵 total:<player>（終わり＋7 日・REFUND_LUA で戻す・
+  busy／limit／ip_limit では数えない）。期限の切れたコードは持っていない扱い（kept にしない・replaced にしない・Stripe の無効化を呼ばない）。
+  SPIN_LUA の KEYS に通算・ARGV に今の時刻／通算の寿命／guarantee を足し、在庫の組は ARGV[11..] に。API の返りの形は変えない
 - ver1.0 (2026-12-07): 新規。年末大感謝祭クーポンスロット（1 日 3 回・IP 9 回・在庫・いちばん良い 1 つだけ持つ・Stripe のプロモーションコード）
 */

@@ -1,5 +1,11 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-12 クーポンスロット ver1.1: 12/14 まで延長・1 位 1/3・通算 6 回目は 1 位（branch: `feature/slot-extend-1214`・main には未反映・未配備）
+- `slot/config/nenmatsu.json`: `end` → 2026-12-14T23:59:59+09:00／1 位 `prob` 0.3333・`stock` 10／2 位 `stock` 9（延長前の残りを引き継ぐ）／3 位はそのまま／`stockEpoch: 2`・`guarantee: {spin: 6, rank: 1}` を追加
+- `api/_lib/slot.js` ver1.1: `normalizeConfig` が `stockEpoch`（既定 1・正の整数）と `guarantee`（無ければ無効・spin は正の整数・rank は実在する等。おかしければ設定ごと null）を読む。在庫の鍵は epoch 2 以上で `slot:<c>:stock:<epoch>`（古い `slot:nenmatsu:stock` の 1 位 2 本は読まない・消さない）。通算の鍵 `slot:<c>:total:<player>`（終わり＋7 日）。`SPIN_LUA`: 通算を INCR（busy／limit／ip_limit では数えない）・通算 6 以上なら 1 位より下の等を 1 位にしてから在庫切れの落とし方に通す・best の `expiresAt` が今以下なら持っていない扱い。`REFUND_LUA`: 通算も 1 戻す。`spin()`: 前のコードが期限切れなら `replaced: null`・Stripe の無効化を呼ばない。API の返りの形は変えない
+- `xtp3/slot/index.html` ver1.3: 日付の 3 か所だけ 12/10（木）→ 12/14（月）（「6 回目で確定」は書かない）
+- テスト: `tests/slot/slot.test.js` ver1.1（45 件・ROLL の代表値を設定の bp から作る・在庫 3 前提のテストは `withStock(3, 10)` に）・`tests/slot/fakes.js` ver1.1（Lua の JS 版を追従）・`tests/slot/lua_check.py` ver1.1（本物の Lua・34 項目）。設計は `.docs/slot-design.md` ver1.1
+
 ## 2026-12-07 クーポンスロット ver1.0: サーバー側（branch: `feature/xtp3-slot`・main には未反映・未配備）
 - `api/slot.js`・`api/_lib/slot.js` ver1.0（新規）: `/api/slot`（GET 状態／POST spin）。抽選はサーバー（crypto.randomInt）・1 人 1 日 3 回・IP 9 回・在庫（1 位 3／2 位 10／3 位 無制限・切れたら下の等）・いちばん良い 1 つだけ持つ（良い等で新しいコード＋古いコードを無効に・同じ／下は kept）。回数と在庫は Lua（SPIN_LUA／REFUND_LUA）で 1 度に。Stripe は fetch だけ（API の版を固定）で 1 回限り・72 時間のプロモーションコード。失敗は回数と在庫を戻して try_again
 - `slot/config/nenmatsu.json`（新規・正本）: 期間 12/07〜12/10・回数・在庫・確率・クーポン ID。`vercel.json` で関数に同梱し、`/slot/config/*` は redirect で配らない
