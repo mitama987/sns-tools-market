@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<!-- Spike の og:image（1200×630）の元。.docs/tests/make_spike_og.py が開いて spike/img/og.jpg に撮る。 -->
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; }
+  body { width: 1200px; height: 630px; overflow: hidden; font-family: "Noto Sans JP", sans-serif;
+         background: linear-gradient(135deg, #1F1B16, #3A2F25 60%, #1F1B16); color: #fff; }
+  .wrap { position: relative; width: 1200px; height: 630px; box-sizing: border-box; padding: 0 64px 0 76px;
+          display: grid; grid-template-columns: 1fr 400px; gap: 56px; align-items: center; }
+  .kicker { display: flex; align-items: center; gap: 14px; color: #E8A87C; font-size: 26px; font-weight: 700; letter-spacing: .08em; }
+  .kicker img { width: 52px; height: 52px; border-radius: 10px; }
+  h1 { font-size: 60px; line-height: 1.32; margin: 26px 0 30px; font-weight: 700; letter-spacing: .01em; }
+  h1 span { display: inline-block; }
+  .price { display: flex; align-items: baseline; gap: 16px; }
+  .price b { font-size: 44px; }
+  .price span { font-size: 24px; color: #E5DED3; }
+  .site { position: absolute; left: 76px; bottom: 34px; font-size: 20px; color: #CFC6B8; }
+  .panel { align-self: start; margin-top: 64px; height: 566px; border-radius: 14px 14px 0 0; overflow: hidden; background: #fff;
+           box-shadow: 0 18px 40px rgba(0,0,0,.45); }
+  .panel img { width: 400px; height: auto; display: block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <div class="kicker"><img src="../../spike/img/icon-128.png" alt="">Chrome 拡張「Spike」</div>
+    <h1><span>1 週間ぶんの</span><span>予約投稿を、</span><br><span>CSV から</span><span>まとめて。</span></h1>
+    <div class="price"><b>¥10,000</b><span>買い切り・PC 3 台まで</span></div>
+  </div>
+  <div class="panel"><img src="../../spike/img/hero-panel.webp" alt=""></div>
+  <div class="site">Youパパツールマーケット</div>
+</div>
+</body>
+</html>

@@ -7,14 +7,14 @@
   "storeVisible": 0,
   "offVisible": 2,
   "preTexts": [
-   "w“ü‚·‚éi€”õ’†j g‚¢•û‚ğŒ©‚é",
-   "Chrome ƒEƒFƒuƒXƒgƒA‚ÌR¸‚ª’Ê‚è‚µ‚¾‚¢A”Ì”„‚ğn‚ß‚Ü‚·",
-   "”Ì”„‘O Chrome ƒEƒFƒuƒXƒgƒA‚ÌR¸‚ª’Ê‚è‚µ‚¾‚¢A”Ì”„‚ğn‚ß‚Ü‚·B‘ÌŒ±”Å‚àAŒöŠJ‚ğ‚¨‘Ò‚¿‚­‚¾‚³‚¢B",
-   "w“ü‚·‚éi€”õ’†j",
-   "Chrome ƒEƒFƒuƒXƒgƒA‚ÌR¸‚ª’Ê‚è‚µ‚¾‚¢A”Ì”„‚ğn‚ß‚Ü‚·"
+   "è³¼å…¥ã™ã‚‹ï¼ˆæº–å‚™ä¸­ï¼‰ ä½¿ã„æ–¹ã‚’è¦‹ã‚‹",
+   "Chrome ã‚¦ã‚§ãƒ–ã‚¹ãƒˆã‚¢ã®å¯©æŸ»ãŒé€šã‚Šã—ã ã„ã€è²©å£²ã‚’å§‹ã‚ã¾ã™",
+   "è²©å£²å‰ Chrome ã‚¦ã‚§ãƒ–ã‚¹ãƒˆã‚¢ã®å¯©æŸ»ãŒé€šã‚Šã—ã ã„ã€è²©å£²ã‚’å§‹ã‚ã¾ã™ã€‚ä½“é¨“ç‰ˆã‚‚ã€å…¬é–‹ã‚’ãŠå¾…ã¡ãã ã•ã„ã€‚",
+   "è³¼å…¥ã™ã‚‹ï¼ˆæº–å‚™ä¸­ï¼‰",
+   "Chrome ã‚¦ã‚§ãƒ–ã‚¹ãƒˆã‚¢ã®å¯©æŸ»ãŒé€šã‚Šã—ã ã„ã€è²©å£²ã‚’å§‹ã‚ã¾ã™"
   ],
-  "robots": "noindex",
-  "h1": "1 TŠÔ‚Ô‚ñ‚Ì—\–ñ“Še‚ğACSV ‚©‚ç‚Ü‚Æ‚ß‚ÄB",
+  "robots": null,
+  "h1": "1 é€±é–“ã¶ã‚“ã®äºˆç´„æŠ•ç¨¿ã‚’ã€CSV ã‹ã‚‰ã¾ã¨ã‚ã¦ã€‚",
   "orphans": [],
   "errors": [],
   "shot": "C:\\Users\\mitam\\Desktop\\work\\_wt\\11_Market_spike-lp\\.docs\\spike-lp\\spike-lp_before_1280.png",
@@ -28,14 +28,14 @@
   "storeVisible": 0,
   "offVisible": 2,
   "preTexts": [
-   "w“ü‚·‚éi€”õ’†j g‚¢•û‚ğŒ©‚é",
-   "Chrome ƒEƒFƒuƒXƒgƒA‚ÌR¸‚ª’Ê‚è‚µ‚¾‚¢A”Ì”„‚ğn‚ß‚Ü‚·",
-   "”Ì”„‘O Chrome ƒEƒFƒuƒXƒgƒA‚ÌR¸‚ª’Ê‚è‚µ‚¾‚¢A”Ì”„‚ğn‚ß‚Ü‚·B‘ÌŒ±”Å‚àAŒöŠJ‚ğ‚¨‘Ò‚¿‚­‚¾‚³‚¢B",
-   "w“ü‚·‚éi€”õ’†j",
-   "Chrome ƒEƒFƒuƒXƒgƒA‚ÌR¸‚ª’Ê‚è‚µ‚¾‚¢A”Ì”„‚ğn‚ß‚Ü‚·"
+   "è³¼å…¥ã™ã‚‹ï¼ˆæº–å‚™ä¸­ï¼‰ ä½¿ã„æ–¹ã‚’è¦‹ã‚‹",
+   "Chrome ã‚¦ã‚§ãƒ–ã‚¹ãƒˆã‚¢ã®å¯©æŸ»ãŒé€šã‚Šã—ã ã„ã€è²©å£²ã‚’å§‹ã‚ã¾ã™",
+   "è²©å£²å‰ Chrome ã‚¦ã‚§ãƒ–ã‚¹ãƒˆã‚¢ã®å¯©æŸ»ãŒé€šã‚Šã—ã ã„ã€è²©å£²ã‚’å§‹ã‚ã¾ã™ã€‚ä½“é¨“ç‰ˆã‚‚ã€å…¬é–‹ã‚’ãŠå¾…ã¡ãã ã•ã„ã€‚",
+   "è³¼å…¥ã™ã‚‹ï¼ˆæº–å‚™ä¸­ï¼‰",
+   "Chrome ã‚¦ã‚§ãƒ–ã‚¹ãƒˆã‚¢ã®å¯©æŸ»ãŒé€šã‚Šã—ã ã„ã€è²©å£²ã‚’å§‹ã‚ã¾ã™"
   ],
-  "robots": "noindex",
-  "h1": "1 TŠÔ‚Ô‚ñ‚Ì—\–ñ“Še‚ğACSV ‚©‚ç‚Ü‚Æ‚ß‚ÄB",
+  "robots": null,
+  "h1": "1 é€±é–“ã¶ã‚“ã®äºˆç´„æŠ•ç¨¿ã‚’ã€CSV ã‹ã‚‰ã¾ã¨ã‚ã¦ã€‚",
   "orphans": [],
   "errors": [],
   "shot": "C:\\Users\\mitam\\Desktop\\work\\_wt\\11_Market_spike-lp\\.docs\\spike-lp\\spike-lp_before_390.png",
@@ -53,8 +53,8 @@
   "storeVisible": 3,
   "offVisible": 0,
   "preTexts": [],
-  "robots": "noindex",
-  "h1": "1 TŠÔ‚Ô‚ñ‚Ì—\–ñ“Še‚ğACSV ‚©‚ç‚Ü‚Æ‚ß‚ÄB",
+  "robots": null,
+  "h1": "1 é€±é–“ã¶ã‚“ã®äºˆç´„æŠ•ç¨¿ã‚’ã€CSV ã‹ã‚‰ã¾ã¨ã‚ã¦ã€‚",
   "orphans": [],
   "errors": [],
   "shot": "C:\\Users\\mitam\\Desktop\\work\\_wt\\11_Market_spike-lp\\.docs\\spike-lp\\spike-lp_open_1280.png",
@@ -72,12 +72,27 @@
   "storeVisible": 3,
   "offVisible": 0,
   "preTexts": [],
-  "robots": "noindex",
-  "h1": "1 TŠÔ‚Ô‚ñ‚Ì—\–ñ“Še‚ğACSV ‚©‚ç‚Ü‚Æ‚ß‚ÄB",
+  "robots": null,
+  "h1": "1 é€±é–“ã¶ã‚“ã®äºˆç´„æŠ•ç¨¿ã‚’ã€CSV ã‹ã‚‰ã¾ã¨ã‚ã¦ã€‚",
   "orphans": [],
   "errors": [],
   "shot": "C:\\Users\\mitam\\Desktop\\work\\_wt\\11_Market_spike-lp\\.docs\\spike-lp\\spike-lp_open_390.png",
-  "bytes": 677536
+  "bytes": 677279
+ },
+ "head": {
+  "sale": "open",
+  "robots": null,
+  "canonical": "https://market.youpapatools.com/spike/",
+  "og:url": "https://market.youpapatools.com/spike/",
+  "og:image": "https://market.youpapatools.com/spike/img/og.jpg",
+  "og:image_local_status": 200,
+  "twitter:card": "summary_large_image",
+  "ld_type": "SoftwareApplication",
+  "ld_url": "https://market.youpapatools.com/spike/",
+  "ld_price": "10000",
+  "ld_currency": "JPY",
+  "ld_banned": [],
+  "ok": true
  }
 }
 OK

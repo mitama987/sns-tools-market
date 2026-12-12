@@ -4,7 +4,9 @@
     （11_Market の一番上で）uv run python -m http.server <ポート>
     cd <page-kit> && uv run python <このファイルの絶対パス> --base http://127.0.0.1:<ポート>/spike/ --out <11_Market>/.docs/spike-lp
 
-- 販売中の状態は、ファイルを書き換えずに、読み込むときだけ <html data-sale="before"> を "open" に替えて見る
+- 2 つの状態は、ファイルを書き換えずに、読み込むときだけ <html data-sale="…"> を見たい方に替えて見る（ファイルが今どちらでも同じ）
+- 頭の確かめ（ver1.1〜）: ファイルそのまま（＝本番に出る状態）で robots の noindex が無いか／og:url・canonical・og:image（手元で 200 か）／
+  JSON-LD が読めて、価格が 10000 JPY で、評価・レビュー（aggregateRating・review）が入っていないか
 - GA4（googletagmanager）は止めてから開く（確かめを数に入れない）
 - 見ること: 横のはみ出し／1〜2 文字だけ次の行に落ちる所／見えている購入ボタンの数と行き先（ref.js の流入元つき）／
   販売前に押せる購入リンクが 0／コンソールのエラー
@@ -15,7 +17,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
+import urllib.request
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -68,11 +72,49 @@ STATE_JS = r"""
     storeVisible: store.filter(vis).length,
     offVisible: [...document.querySelectorAll('.btn.is-off')].filter(vis).length,
     preTexts: [...document.querySelectorAll('.pre-sale')].filter(vis).map(e => e.innerText.replace(/\s+/g, ' ').trim()),
-    robots: document.querySelector('meta[name="robots"]')?.content,
+    robots: document.querySelector('meta[name="robots"]')?.content || null,
     h1: document.querySelector('h1').innerText,
   };
 }
 """
+
+
+PROD = "https://market.youpapatools.com/spike/"
+
+
+def make_swap(state: str):
+    """読み込むときだけ <html data-sale> を state に替える（route ハンドラは (route, request) で呼ばれる）"""
+    def swap(route, _request=None):
+        resp = route.fetch()
+        body = re.sub(r'<html lang="ja" data-sale="[a-z]+">', f'<html lang="ja" data-sale="{state}">', resp.text(), count=1)
+        route.fulfill(response=resp, body=body)
+    return swap
+
+
+def check_head(base: str) -> dict:
+    """ファイルそのまま（本番に出る状態）の <head> を読む。"""
+    html = urllib.request.urlopen(base).read().decode("utf-8")
+    meta = lambda prop: (re.search(rf'<meta (?:property|name)="{prop}" content="([^"]*)"', html) or [None, None])[1]
+    canonical = (re.search(r'<link rel="canonical" href="([^"]*)"', html) or [None, None])[1]
+    og_image = meta("og:image")
+    img_status = None
+    if og_image and og_image.startswith(PROD):
+        img_status = urllib.request.urlopen(base + og_image[len(PROD):]).status
+    ld_raw = re.search(r'<script type="application/ld\+json">\s*(.*?)\s*</script>', html, re.S)
+    ld = json.loads(ld_raw.group(1)) if ld_raw else {}
+    offer = ld.get("offers", {})
+    banned = [k for k in ("aggregateRating", "review", "reviewCount", "ratingValue") if k in json.dumps(ld)]
+    r = {
+        "sale": (re.search(r'<html lang="ja" data-sale="([a-z]+)">', html) or [None, None])[1],
+        "robots": meta("robots"), "canonical": canonical, "og:url": meta("og:url"), "og:image": og_image,
+        "og:image_local_status": img_status, "twitter:card": meta("twitter:card"),
+        "ld_type": ld.get("@type"), "ld_url": ld.get("url"), "ld_price": offer.get("price"),
+        "ld_currency": offer.get("priceCurrency"), "ld_banned": banned,
+    }
+    r["ok"] = (r["sale"] == "open" and not r["robots"] and canonical == PROD and r["og:url"] == PROD
+               and img_status == 200 and r["ld_url"] == PROD and r["ld_price"] == "10000"
+               and r["ld_currency"] == "JPY" and not banned)
+    return r
 
 
 def main() -> int:
@@ -92,12 +134,7 @@ def main() -> int:
                 ctx.add_init_script("try{localStorage.setItem('mkt_notrack','1')}catch(e){}")
                 ctx.route("**/*googletagmanager.com/**", lambda r: r.abort())
                 ctx.route("**/*google-analytics.com/**", lambda r: r.abort())
-                if state == "open":
-                    def swap(route):
-                        resp = route.fetch()
-                        body = resp.text().replace('<html lang="ja" data-sale="before">', '<html lang="ja" data-sale="open">', 1)
-                        route.fulfill(response=resp, body=body)
-                    ctx.route(lambda u: urlparse(u).path in ("/spike/", "/spike/index.html"), swap)
+                ctx.route(lambda u: urlparse(u).path in ("/spike/", "/spike/index.html"), make_swap(state))
                 pg = ctx.new_page()
                 errors: list[str] = []
                 pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
@@ -119,6 +156,9 @@ def main() -> int:
                 ctx.close()
         browser.close()
 
+    head = check_head(a.base)
+    report["head"] = head
+    ok = ok and head["ok"]
     print(json.dumps(report, ensure_ascii=False, indent=1))
     print("OK" if ok else "NG")
     return 0 if ok else 1
@@ -129,3 +169,5 @@ if __name__ == "__main__":
 
 # Version History
 # - ver1.0 (2026-12-11): 新規。Spike の販売ページの見本（販売前・販売中 × 1280・390）の撮影と、はみ出し・1〜2 字落ち・購入ボタンの出し分けの確かめ
+# - ver1.1 (2026-12-12): ファイルが販売中（open）になったので、状態の差し替えをどちら向きにも効くようにした。
+#   頭の確かめ（noindex なし・canonical／og:url・og:image が手元で 200・JSON-LD の価格と、評価などが無いこと）を足した

@@ -5,14 +5,22 @@
     data-sale="open"   … 販売中（購入ボタン＝/api/buy/spike_base・「まず無料の体験版」＝Chrome ウェブストア）
   　中身は .pre-sale（販売前だけ出す）と .on-sale（販売中だけ出す）の 2 つを並べて書き、CSS で片方を隠している。
 -->
-<html lang="ja" data-sale="before">
+<html lang="ja" data-sale="open">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Spike｜1 週間ぶんの予約投稿を、CSV からまとめて｜Youパパツールマーケット</title>
 <meta name="description" content="Chrome 拡張「Spike」— CSV の行を、いまログインしている X のアカウントの「予約投稿」に、上から順に入れます。買い切り 10,000 円・PC 3 台まで・キーなしの体験版は 1 日 5 行まで。">
-<meta name="robots" content="noindex">
 <link rel="canonical" href="https://market.youpapatools.com/spike/">
+<meta property="og:site_name" content="Youパパツールマーケット">
+<meta property="og:title" content="Spike｜1 週間ぶんの予約投稿を、CSV からまとめて。">
+<meta property="og:description" content="Chrome 拡張「Spike」— CSV の行を、いまログインしている X のアカウントの「予約投稿」に、上から順に入れます。買い切り 10,000 円・PC 3 台まで・キーなしの体験版は 1 日 5 行まで。">
+<meta property="og:type" content="product">
+<meta property="og:url" content="https://market.youpapatools.com/spike/">
+<meta property="og:image" content="https://market.youpapatools.com/spike/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZKGY7RFRGX"></script>
@@ -21,6 +29,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/lp.css?v=20261031">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Spike","url":"https://market.youpapatools.com/spike/","image":"https://market.youpapatools.com/spike/img/og.jpg","applicationCategory":"BusinessApplication","operatingSystem":"Google Chrome","description":"Chrome 拡張「Spike」— CSV の行を、いまログインしている X のアカウントの「予約投稿」に、上から順に入れます。買い切り 10,000 円・PC 3 台まで・キーなしの体験版は 1 日 5 行まで。","offers":{"@type":"Offer","price":"10000","priceCurrency":"JPY","url":"https://market.youpapatools.com/spike/"},"publisher":{"@type":"Person","name":"Youパパ"}}
+</script>
 <style>
   /* 販売前／販売中の出し分け（切り替えは <html data-sale> の 1 か所） */
   html[data-sale="before"] .on-sale { display: none !important; }
@@ -249,4 +260,6 @@ Version History
 - ver1.1 (2026-12-12): 一番上の絵を、Chrome 全体のストア用スクショ（img/shot-02.webp・削除）から、
   Spike のパネルだけの切り抜き（img/hero-panel.webp・29_xsched-ext の .docs/store/panel/light-1-preview.png の
   y=572〜1440・下 70px を白へぼかす）に替えた。置き場の .media は比率を固定せず中身に合わせる（iframe は 16:9）
+- ver1.2 (2026-12-12): 販売中の状態に仕上げ（data-sale="open"）。noindex を外した。og:*（og:image＝img/og.jpg 1200×630）・
+  twitter:card（summary_large_image）・JSON-LD（SoftwareApplication・価格 10000 JPY のみ・評価などは入れない）を足した。本番にはまだ出していない
 -->
