@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>3. 自動DM（イメージ）</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .dm { display: flex; flex-direction: column; gap: 22px; }
+  .bubble { align-self: flex-start; max-width: 100%; background: var(--fill); border-radius: 36px 36px 36px 10px; padding: 26px 36px; font-size: 42px; font-weight: 500; line-height: 1.4; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="lbl fit">フォローしてくれた人へ送る DM</div>
+  <section class="card pad dm">
+    <div class="row"><div class="av">D</div><div class="sub fit">@demo_account</div></div>
+    <div class="bubble">【デモ】フォローありがとうございます！<br>毎朝 7 時に副業のコツを投稿しています</div>
+  </section>
+  <section class="card cell">
+    <div class="h grow fit">1 日 10 通まで</div>
+    <span class="on">ON</span><span class="sw" role="img" aria-label="オン"></span>
+  </section>
+</div>
+</body>
+<!--
+  Version History
+  ver1.0 (2026-12-13) - 新規。フォローしてくれた人へ送る DM の文面と「1 日 10 通まで」ON
+-->
+</html>

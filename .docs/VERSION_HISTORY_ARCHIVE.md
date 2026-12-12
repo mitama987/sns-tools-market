@@ -1,5 +1,14 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-13 機能投票 XTP6 を開いた（branch: `feature/vote-xtp6`）
+- `vote/config/xtp6.json`（新規）: 「XTP6 に欲しい機能」11 件（x01〜x11・連番 1〜11）・3 票・締切 2026-12-20 23:59:59 JST・絵は `/vote/img/xtp6/<id>.webp`
+- `vote/xtp6/index.html` ver1.0（新規）: `vote/ttp2/index.html` の写し。data-product・設定の先読み・題・説明・OGP（og:image は既にある `/thumbs/xtp6.webp`）だけ直した。noindex
+- `scripts/vote_screens/xtp6/base.css`＋`x01.html`〜`x11.html`（新規）: XTP6 の見た目（iOS 風・ui.css の --ui-* の値・あたたかい 1 色・iOS のスイッチ）の実画面モック → `vote/img/xtp6/x01〜x11.webp`（1280x720・19〜37KB）
+- `scripts/vote_screens/render.py` ver1.3: `--product`（既定 ttp2・元は ttp2 だけ直下、ほかは `vote_screens/<製品>/`・出力は `vote/img/<製品>/`）。Playwright の Chromium が無いときは入っている Chrome（channel=chrome）で描く。ttp2 の絵は描き直していない
+- `tests/vote/vote.test.js`: xtp6 の設定・xtp6 の絵のテストを 2 本足した（ttp2 のテストは変えていない・35 件）
+- `tests/vote/live_check.py` ver2.1: `--once <製品>`（`--ttp2-once` と同じ動きを製品の名前で・中身は共通の `once()`）
+- `.docs/vote-design.md` ver2.3
+
 ## 2026-12-12 クーポンスロットのページ ver1.4: 残りの表記を「1位 残り3本」だけに（branch: `feature/slot-left-label`）
 - `xtp3/slot/index.html` ver1.4: 回すボタンの下の 1 行と賞の一覧の 1 位は「残り3本」の固定（`SHOW_LEFT`・当たっても減らさない）。本当の在庫（API の `stock`・1 位は 10 本まで）が 0 になったときだけ「なくなりました」／「残り0本」に替える。2 位の残りの数字は出さない（賞の一覧は「本数限定」）。サーバー・設定・在庫の数は変えていない（ゆうさん 2026-12-12 指示）
 

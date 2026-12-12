@@ -1,0 +1,19 @@
+{
+  "product": "xtp6",
+  "title": "XTP6 に欲しい機能",
+  "deadline": "2026-12-20T23:59:59+09:00",
+  "maxVotes": 3,
+  "options": [
+    { "no": 1, "id": "x01", "title": "自動いいね・自動フォロー", "img": "/vote/img/xtp6/x01.webp" },
+    { "no": 2, "id": "x02", "title": "伸びた投稿に自動でリプを付ける", "img": "/vote/img/xtp6/x02.webp" },
+    { "no": 3, "id": "x03", "title": "自動DM", "img": "/vote/img/xtp6/x03.webp" },
+    { "no": 4, "id": "x04", "title": "コミュニティへの投稿", "img": "/vote/img/xtp6/x04.webp" },
+    { "no": 5, "id": "x05", "title": "昔の投稿を自動でリポスト", "img": "/vote/img/xtp6/x05.webp" },
+    { "no": 6, "id": "x06", "title": "引用ポストの予約", "img": "/vote/img/xtp6/x06.webp" },
+    { "no": 7, "id": "x07", "title": "投稿の自動削除（時間で消す・まとめて消す）", "img": "/vote/img/xtp6/x07.webp" },
+    { "no": 8, "id": "x08", "title": "自分の投稿へのリプに自動返信", "img": "/vote/img/xtp6/x08.webp" },
+    { "no": 9, "id": "x09", "title": "AIで画像を作って付ける", "img": "/vote/img/xtp6/x09.webp" },
+    { "no": 10, "id": "x10", "title": "Amazon・楽天の商品ポストを自動で作る", "img": "/vote/img/xtp6/x10.webp" },
+    { "no": 11, "id": "x11", "title": "投稿の失敗・ログイン切れをメールでお知らせ", "img": "/vote/img/xtp6/x11.webp" }
+  ]
+}

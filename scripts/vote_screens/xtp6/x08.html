@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>8. 自分の投稿へのリプに自動返信（イメージ）</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .msg { display: flex; flex-direction: column; gap: 18px; }
+  .mine { margin-left: 96px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="lbl fit">届いたリプ</div>
+  <section class="card pad msg">
+    <div class="row"><div class="av gray">F</div><div class="sub grow fit">フォロワーさん</div></div>
+    <div class="post">【デモ】これはどこで申し込めますか？</div>
+  </section>
+  <section class="card pad msg mine">
+    <div class="row"><div class="av sm">D</div><div class="sub grow fit">@demo_account</div><span class="on">自動で返信</span></div>
+    <div class="post">【デモ】固定ポストのリンクからどうぞ！</div>
+  </section>
+</div>
+</body>
+<!--
+  Version History
+  ver1.0 (2026-12-13) - 新規。届いたリプ → 自動の返信
+-->
+</html>

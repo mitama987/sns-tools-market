@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>9. AIで画像を作って付ける（イメージ）</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .compose { display: flex; flex-direction: column; gap: 34px; }
+  .compose .text { font-size: 46px; font-weight: 600; white-space: nowrap; }
+  .make { gap: 30px; padding-left: 112px; }
+  .make .arrow { transform: rotate(-90deg); }
+  /* できた絵（CSS で描いた朝焼け） */
+  .thumb { flex: 0 0 auto; position: relative; width: 360px; height: 240px; border-radius: 28px; overflow: hidden;
+    background: linear-gradient(180deg, #f4b78f 0%, #f7d6a8 55%, #fbeccc 100%); box-shadow: 0 10px 24px -12px rgb(58 50 43 / .45); }
+  .thumb .sun { position: absolute; left: 200px; top: 58px; width: 92px; height: 92px; border-radius: 50%; background: radial-gradient(circle, #fff4de 0 40%, #f6c27c 70%, #f3a86c 100%); }
+  .thumb .m1 { position: absolute; left: 0; bottom: 0; width: 260px; height: 130px; background: #c4775a; clip-path: polygon(0 100%, 0 40%, 45% 0, 100% 100%); }
+  .thumb .m2 { position: absolute; right: 0; bottom: 0; width: 240px; height: 100px; background: #9c5c47; clip-path: polygon(0 100%, 55% 0, 100% 35%, 100% 100%); }
+  .thumb .tag { position: absolute; right: 14px; top: 14px; background: rgb(58 50 43 / .7); color: #fff; font-size: 32px; font-weight: 700; border-radius: 14px; padding: 2px 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="card pad compose">
+    <div class="row"><div class="av">D</div><div class="text">【デモ】冬の朝は 5 時に起きて作業</div></div>
+    <div class="row make">
+      <span class="btn"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18 9l-4.2 1.6L12 15l-1.8-4.4L6 9l4.2-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>AI で画像を作る</span>
+      <svg class="arrow" viewBox="0 0 32 22"><path d="M8 4l8 8 8-8"/><path d="M8 12l8 8 8-8"/></svg>
+      <div class="thumb" role="img" aria-label="できた絵"><i class="sun"></i><i class="m1"></i><i class="m2"></i><span class="tag">AI</span></div>
+    </div>
+  </section>
+</div>
+</body>
+<!--
+  Version History
+  ver1.0 (2026-12-13) - 新規。本文の下に「AI で画像を作る」ボタン → できた絵のサムネ（CSS のグラデーションで描いた朝焼け）
+-->
+</html>

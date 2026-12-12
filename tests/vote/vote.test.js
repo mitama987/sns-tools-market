@@ -68,6 +68,31 @@ test('ttp2 の候補の絵: 10 件とも /vote/img/ttp2/<id>.webp・1280x720（�
   });
 });
 
+test('xtp6 の設定: 11 件・連番 1〜11・ID は x01〜x11 の順・3 票・締切', () => {
+  const cfg = V.loadConfig(CONFIG_DIR, 'xtp6');
+  assert.ok(cfg, 'vote/config/xtp6.json');
+  assert.equal(cfg.product, 'xtp6');
+  assert.equal(cfg.maxVotes, 3);
+  assert.equal(cfg.deadline, '2026-12-20T23:59:59+09:00');
+  assert.deepEqual(cfg.options.map((o) => o.no), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+  assert.deepEqual(cfg.options.map((o) => o.id), ['x01', 'x02', 'x03', 'x04', 'x05', 'x06', 'x07', 'x08', 'x09', 'x10', 'x11']);
+  assert.equal(cfg.options[0].title, '自動いいね・自動フォロー');
+  assert.equal(cfg.options[10].title, '投稿の失敗・ログイン切れをメールでお知らせ');
+});
+
+test('xtp6 の候補の絵: 11 件とも /vote/img/xtp6/<id>.webp・1280x720・120KB 未満・元の HTML がある', () => {
+  const raw = JSON.parse(fs.readFileSync(path.join(CONFIG_DIR, 'xtp6.json'), 'utf8'));
+  const root = path.join(__dirname, '..', '..');
+  assert.equal(raw.options.length, 11);
+  raw.options.forEach((o) => {
+    assert.equal(o.img, '/vote/img/xtp6/' + o.id + '.webp', o.id);
+    const buf = fs.readFileSync(path.join(root, o.img));
+    assert.ok(buf.length < 120000, o.id + ' ' + buf.length + ' B');
+    assert.deepEqual(webpSize(buf), { w: 1280, h: 720 }, o.id);
+    assert.ok(fs.existsSync(path.join(root, 'scripts', 'vote_screens', 'xtp6', o.id + '.html')), o.id + ' の元の HTML');
+  });
+});
+
 test('設定のファイルはどれも形が正しい（製品名＝ファイル名・ID と番号が重ならない）', () => {
   const files = fs.readdirSync(CONFIG_DIR).filter((f) => f.endsWith('.json'));
   assert.ok(files.length >= 3);
@@ -398,4 +423,5 @@ test('redisEnv(): KV_REST_API_* と UPSTASH_REDIS_REST_* のどちらでも拾�
 Version History
 - ver2.0 (2026-12-07): 新規。GAS → Vercel Functions＋Upstash Redis に移した API のテスト（設定・状態・投票・同時押し・締切・入力・案・REST のつなぎ）
 - ver2.1 (2026-12-07): ttp2 の候補の絵（10 件・640x360・60KB 未満・元の HTML がある・確かめ用には無い）
+- ver2.2 (2026-12-13): xtp6 の設定（11 件・x01〜x11・3 票・締切 12/20）と xtp6 の絵（11 枚・1280x720・120KB 未満・元の HTML は vote_screens/xtp6/）のテストを 2 本足した
 */

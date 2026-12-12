@@ -1,13 +1,15 @@
 """投票ページの「実画面モック」を描いて、カードに出す絵（1280x720 WebP）にする。
 
-  uv run --no-project --with playwright --with pillow python scripts/vote_screens/render.py [写しを置くフォルダ]
+  uv run --no-project --with playwright --with pillow python scripts/vote_screens/render.py [--product ttp2] [写しを置くフォルダ]
 
-- 元: scripts/vote_screens/<id>.html（1280x720・共通は base.css）。並びと題は vote/config/ttp2.json
-- 出す物: vote/img/ttp2/<id>.webp（1280x720・120KB 未満・2 倍で描いて縮める）
+- 製品（--product・既定 ttp2）: 並びと題は vote/config/<製品>.json
+- 元: ttp2 は scripts/vote_screens/<id>.html、ほかは scripts/vote_screens/<製品>/<id>.html（1280x720・共通はそれぞれの base.css）
+- 出す物: vote/img/<製品>/<id>.webp（1280x720・120KB 未満・2 倍で描いて縮める）
 - 写しのフォルダを渡すと、<no>_<id>.png（1280x720）・<id>.webp・contact_sheet.png（2 列・番号つき）も置く
 - はみ出し（画面の外に出た物・.fit の文字が切れた物）があれば名前を出して 1 で終わる
 Uses an already installed Chromium. Do NOT run `playwright install` (it removes other projects' builds).
 """
+import argparse
 import json
 import pathlib
 import shutil
@@ -16,11 +18,18 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
 
+ap = argparse.ArgumentParser()
+ap.add_argument('copy_dir', nargs='?', help='写しを置くフォルダ（PNG・WebP・contact_sheet.png）')
+ap.add_argument('--product', default='ttp2', help='製品（vote/config/<製品>.json・既定 ttp2）')
+args = ap.parse_args()
+
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-OUT_IMG = ROOT / 'vote' / 'img' / 'ttp2'
-cfg = json.loads((ROOT / 'vote' / 'config' / 'ttp2.json').read_text(encoding='utf-8'))
-copy_dir = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
+PRODUCT = args.product
+SRC = HERE if PRODUCT == 'ttp2' else HERE / PRODUCT  # ttp2 の元は今までどおり vote_screens/ の直下
+OUT_IMG = ROOT / 'vote' / 'img' / PRODUCT
+cfg = json.loads((ROOT / 'vote' / 'config' / (PRODUCT + '.json')).read_text(encoding='utf-8'))
+copy_dir = pathlib.Path(args.copy_dir) if args.copy_dir else None
 OUT_IMG.mkdir(parents=True, exist_ok=True)
 if copy_dir:
     copy_dir.mkdir(parents=True, exist_ok=True)
@@ -51,19 +60,23 @@ CHECK = """() => {
 problems = []
 made = []
 with sync_playwright() as pw:
-    b = pw.chromium.launch()
+    try:
+        b = pw.chromium.launch()
+    except Exception as e:  # この版の Playwright 用の Chromium が無い → 入っている Chrome で描く（playwright install はしない）
+        print('bundled Chromium not found, using channel=chrome:', str(e).splitlines()[0])
+        b = pw.chromium.launch(channel='chrome')
     pg = b.new_page(viewport={'width': 1280, 'height': 720}, device_scale_factor=2)  # 2 倍で描いて 1280x720 に縮める（高精細の画面でも文字が荒れない）
     reqs = []
     pg.on('request', lambda r: reqs.append(r.url))
     for o in cfg['options']:
         oid, no = o['id'], o['no']
-        pg.goto((HERE / (oid + '.html')).as_uri())
+        pg.goto((SRC / (oid + '.html')).as_uri())
         pg.evaluate('document.fonts.ready')
         pg.wait_for_timeout(200)
         bad = pg.evaluate(CHECK)
         if bad:
             problems.append((oid, bad))
-        png = (copy_dir or HERE) / ('%02d_%s.png' % (no, oid))
+        png = (copy_dir or SRC) / ('%02d_%s.png' % (no, oid))
         pg.screenshot(path=str(png))
         im = Image.open(png).convert('RGB').resize((1280, 720), Image.LANCZOS)
         wp = OUT_IMG / (oid + '.webp')
@@ -115,3 +128,4 @@ print('all ok')
 # ver1.0 (2026-12-07): 新規。10 枚を描いて 640x360 WebP に（60KB 未満まで画質を下げる）・はみ出しの検査・2 列の一覧
 # ver1.1 (2026-12-07): 2 倍で描いて 1280x720 WebP に（ゆうさん「解像度が荒い」・120KB 未満）
 # ver1.2 (2026-12-07): 「イメージ」の札をやめた（ゆうさん・ページの見出しの下に断り書き）。札が無いときは重なりを見ない
+# ver1.3 (2026-12-13): --product（既定 ttp2）。設定は vote/config/<製品>.json・元は ttp2 だけ直下、ほかは vote_screens/<製品>/・出力は vote/img/<製品>/。Playwright の Chromium が無いときは入っている Chrome（channel=chrome）で描く

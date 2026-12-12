@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>1. 自動いいね・自動フォロー（イメージ）</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .stat { flex-direction: column; align-items: stretch; gap: 18px; }
+  .stat .row { gap: 20px; }
+  .val { font-size: 48px; font-weight: 700; white-space: nowrap; }
+  .val small { font-size: 36px; font-weight: 600; color: var(--l2); }
+  .bar { height: 18px; border-radius: 999px; background: var(--fill); overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 999px; background: var(--pri); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="card">
+    <div class="cell">
+      <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></div>
+      <div class="grow">
+        <div class="h fit">交流</div>
+        <div class="sub fit">@demo_account</div>
+      </div>
+      <span class="on">ON</span><span class="sw" role="img" aria-label="オン"></span>
+    </div>
+    <div class="cell stat">
+      <div class="row"><div class="h grow fit">今日のいいね</div><div class="val num">12 <small>/ 30</small></div></div>
+      <div class="bar"><i style="width:40%"></i></div>
+    </div>
+    <div class="cell stat">
+      <div class="row"><div class="h grow fit">今日のフォロー</div><div class="val num">5 <small>/ 10</small></div></div>
+      <div class="bar"><i style="width:50%"></i></div>
+    </div>
+  </section>
+</div>
+</body>
+<!--
+  Version History
+  ver1.0 (2026-12-13) - 新規。「交流」のカード（今日 いいね 12／30・フォロー 5／10・スイッチ ON）
+-->
+</html>

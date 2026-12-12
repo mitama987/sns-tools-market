@@ -1,0 +1,68 @@
+/* 投票ページの「実画面モック」の共通（XTP6 の見た目: iOS 風・あたたかい 1 色・1280x720 で描く）
+   色は 25_XTP6/src/styles/ui.css の --ui-*（あたたかい・明）の値を写した。
+   スマホでは幅 322px 前後で見える（1/4）。主な文字 46px 以上・補いの文字 32px 以上・1 枚に置く物は 2〜3 個まで */
+:root {
+  --bg: #f6f1e8;        /* --ui-background */
+  --card: #fffcf7;      /* --ui-card */
+  --fill: #efe7da;      /* --ui-fill */
+  --fg: #3a322b;        /* --ui-foreground */
+  --l2: #8b7f72;        /* --ui-label-2 */
+  --l3: #bbb0a3;        /* --ui-label-3 */
+  --sep: #e7dfd2;       /* --ui-separator */
+  --pri: #d07a5a;       /* --ui-primary（テラコッタ） */
+  --ok: #4e8a5b;        /* --ui-success（スイッチの ON） */
+  --ok-t: #e6f1e4;      /* --ui-success-tint（ON の札） */
+  --warn: #a8741f;      /* --ui-warning */
+  --warn-t: #f8edd9;    /* --ui-warning-tint */
+  --bad: #b9503f;       /* --ui-danger */
+  --bad-t: #f8e2dd;     /* --ui-danger-tint */
+  --shadow: 0 1px 2px rgb(58 50 43 / 0.05), 0 24px 56px -28px rgb(58 50 43 / 0.28), 0 0 0 2px rgb(58 50 43 / 0.05); /* --ui-shadow-card を 1280 の絵に合わせて広げた */
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1280px; height: 720px; overflow: hidden; }
+body { position: relative; background: var(--bg); color: var(--fg); font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", "Meiryo", system-ui, sans-serif; -webkit-font-smoothing: antialiased; line-height: 1.3; font-feature-settings: "palt" 1; /* カタカナの間が空いて見えないように詰める */ }
+.wrap { padding: 44px 64px; display: flex; flex-direction: column; justify-content: center; gap: 26px; height: 100%; }
+
+/* iOS のインセットのカード（行は区切り線で分ける） */
+.card { background: var(--card); border-radius: 40px; box-shadow: var(--shadow); }
+.pad { padding: 30px 44px; }
+.cell { display: flex; align-items: center; gap: 28px; padding: 26px 44px; }
+.cell + .cell { border-top: 2px solid var(--sep); }
+
+/* 文字 */
+.h { font-size: 48px; font-weight: 700; letter-spacing: .01em; }
+.sub { font-size: 34px; font-weight: 500; color: var(--l2); }
+.lbl { font-size: 34px; font-weight: 600; color: var(--l2); padding: 0 44px; }
+.post { flex: 1 1 auto; min-width: 0; font-size: 40px; font-weight: 500; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fit { white-space: nowrap; }
+.pri { color: var(--pri); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* 部品 */
+.row { display: flex; align-items: center; gap: 28px; }
+.grow { flex: 1 1 auto; min-width: 0; }
+.av { flex: 0 0 auto; width: 84px; height: 84px; border-radius: 50%; background: var(--pri); color: #fff; font-weight: 800; font-size: 42px; display: flex; align-items: center; justify-content: center; }
+.av.gray { background: var(--l3); }
+.av.sm { width: 68px; height: 68px; font-size: 34px; }
+.ico { flex: 0 0 auto; width: 88px; height: 88px; border-radius: 24px; background: var(--fill); display: flex; align-items: center; justify-content: center; }
+.ico svg { width: 50px; height: 50px; stroke: var(--pri); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* iOS のスイッチ（51x31 を 3 倍） */
+.sw { flex: 0 0 auto; width: 153px; height: 93px; border-radius: 999px; background: var(--ok); position: relative; }
+.sw::after { content: ""; position: absolute; top: 6px; right: 6px; width: 81px; height: 81px; border-radius: 50%; background: #fff; box-shadow: 0 6px 12px rgba(0, 0, 0, .18), 0 2px 2px rgba(0, 0, 0, .06); }
+.on { flex: 0 0 auto; font-size: 34px; font-weight: 700; color: var(--ok); background: var(--ok-t); border-radius: 999px; padding: 8px 24px; }
+.btn { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 14px; background: var(--pri); color: #fff; border-radius: 26px; padding: 20px 38px; font-size: 40px; font-weight: 700; white-space: nowrap; }
+.btn svg { width: 42px; height: 42px; stroke: #fff; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.chip { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 12px; border-radius: 999px; padding: 10px 28px; font-size: 34px; font-weight: 600; white-space: nowrap; background: var(--fill); color: var(--fg); }
+.chip svg { width: 36px; height: 36px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.chip.pri { background: #f7e4dc; color: #a9573a; }
+.arrow { align-self: center; width: 64px; height: 44px; stroke: var(--l3); fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.chev { flex: 0 0 auto; width: 30px; height: 44px; stroke: var(--l3); fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+/* iOS の丸いチェック（選んだ物） */
+.ck { flex: 0 0 auto; width: 60px; height: 60px; border-radius: 50%; background: var(--pri); display: flex; align-items: center; justify-content: center; }
+.ck svg { width: 40px; height: 40px; stroke: #fff; fill: none; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.ck.off { background: transparent; border: 3px solid var(--l3); }
+
+/*
+Version History
+- ver1.0 (2026-12-13): 新規。XTP6 の見た目（iOS 風のインセットのカード・あたたかい 1 色・iOS のスイッチ）。色は 25_XTP6 の ui.css の --ui-* の値
+*/

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>6. 引用ポストの予約（イメージ）</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .compose { display: flex; flex-direction: column; gap: 22px; }
+  .compose .text { font-size: 46px; font-weight: 600; white-space: nowrap; }
+  .quote { margin-left: 112px; border: 3px solid var(--sep); border-radius: 30px; padding: 22px 30px; display: flex; flex-direction: column; gap: 12px; }
+  .quote .post { font-size: 36px; color: var(--l2); }
+  .when { font-size: 44px; font-weight: 700; color: var(--pri); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="card pad compose">
+    <div class="row"><div class="av">D</div><div class="text">【デモ】これ、ほんとにその通り</div></div>
+    <div class="quote">
+      <div class="row" style="gap:18px"><div class="av sm gray">D</div><div class="sub fit">@demo_account</div></div>
+      <div class="post">【デモ】朝 5 分の習慣を 1 年続けてわかったこと</div>
+    </div>
+  </section>
+  <section class="card cell">
+    <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div>
+    <div class="h grow fit">予約</div>
+    <div class="when num">12/15（火） 08:00</div>
+  </section>
+</div>
+</body>
+<!--
+  Version History
+  ver1.0 (2026-12-13) - 新規。書く欄の下に引用元のカード＋予約の日時
+-->
+</html>

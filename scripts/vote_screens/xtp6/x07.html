@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>7. 投稿の自動削除（イメージ）</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .ck { background: var(--bad); }
+  .foot { justify-content: flex-end; }
+  .btn.red { background: var(--bad); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="card cell">
+    <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+    <div class="h grow fit">24 時間たったら消す</div>
+    <span class="on">ON</span><span class="sw" role="img" aria-label="オン"></span>
+  </section>
+  <section class="card">
+    <div class="cell"><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="post">【デモ】今日だけのお知らせです</div></div>
+    <div class="cell"><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="post">【デモ】先週のキャンペーンの案内</div></div>
+    <div class="cell foot"><span class="btn red"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>2 件をまとめて消す</span></div>
+  </section>
+</div>
+</body>
+<!--
+  Version History
+  ver1.0 (2026-12-13) - 新規。「24 時間たったら消す」ON と、まとめて選んで消す行
+-->
+</html>

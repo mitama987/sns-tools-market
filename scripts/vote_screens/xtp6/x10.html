@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>10. Amazon・楽天の商品ポストを自動で作る（イメージ）</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .in { display: flex; align-items: center; gap: 20px; background: var(--fill); border-radius: 24px; padding: 20px 28px; }
+  .in svg { flex: 0 0 auto; width: 44px; height: 44px; stroke: var(--l2); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .in .post { font-size: 38px; color: var(--fg); }
+  .draft { display: flex; flex-direction: column; gap: 20px; }
+  .price { font-size: 46px; font-weight: 800; color: var(--pri); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="lbl fit">商品 URL</div>
+  <section class="card pad">
+    <div class="in"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><div class="post">https://www.amazon.co.jp/dp/B0DEMO1234</div></div>
+  </section>
+  <svg class="arrow" viewBox="0 0 32 22"><path d="M8 4l8 8 8-8"/><path d="M8 12l8 8 8-8"/></svg>
+  <section class="card pad draft">
+    <div class="row"><div class="av">D</div><div class="sub grow fit">ポスト案</div><span class="price num">¥3,980</span></div>
+    <div class="post" style="font-size:44px;font-weight:600">【デモ】ワイヤレスイヤホン、在庫あと少し！</div>
+  </section>
+</div>
+</body>
+<!--
+  Version History
+  ver1.0 (2026-12-13) - 新規。商品 URL の入力欄 → 商品名・値段入りのポスト案（ロゴは使わない）
+-->
+</html>

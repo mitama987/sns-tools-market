@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>2. 伸びた投稿に自動でリプを付ける（イメージ）</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .src { display: flex; flex-direction: column; gap: 20px; }
+  .imp { font-size: 36px; color: var(--l2); white-space: nowrap; }
+  .imp b { color: var(--fg); font-weight: 700; }
+  .reply { margin-left: 96px; display: flex; flex-direction: column; gap: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="card pad src">
+    <div class="row">
+      <div class="av">D</div>
+      <div class="sub grow fit">@demo_account</div>
+      <span class="chip pri"><svg viewBox="0 0 24 24"><path d="M4 17l6-6 4 4 6-7"/><path d="M14 8h6v6"/></svg>ふだんの 3 倍</span>
+    </div>
+    <div class="post">【デモ】朝 5 分の習慣を 1 年続けてわかったこと</div>
+    <div class="imp">インプレッション <b class="num">12,400</b></div>
+  </section>
+  <section class="card pad reply">
+    <div class="row">
+      <div class="av sm">D</div>
+      <div class="sub grow fit">@demo_account</div>
+      <span class="on">自動で返信</span>
+    </div>
+    <div class="post">【デモ】続きはプロフィールのリンクから読めます</div>
+  </section>
+</div>
+</body>
+<!--
+  Version History
+  ver1.0 (2026-12-13) - 新規。伸びたポスト（インプレッション ふだんの 3 倍）の下に、自動で付いた返信
+-->
+</html>

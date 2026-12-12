@@ -22,15 +22,17 @@ GAS の Web アプリは 1 回 2.3〜3.2 秒（302 の転送＋シートの読�
 
 - 設定の候補に `"img": "/vote/img/<製品>/<id>.webp"` があれば、`vote.js` がカードの上に `<img>` を出す（置き方 A・縁の 2px 手前まで広げる・16:9 の場所を先に取る＝行がずれない・最初の 2 枚は eager・残りは lazy）。`img` が無い候補（test・test-closed）は今までどおり。`/vote/img/` の下でなければ出さない
 - 絵は AI の絵でなく、TTP2 の見た目（slate＋violet・Noto Sans JP）で作った「実画面モック」。@demo_account・【デモ】・右下に「イメージ」（まだ無い機能だと分かるように）・本物のロゴは使わない
-- 元: `scripts/vote_screens/<id>.html`（1280x720・共通は `base.css`・本番に出さない）。スマホでは幅 322px ほど（1/4）に縮むので、主な文字 46px 以上・補いの文字 32px 以上・1 枚に置く物は少なく
-- 描き直し: `uv run --no-project --with playwright --with pillow python scripts/vote_screens/render.py [写しのフォルダ]` → `vote/img/ttp2/<id>.webp`（640x360・60KB 未満）。はみ出し・文字の切れ・右下の「イメージ」との重なりがあれば止まる。写しのフォルダには 1280 の PNG と 2 列の一覧（contact_sheet.png）
-- 候補を足すときは、絵も足す（元の HTML を 1 枚写して直す → render.py）。テストが 10 件の絵（640x360・60KB 未満・元の HTML がある）を見ている
+- 元: TTP2 は `scripts/vote_screens/<id>.html`、ほかの製品は `scripts/vote_screens/<製品>/<id>.html`（1280x720・共通はそれぞれの `base.css`・本番に出さない）。スマホでは幅 322px ほど（1/4）に縮むので、主な文字 46px 以上・補いの文字 32px 以上・1 枚に置く物は少なく
+- XTP6 の絵（`scripts/vote_screens/xtp6/`）は XTP6 の見た目: iOS 風のインセットのカード・あたたかい 1 色（テラコッタ `#d07a5a`）・ON は緑の iOS のスイッチ。色は `25_XTP6/src/styles/ui.css` の `--ui-*`（あたたかい・明）の値を写した
+- 描き直し: `uv run --no-project --with playwright --with pillow python scripts/vote_screens/render.py [--product <製品>] [写しのフォルダ]`（`--product` の既定は ttp2）→ `vote/img/<製品>/<id>.webp`（1280x720・120KB 未満）。はみ出し・文字の切れがあれば止まる。写しのフォルダには PNG と 2 列の一覧（contact_sheet.png）。`playwright install` はしない（Playwright の Chromium が無いときは入っている Chrome で描く）
+- 候補を足すときは、絵も足す（元の HTML を 1 枚写して直す → render.py）。テストが製品ごとに絵（1280x720・120KB 未満・元の HTML がある）を見ている
 
 ## URL
 
 | 物 | 場所 |
 |---|---|
-| 本番のページ（TTP2） | https://market.youpapatools.com/vote/ttp2/ （noindex） |
+| 本番のページ（TTP2） | https://market.youpapatools.com/vote/ttp2/ （noindex・締切 2026-12-13） |
+| 本番のページ（XTP6） | https://market.youpapatools.com/vote/xtp6/ （noindex・11 件・締切 2026-12-20 23:59:59 JST・設定 `vote/config/xtp6.json`） |
 | API | https://market.youpapatools.com/api/vote （`api/vote.js`・`Cache-Control: no-store`・東京 hnd1） |
 | 設定（候補・締切・票数） | `vote/config/ttp2.json`（ページも API も同じ物を読む）。`test.json`・`test-closed.json` は確かめ用（どこからもリンクしない） |
 | 見本（色の案 3 つ・product test） | `vote/mock/index.html`。手元だけ（`.vercelignore` で本番に出さない） |
@@ -84,14 +86,16 @@ uv run --no-project python scripts/vote_ideas.py ttp2
 
 1. `vote/config/<製品>.json` を作る（product はファイル名と同じ・英小文字と数字とハイフン）
 2. `vote/ttp2/index.html` を `vote/<製品>/index.html` に写し、`data-product`・設定の先読み（preload の href）・`<title>`・description・OGP を直す
-3. main に push → `https://market.youpapatools.com/vote/<製品>/` が 200・番号つきの候補が出るのを確かめる
+3. 絵を付けるなら `scripts/vote_screens/<製品>/` に base.css と `<id>.html` を作り、`render.py --product <製品>`
+4. `tests/vote/vote.test.js` に設定と絵のテストを足す（xtp6 の 2 本が見本）
+5. main に push → `https://market.youpapatools.com/vote/<製品>/` が 200・番号つきの候補が出るのを確かめる・`live_check.py <URL> --once <製品>`
 
 ## テストと確かめ
 
 - `node --test tests/vote/vote.test.js` — 決まり（FakeRedis・同時押し・締切・入力・案・REST のつなぎ）
 - `uv run --no-project --with lupa python tests/vote/lua_check.py` — 本物の Lua を動かす
 - `node tests/vote/dev_server.js 5602 800` — 手元で静的ファイル＋API（メモリ）を出す（数を 0.8 秒遅らせて「一覧が先」を見る）
-- `uv run --no-project python tests/vote/live_check.py <URL>` — 実物の API（product test／test-closed だけ・後片付けまで）。`--ttp2-once` で本番 ttp2 に 1 票入れて外す
+- `uv run --no-project python tests/vote/live_check.py <URL>` — 実物の API（product test／test-closed だけ・後片付けまで）。`--ttp2-once` で本番 ttp2 に 1 票入れて外す。`--once <製品>` はどの製品でも同じ（設定の 1 件目に 1 票 → 外す → 数が前と同じ・投票者の鍵が残らない・数が全部 0 なら counts の鍵も消す）
 - `uv run --no-project --with playwright python tests/vote/browser_check.py <URL> --as test --interact` — 360px の画面（`playwright install` は実行しない）
 
 ## 本番で確かめること
@@ -117,3 +121,4 @@ Version History
 - ver2.0 (2026-12-07): GAS → Vercel Functions＋Upstash Redis・連番。設定は vote/config/<製品>.json（候補の足し方＝JSON を直して push）、一覧は数を待たずに出す、受付中は番号の順・締切後は票の多い順、案は scripts/vote_ideas.py で読む。GAS とシートは引退（消していない）
 - ver2.1 (2026-12-07): 本番入りの確かめた結果・Preview の保護よけと redeploy・「一覧が数より後にならない」の判定（--delay-api）
 - ver2.2 (2026-12-07): 候補の絵（設定の img・カードの上の実画面モック 10 枚・scripts/vote_screens/ で描き直す）。feature/vote-images（main には未マージ）
+- ver2.3 (2026-12-13): XTP6 の投票を開いた（URL の表に XTP6・11 件・締切 12/20）。render.py の --product と絵の元の場所（scripts/vote_screens/<製品>/）・XTP6 の絵の見た目・live_check.py の --once <製品>・新しい製品を開く手順に絵とテストを足した

@@ -2,6 +2,7 @@
 
   uv run --no-project python tests/vote/live_check.py <base URL> [--env FILE] [--bypass SECRET]           # products test / test-closed only
   uv run --no-project python tests/vote/live_check.py <base URL> --ttp2-once [--env FILE]                # production: 1 vote on ttp2 with a fresh voter, then remove it
+  uv run --no-project python tests/vote/live_check.py <base URL> --once xtp6 [--env FILE]                # the same for any product (first option of vote/config/<product>.json)
   uv run --no-project python tests/vote/live_check.py <base URL> --latency-only [--product ttp2]
 
 The env file (vercel env pull, OUTSIDE the repo) is used only to read/delete the test keys in Redis.
@@ -26,6 +27,7 @@ ap.add_argument('base')
 ap.add_argument('--env')
 ap.add_argument('--bypass', default=os.environ.get('VERCEL_BYPASS'))
 ap.add_argument('--ttp2-once', action='store_true')
+ap.add_argument('--once', metavar='PRODUCT', help='same as --ttp2-once for any product (1 vote on its first option, then remove it)')
 ap.add_argument('--latency-only', action='store_true')
 ap.add_argument('--product', default='test')
 a = ap.parse_args()
@@ -79,26 +81,38 @@ if a.latency_only:
 
 redis = Redis(load_env(a.env))
 
-if a.ttp2_once:
-    st, before, _, _ = call('GET', {'product': 'ttp2'})
-    check('ttp2 GET 200', st == 200 and before.get('ok'), json.dumps(before.get('counts'), ensure_ascii=False))
+def once(product):
+    """1 vote on the product's first option with a fresh voter, then remove it (counts must come back)."""
+    cfg_path = os.path.join(os.path.dirname(__file__), '..', '..', 'vote', 'config', product + '.json')
+    with open(cfg_path, encoding='utf-8') as f:
+        first = json.load(f)['options'][0]['id']
+    st, before, _, _ = call('GET', {'product': product})
+    check('%s GET 200' % product, st == 200 and before.get('ok'), json.dumps(before.get('counts'), ensure_ascii=False))
     voter = str(uuid.uuid4())
-    st, j, _, _ = vote('ttp2', voter, 'f01', True)
-    check('ttp2 vote f01 on -> +1', st == 200 and j['counts']['f01'] == before['counts']['f01'] + 1 and j['mine'] == ['f01'])
-    st, j, _, _ = vote('ttp2', voter, 'f01', False)
-    check('ttp2 vote f01 off -> back', st == 200 and j['counts'] == before['counts'] and j['mine'] == [])
-    st, after, _, _ = call('GET', {'product': 'ttp2'})
-    check('ttp2 counts after == before', after['counts'] == before['counts'], json.dumps(after['counts']))
-    left = redis.scan_all('vote:ttp2:mine:' + voter)
+    st, j, _, _ = vote(product, voter, first, True)
+    check('%s vote %s on -> +1' % (product, first), st == 200 and j['counts'][first] == before['counts'][first] + 1 and j['mine'] == [first])
+    st, j, _, _ = vote(product, voter, first, False)
+    check('%s vote %s off -> back' % (product, first), st == 200 and j['counts'] == before['counts'] and j['mine'] == [])
+    st, after, _, _ = call('GET', {'product': product})
+    check('%s counts after == before' % product, after['counts'] == before['counts'], json.dumps(after['counts']))
+    left = redis.scan_all('vote:%s:mine:%s' % (product, voter))
     check('no mine key left for the test voter', left == [])
     if all(v == 0 for v in after['counts'].values()):
-        h = redis.cmd('HGETALL', 'vote:ttp2:counts')
+        h = redis.cmd('HGETALL', 'vote:%s:counts' % product)
         if all(str(x) == '0' for x in h[1::2]):
-            redis.cmd('DEL', 'vote:ttp2:counts')  # back to the pristine "nothing yet" state
-    print('ttp2 keys now:', redis.scan_all('vote:ttp2:*'))
-    latency('ttp2')
+            redis.cmd('DEL', 'vote:%s:counts' % product)  # back to the pristine "nothing yet" state
+    print('%s keys now:' % product, redis.scan_all('vote:%s:*' % product))
+    latency(product)
     print('\n%d failed' % len(fails) if fails else '\nall ok')
     sys.exit(1 if fails else 0)
+
+
+if a.ttp2_once:
+    once('ttp2')
+if a.once:
+    if not a.once.replace('-', '').isalnum() or a.once != a.once.lower():
+        sys.exit('bad product name: ' + a.once)
+    once(a.once)
 
 # ---- test / test-closed ----
 redis.delete_pattern('vote:test:*')
@@ -162,3 +176,4 @@ sys.exit(1 if fails else 0)
 
 # Version History
 # ver2.0 (2026-12-07): 新規。GAS の live_check.py の代わり（Vercel＋Upstash・同時押し・案・締切・後片付け・速さ）
+# ver2.1 (2026-12-13): --once <製品>（--ttp2-once と同じ動きを製品の名前で・1 件目は設定から読む）。--ttp2-once は残し、中身は共通の once()
