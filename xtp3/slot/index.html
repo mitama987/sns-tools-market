@@ -796,21 +796,25 @@ h1 .title{
   });
 
   /* ── 賞の一覧・残り回数 ── */
+  const SHOW_LEFT = 3;   // 1 位の「残り◯本」に出す数字（固定）
   function render() {
     const daily = st.daily || 3, left = Math.max(0, st.left);
     $('leftNum').textContent = loaded ? left : '-';
     $('coins').innerHTML = Array.from({ length: daily }, (_, i) => `<span class="coin${loaded && i >= left ? ' used' : ''}"></span>`).join('');
     spinBtn.disabled = busy || !loaded || st.closed || left === 0; lever.disabled = spinBtn.disabled;
     spinBtn.textContent = busy ? '回転中…' : !loaded ? (failed ? '読み込めませんでした' : '準備中…') : st.closed ? 'キャンペーンは終わりました' : left === 0 ? 'また明日0時から' : 'スロットを回す';
-    $('stockline').innerHTML = !loaded || !st.stock ? '' : [1, 2].map((r) => {
-      const n = st.stock[r];
-      return n > 0 ? `<span class="nw">${PRIZES[r].label} 残り<span class="num">${n}</span>本</span>` : `<span class="nw">${PRIZES[r].label} なくなりました</span>`;
-    }).join('<span aria-hidden="true">・</span>');
+    /* 残りの表記は「1位 残り3本」だけ・当たっても数字は減らさない（2026-12-12 ゆうさん）。
+       本当の在庫は API の stock（1 位は 10 本まで）。0 になったときだけ「なくなりました」に替える。2 位の残りは出さない */
+    const n1 = st.stock && st.stock[1];
+    $('stockline').innerHTML = !loaded || !st.stock ? ''
+      : n1 > 0 ? `<span class="nw">${PRIZES[1].label} 残り<span class="num">${SHOW_LEFT}</span>本</span>` : `<span class="nw">${PRIZES[1].label} なくなりました</span>`;
     $('prizes').innerHTML = [1, 2, 3].map((r) => {
       const p = PRIZES[r], s = symHTML(p.sym);
       const n = st.stock && st.stock[r];
       const stock = !p.limited ? '<div class="pz-left"><span class="num">∞</span>本数制限なし</div>'
-        : `<div class="pz-left${n === 0 ? ' out' : ''}">残り<span class="num">${loaded && n != null ? n : '-'}</span>本</div>`;
+        : n === 0 ? '<div class="pz-left out">残り<span class="num">0</span>本</div>'
+        : r === 1 ? `<div class="pz-left">残り<span class="num">${loaded ? SHOW_LEFT : '-'}</span>本</div>`
+        : '<div class="pz-left">本数限定</div>';
       return `<li><div class="pz-sym">${s}${s}${s}</div><div class="pz-txt"><b>${p.label}　${p.off.toLocaleString()}円引き</b><span>フル買切が <span class="nw">¥${p.price.toLocaleString()}</span></span></div>${stock}</li>`;
     }).join('');
   }
@@ -899,6 +903,7 @@ h1 .title{
 </html>
 <!--
 Version History
+- ver1.4 (2026-12-12): 残りの表記を「1位 残り3本」だけに（数字は固定で、当たっても減らさない・本当の在庫が 0 になったら「なくなりました」）。2 位の残りは出さない（賞の一覧は「本数限定」）＝ゆうさん指示
 - ver1.3 (2026-12-12): 期間を 12/14（月）23:59 までに延長（日付の 3 か所だけ・ほかは変えない）
 - ver1.2 (2026-12-07): ゆうさんの直し。年末大感謝祭＝赤・20,000円引き＝金に入れ替え／当たりの一文を消した／期限を大きく（秒まで動く赤い数字・減る帯）／賞の一覧・使い方・決まりをたためるように（回すボタンの下に在庫の 1 行）／リールの間の音楽（合成・リーチで速く高く）・音は最初からオン（端末ごとに覚える）
 - ver1.1 (2026-12-07): リーチの演出を XTP5 のカード演出にならって作り直し（暗転・ため＝光の段が銀→青→金→紫→虹に上がる・札が リーチ→チャンス→激アツ→超激アツ・放射・集まる光の粒・1位の前ぶれ＝光の筋 3 本・はずれは 1 つ上で止まる・3 つ目のリールも最初から回す・効果音を 3 層の衝撃＋残響に）
