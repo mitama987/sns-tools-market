@@ -21,8 +21,13 @@ const P = [
 const A = P[0];
 const KEY = 'rk_test_FAKE_SECRET_should_never_leak';
 
-// roll（0〜9999）の代表値: 1位 [0,200)・2位 [200,1000)・3位 [1000,4000)・はずれ [4000,10000)
-const ROLL = { 1: 0, 2: 500, 3: 2000, 0: 9000 };
+// roll（0〜9999）の代表値は設定の bp から作る（dev_server.js の ROLL_OF と同じ）。
+// 今の設定では 1位 [0,3333)・2位 [3333,4133)・3位 [4133,7133)・はずれ [7133,10000)
+const BP = BASE.prizes.map((p) => p.bp);
+const ROLL = { 1: 0, 2: BP[0], 3: BP[0] + BP[1], 0: S.ROLL_MAX - 1 };
+const D1 = T('2026-12-12T12:00:00+09:00'); // 延長後の 1 日目（再開の日）
+const D2 = T('2026-12-13T12:00:00+09:00');
+const D3 = T('2026-12-14T12:00:00+09:00');
 
 function setup(opts) {
   const o = opts || {};
@@ -44,18 +49,47 @@ function setup(opts) {
 const spin = (svc, player, ip) => S.handle(svc, { method: 'POST', body: { action: 'spin', player }, ip: ip || '203.0.113.1' });
 const state = (svc, player) => S.handle(svc, { method: 'GET', query: { player } });
 const withConfig = (patch) => S.normalizeConfig(Object.assign(JSON.parse(JSON.stringify(BASE.raw)), patch));
+// 在庫の数だけ替えた設定（確率・クーポン・guarantee は今の設定のまま）
+const withStock = (...stocks) => withConfig({
+  prizes: BASE.raw.prizes.map((p, i) => Object.assign({}, p, { stock: stocks[i] === undefined ? null : stocks[i] })),
+});
+const OLD3 = withStock(3, 10); // 在庫 1 位 3・2 位 10（数の決まったテスト用）
+const seedBest = (redis, player, rank, expiresAt, promo) => redis.data.set('slot:nenmatsu:best:' + player, new Map([
+  ['rank', String(rank)], ['code', 'NENMATSU-' + rank + '-ZZZZZZ'], ['promo', promo || 'promo_old'],
+  ['expiresAt', String(expiresAt)], ['at', '1']]));
 const CODE_RE = (rank) => new RegExp('^NENMATSU-' + rank + '-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$');
 
 /* ---------- 設定 ---------- */
-test('nenmatsu の設定: 期間・1 日 3 回・IP 9 回・在庫・確率・クーポン ID', () => {
+test('nenmatsu の設定: 期間（12/14 まで延長）・1 日 3 回・IP 9 回・在庫・確率・クーポン ID・在庫の版・6 回目', () => {
   assert.equal(BASE.campaign, 'nenmatsu');
   assert.equal(BASE.start, '2026-12-07T00:00:00+09:00');
-  assert.equal(BASE.end, '2026-12-10T23:59:59+09:00');
+  assert.equal(BASE.end, '2026-12-14T23:59:59+09:00');
   assert.equal(BASE.dailySpins, 3);
   assert.equal(BASE.ipDailySpins, 9);
   assert.equal(BASE.codeHours, 72);
   assert.deepEqual(BASE.prizes.map((p) => [p.rank, p.bp, p.stock, p.amountOff, p.coupon]), [
-    [1, 200, 3, 20000, 'slot_nenmatsu_1'], [2, 800, 10, 10000, 'slot_nenmatsu_2'], [3, 3000, null, 5000, 'slot_nenmatsu_3']]);
+    [1, 3333, 10, 20000, 'slot_nenmatsu_1'], [2, 800, 9, 10000, 'slot_nenmatsu_2'], [3, 3000, null, 5000, 'slot_nenmatsu_3']]);
+  assert.equal(BASE.stockEpoch, 2);
+  assert.deepEqual(BASE.guarantee, { spin: 6, rank: 1 });
+});
+
+test('設定: stockEpoch（無ければ 1・正の整数だけ）と guarantee（無ければ無し・spin は正の整数・rank は実在する等）', () => {
+  const raw = () => JSON.parse(JSON.stringify(BASE.raw));
+  const bare = raw();
+  delete bare.stockEpoch;
+  delete bare.guarantee;
+  const n = S.normalizeConfig(bare);
+  assert.equal(n.stockEpoch, 1);
+  assert.equal(n.guarantee, null);
+  assert.equal(withConfig({ stockEpoch: null, guarantee: null }).stockEpoch, 1);
+  assert.equal(withConfig({ guarantee: null }).guarantee, null);
+  assert.equal(withConfig({ stockEpoch: 3 }).stockEpoch, 3);
+  assert.deepEqual(withConfig({ guarantee: { spin: 2, rank: 3 } }).guarantee, { spin: 2, rank: 3 });
+  for (const bad of [0, -1, 1.5, '2', true]) assert.equal(withConfig({ stockEpoch: bad }), null, 'stockEpoch ' + bad);
+  for (const bad of [{ spin: 0, rank: 1 }, { spin: 6, rank: 0 }, { spin: 6, rank: 4 }, { spin: '6', rank: 1 }, { spin: 6 },
+    { spin: 6.5, rank: 1 }, 'x', [], 6]) {
+    assert.equal(withConfig({ guarantee: bad }), null, 'guarantee ' + JSON.stringify(bad));
+  }
 });
 
 test('無い・おかしなキャンペーン名は null（パスをたどらせない）', () => {
@@ -64,9 +98,10 @@ test('無い・おかしなキャンペーン名は null（パスをたどらせ
   assert.equal(S.loadConfig(CONFIG_DIR, undefined), null);
 });
 
-test('roll → 等: 境目どおり', () => {
+test('roll → 等: 境目どおり（1 位 3333・2 位 800・3 位 3000・はずれ 2867）', () => {
   const at = (n) => S.rankFromRoll(BASE, n);
-  assert.deepEqual([0, 199, 200, 999, 1000, 3999, 4000, 9999].map(at), [1, 1, 2, 2, 3, 3, 0, 0]);
+  assert.deepEqual([0, 3332, 3333, 4132, 4133, 7132, 7133, 9999].map(at), [1, 1, 2, 2, 3, 3, 0, 0]);
+  assert.deepEqual([ROLL[1], ROLL[2], ROLL[3], ROLL[0]].map(at), [1, 2, 3, 0]);
 });
 
 test('コードの形: NENMATSU-<等>-<紛らわしい字なしの 6 文字>', () => {
@@ -79,9 +114,9 @@ test('GET: はじめは残り 3・在庫は設定どおり・best なし・確�
   const r = await state(svc, A);
   assert.equal(r.status, 200);
   assert.deepEqual(r.body, { ok: true, closed: false, start: BASE.start, end: BASE.end, daily: 3, left: 3,
-    stock: { 1: 3, 2: 10 }, best: null });
+    stock: { 1: 10, 2: 9 }, best: null });
   const s = JSON.stringify(r.body);
-  assert.ok(!/prob|coupon|slot_nenmatsu|promo_|bp/.test(s), s);
+  assert.ok(!/prob|coupon|slot_nenmatsu|promo_|bp|total|guarantee|epoch/.test(s), s);
 });
 
 test('GET: player が無い・おかしい → bad_player', async () => {
@@ -99,7 +134,7 @@ test('1 日 3 回: 4 回目は limit・回数は使わない', async () => {
   for (let i = 0; i < 3; i++) {
     const r = await spin(svc, A);
     assert.equal(r.status, 200);
-    assert.deepEqual(r.body, { ok: true, rank: 0, left: 2 - i, stock: { 1: 3, 2: 10 }, best: null, replaced: null, kept: false });
+    assert.deepEqual(r.body, { ok: true, rank: 0, left: 2 - i, stock: { 1: 10, 2: 9 }, best: null, replaced: null, kept: false });
   }
   const r = await spin(svc, A);
   assert.equal(r.status, 409);
@@ -156,7 +191,7 @@ test('3 位: Stripe に 1 回限り・72 時間のコードを作る・在庫（
   assert.equal(r.body.kept, false);
   assert.equal(r.body.replaced, null);
   assert.equal(r.body.left, 2);
-  assert.deepEqual(r.body.stock, { 1: 3, 2: 10 });
+  assert.deepEqual(r.body.stock, { 1: 10, 2: 9 });
   assert.match(r.body.best.code, CODE_RE(3));
   assert.equal(r.body.best.rank, 3);
   const exp = Math.floor((N0 + 72 * 3600000) / 1000) * 1000;
@@ -202,7 +237,7 @@ test('コードの期限は 72 時間とキャンペーンの終わりの早い�
 });
 
 test('1 位: 在庫が 3 → 2 に減る', async () => {
-  const { svc, next } = setup();
+  const { svc, next } = setup({ config: OLD3 });
   next(1);
   const r = await spin(svc, A);
   assert.equal(r.body.rank, 1);
@@ -213,12 +248,7 @@ test('1 位: 在庫が 3 → 2 に減る', async () => {
 
 /* ---------- 在庫切れは下の等へ ---------- */
 test('在庫切れ: 1 位 → 2 位 → 3 位、3 位も切れていれば はずれ', async () => {
-  const cfg = withConfig({ prizes: [
-    { rank: 1, prob: 0.02, stock: 1, amountOff: 20000, coupon: 'slot_nenmatsu_1' },
-    { rank: 2, prob: 0.08, stock: 1, amountOff: 10000, coupon: 'slot_nenmatsu_2' },
-    { rank: 3, prob: 0.30, stock: 1, amountOff: 5000, coupon: 'slot_nenmatsu_3' },
-  ] });
-  const { svc, next } = setup({ config: cfg });
+  const { svc, next } = setup({ config: withStock(1, 1, 1) });
   next(1, 1, 1, 1, 2, 3);
   assert.equal((await spin(svc, P[0])).body.rank, 1);
   const r2 = await spin(svc, P[1]);
@@ -235,7 +265,7 @@ test('在庫切れ: 1 位 → 2 位 → 3 位、3 位も切れていれば は�
 });
 
 test('同時に 10 人が 1 位を引いても在庫を超えない（1 位 3・2 位 7）', async () => {
-  const { svc, next, redis, stripeApi } = setup();
+  const { svc, next, redis, stripeApi } = setup({ config: OLD3 });
   redis.delay = 3;
   stripeApi.delay = 5;
   next(...Array(20).fill(1));
@@ -280,7 +310,7 @@ test('Stripe を待っている間に同じ人が押す → try_again・回数�
 
 /* ---------- いちばん良い 1 つだけ持つ ---------- */
 test('良い等が出たら新しいコードに替え、古いコードは Stripe で無効に', async () => {
-  const { svc, next, stripeApi } = setup();
+  const { svc, next, stripeApi } = setup({ config: OLD3 });
   next(3, 1);
   const r1 = await spin(svc, A);
   const r2 = await spin(svc, A);
@@ -298,7 +328,7 @@ test('良い等が出たら新しいコードに替え、古いコードは Stri
 });
 
 test('同じ等・下の等 → kept（コードも在庫も使わない）・はずれは kept ではない', async () => {
-  const { svc, next, stripeApi } = setup();
+  const { svc, next, stripeApi } = setup({ config: OLD3 });
   next(2, 2, 3);
   const r1 = await spin(svc, A);
   assert.equal(r1.body.rank, 2);
@@ -318,7 +348,7 @@ test('同じ等・下の等 → kept（コードも在庫も使わない）・�
 });
 
 test('1 位を持っている人がまた 1 位 → kept・1 位の在庫は減らない', async () => {
-  const { svc, next } = setup();
+  const { svc, next } = setup({ config: OLD3 });
   next(1, 1);
   await spin(svc, A);
   const r = await spin(svc, A);
@@ -329,7 +359,7 @@ test('1 位を持っている人がまた 1 位 → kept・1 位の在庫は減�
 
 /* ---------- 失敗 ---------- */
 test('Stripe が失敗 → try_again・回数も在庫も戻す・続けて回せる', async () => {
-  const { svc, next, stripeApi, redis } = setup();
+  const { svc, next, stripeApi, redis } = setup({ config: OLD3 });
   stripeApi.fail = 'create';
   next(1);
   const r = await spin(svc, A);
@@ -379,7 +409,7 @@ test('古いコードの無効化だけ失敗 → 新しいコードは渡す・
 });
 
 test('コードを作った後に保存で失敗 → 新しいコードを無効にして回数と在庫を戻す（try_again）', async () => {
-  const { svc, next, stripeApi, redis } = setup();
+  const { svc, next, stripeApi, redis } = setup({ config: OLD3 });
   next(2);
   const pipe = redis.pipeline.bind(redis);
   let failed = false;
@@ -426,6 +456,166 @@ test('始まる前・終わった後 → closed（GET は closed:true）', async
   assert.equal((await spin(svc, A)).status, 200);
   const { svc: svc2 } = setup({ now: T(BASE.end) });
   assert.equal((await spin(svc2, A)).status, 200);
+});
+
+test('延長後の期間: 12/14 23:59:59 は回せる・12/15 00:00:00 は closed', async () => {
+  const open = setup({ now: T('2026-12-14T23:59:59+09:00') });
+  assert.equal((await spin(open.svc, A)).status, 200);
+  assert.equal((await state(open.svc, A)).body.closed, false);
+  const shut = setup({ now: T('2026-12-15T00:00:00+09:00') });
+  assert.deepEqual((await spin(shut.svc, A)).body, { ok: false, error: 'closed' });
+  assert.equal((await state(shut.svc, A)).body.closed, true);
+});
+
+/* ---------- 延長（12/12〜）: 通算 6 回目は 1 位・期限切れのコード・在庫の鍵の版 ---------- */
+test('通算 5 回目までは roll どおり・6 回目（2 日目の 3 回目）は はずれの roll でも 1 位・7 回目以降は kept', async () => {
+  const { svc, next, setNow, redis } = setup({ now: D1 });
+  next(0, 3, 0, 2, 0, 0, 0);
+  const got = [];
+  for (let i = 0; i < 3; i++) got.push((await spin(svc, A)).body);
+  setNow(D2);
+  for (let i = 0; i < 3; i++) got.push((await spin(svc, A)).body);
+  assert.deepEqual(got.map((b) => [b.rank, b.kept]), [[0, false], [3, false], [0, false], [2, false], [0, false], [1, false]]);
+  assert.deepEqual(got[5].replaced, { rank: 2, code: got[3].best.code });
+  assert.match(got[5].best.code, CODE_RE(1));
+  assert.deepEqual(got[5].stock, { 1: 9, 2: 8 });
+  assert.equal(got[5].left, 0);
+  // 返りの形は前と同じ（通算の回数・guarantee は出さない）
+  assert.deepEqual(Object.keys(got[5]).sort(), ['best', 'kept', 'left', 'ok', 'rank', 'replaced', 'stock']);
+  assert.ok(!/total|guarantee|epoch/.test(JSON.stringify(got)));
+  setNow(D3);
+  const r7 = (await spin(svc, A)).body;
+  assert.deepEqual([r7.rank, r7.kept, r7.replaced], [1, true, null]);
+  assert.deepEqual(r7.best, got[5].best);
+  assert.deepEqual(r7.stock, { 1: 9, 2: 8 });
+  assert.equal(redis.data.get('slot:nenmatsu:total:' + A), '7');
+  const g = (await state(svc, A)).body;
+  assert.deepEqual(Object.keys(g).sort(), ['best', 'closed', 'daily', 'end', 'left', 'ok', 'start', 'stock']);
+});
+
+test('6 回目の判定は「通算 6 以上」: 2 位・3 位の roll でも 1 位・guarantee が無い設定では roll どおり', async () => {
+  const { svc, next, setNow } = setup({ now: D1 });
+  next(0, 0, 0, 0, 0, 2);
+  for (let i = 0; i < 3; i++) await spin(svc, A);
+  setNow(D2);
+  await spin(svc, A); await spin(svc, A);
+  assert.equal((await spin(svc, A)).body.rank, 1, '6 回目に 2 位の roll → 1 位');
+  const off = setup({ config: withConfig({ guarantee: null }), now: D1 });
+  for (let i = 0; i < 3; i++) await spin(off.svc, A);
+  off.setNow(D2);
+  const rs = [];
+  for (let i = 0; i < 3; i++) rs.push((await spin(off.svc, A)).body.rank);
+  assert.deepEqual(rs, [0, 0, 0]);
+});
+
+test('通算の回数: 鍵は slot:<c>:total:<player>・寿命は終わり＋7 日・limit／ip_limit／busy では数えない', async () => {
+  const { svc, redis } = setup({ now: D1 });
+  for (let i = 0; i < 3; i++) await spin(svc, A);
+  assert.equal((await spin(svc, A)).body.error, 'limit');
+  assert.equal(redis.data.get('slot:nenmatsu:total:' + A), '3');
+  assert.equal(redis.ttl.get('slot:nenmatsu:total:' + A), Math.ceil((T(BASE.end) + 7 * 86400000 - D1) / 1000));
+  redis.data.set('slot:nenmatsu:ipspins:2026-12-12:203.0.113.50', '9');
+  assert.equal((await spin(svc, P[1], '203.0.113.50')).body.error, 'ip_limit');
+  assert.equal(redis.data.has('slot:nenmatsu:total:' + P[1]), false);
+  redis.data.set('slot:nenmatsu:lock:' + P[2], '1');
+  assert.equal((await spin(svc, P[2])).body.error, 'try_again');
+  assert.equal(redis.data.has('slot:nenmatsu:total:' + P[2]), false);
+});
+
+test('6 回目で Stripe が失敗 → 回数・通算・在庫を戻す → 次の 1 回も 1 位', async () => {
+  const { svc, setNow, stripeApi, redis } = setup({ now: D1 });
+  for (let i = 0; i < 3; i++) await spin(svc, A);
+  setNow(D2);
+  await spin(svc, A); await spin(svc, A);
+  stripeApi.fail = 'create';
+  const orig = console.error;
+  console.error = () => {};
+  let r;
+  try { r = await spin(svc, A); } finally { console.error = orig; }
+  assert.deepEqual(r.body, { ok: false, error: 'try_again' });
+  assert.equal(redis.data.get('slot:nenmatsu:total:' + A), '5');
+  const g = (await state(svc, A)).body;
+  assert.equal(g.left, 1);
+  assert.deepEqual(g.stock, { 1: 10, 2: 9 });
+  stripeApi.fail = null;
+  const ok = (await spin(svc, A)).body;
+  assert.equal(ok.rank, 1);
+  assert.equal(ok.left, 0);
+  assert.deepEqual(ok.stock, { 1: 9, 2: 9 });
+  assert.equal(redis.data.get('slot:nenmatsu:total:' + A), '6');
+});
+
+test('1 位の在庫が 0 のとき、6 回目は 2 位に落ちる', async () => {
+  const { svc, setNow } = setup({ config: withStock(0, 9), now: D1 });
+  for (let i = 0; i < 3; i++) await spin(svc, A);
+  setNow(D2);
+  await spin(svc, A); await spin(svc, A);
+  const r = (await spin(svc, A)).body;
+  assert.equal(r.rank, 2);
+  assert.match(r.best.code, CODE_RE(2));
+  assert.deepEqual(r.stock, { 1: 0, 2: 8 });
+});
+
+test('期限切れのコードを持つ人が同じ等・下の等を引く → 新しいコード（kept にしない・古いコードは無効にしない）', async () => {
+  const { svc, next, redis, stripeApi } = setup({ now: D1 });
+  const OLD_END = T('2026-12-10T23:59:59+09:00'); // 延長前に当てたコードの期限
+  seedBest(redis, P[0], 2, OLD_END, 'promo_old_a');
+  seedBest(redis, P[1], 2, OLD_END, 'promo_old_b');
+  stripeApi.fail = 'update'; // 無効化を呼べば失敗して orphans に積まれる → 積まれないことを見る
+  next(2, 3);
+  const r1 = (await spin(svc, P[0])).body;
+  assert.deepEqual([r1.rank, r1.kept, r1.replaced], [2, false, null]);
+  assert.match(r1.best.code, CODE_RE(2));
+  assert.deepEqual(r1.stock, { 1: 10, 2: 8 });
+  const r2 = (await spin(svc, P[1])).body;
+  assert.deepEqual([r2.rank, r2.kept, r2.replaced], [3, false, null]);
+  assert.match(r2.best.code, CODE_RE(3));
+  assert.deepEqual(stripeApi.requests.map((q) => q.path), ['/v1/promotion_codes', '/v1/promotion_codes']);
+  assert.equal(redis.data.has('slot:nenmatsu:orphans'), false);
+  assert.deepEqual((await state(svc, P[0])).body.best, r1.best);
+  assert.equal(redis.data.get('slot:nenmatsu:best:' + P[1]).get('promo'), 'promo_fake2');
+});
+
+test('期限の境目: expiresAt が今ちょうど → 切れている扱い（新しいコード）・1 ms でも先 → kept', async () => {
+  const { svc, next, redis } = setup({ now: D1 });
+  seedBest(redis, P[0], 3, D1);
+  seedBest(redis, P[1], 3, D1 + 1);
+  next(3, 3);
+  const r1 = (await spin(svc, P[0])).body;
+  assert.deepEqual([r1.rank, r1.kept, r1.replaced], [3, false, null]);
+  assert.match(r1.best.code, CODE_RE(3));
+  const r2 = (await spin(svc, P[1])).body;
+  assert.deepEqual([r2.rank, r2.kept, r2.replaced], [3, true, null]);
+  assert.equal(r2.best.code, 'NENMATSU-3-ZZZZZZ');
+});
+
+test('期限内のコードを持つ人が良い等 → 今までどおり replaced・古いコードを無効に', async () => {
+  const { svc, next, redis, stripeApi } = setup({ now: D1 });
+  seedBest(redis, A, 3, D1 + 3600000, 'promo_live');
+  next(2);
+  const r = (await spin(svc, A)).body;
+  assert.deepEqual(r.replaced, { rank: 3, code: 'NENMATSU-3-ZZZZZZ' });
+  assert.ok(stripeApi.requests.some((q) => q.path === '/v1/promotion_codes/promo_live' && q.form.active === 'false'));
+});
+
+test('在庫の鍵は stock:2（古い stock に 1 位 2 本が残っていても 10 本から始まる・古い鍵は読まない・触らない）', async () => {
+  const { svc, next, redis } = setup({ now: D1 });
+  redis.data.set('slot:nenmatsu:stock', new Map([['1', '2'], ['2', '9']]));
+  assert.deepEqual((await state(svc, A)).body.stock, { 1: 10, 2: 9 });
+  next(1);
+  const r = (await spin(svc, A)).body;
+  assert.equal(r.rank, 1);
+  assert.deepEqual(r.stock, { 1: 9, 2: 9 });
+  assert.deepEqual([...redis.data.get('slot:nenmatsu:stock:2')], [['1', '9'], ['2', '9']]);
+  assert.deepEqual([...redis.data.get('slot:nenmatsu:stock')], [['1', '2'], ['2', '9']]);
+  // epoch 1（書いていない設定）は今の名前のまま
+  const bare = JSON.parse(JSON.stringify(BASE.raw));
+  delete bare.stockEpoch;
+  const one = setup({ config: S.normalizeConfig(bare), now: D1 });
+  one.next(1);
+  await spin(one.svc, A);
+  assert.equal(one.redis.data.get('slot:nenmatsu:stock').get('1'), '9');
+  assert.equal(one.redis.data.has('slot:nenmatsu:stock:1'), false);
 });
 
 test('おかしな player → bad_player・大文字の UUID は小文字にそろえる', async () => {
