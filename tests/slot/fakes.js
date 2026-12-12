@@ -46,19 +46,25 @@ class FakeRedis {
     let used = num(r('GET', K[0]));
     if (used >= Number(A[0])) return ['limit'];
     if (num(r('GET', K[1])) >= Number(A[1])) return ['ip_limit'];
-    for (let i = 6; i + 1 < A.length; i += 2) r('HSETNX', K[2], A[i], A[i + 1]);
+    for (let i = 10; i + 1 < A.length; i += 2) r('HSETNX', K[2], A[i], A[i + 1]);
     used = r('INCR', K[0]);
     r('EXPIRE', K[0], A[2]);
     r('INCR', K[1]);
     r('EXPIRE', K[1], A[2]);
+    const total = r('INCR', K[5]);
+    r('EXPIRE', K[5], A[7]);
     let rank = Number(A[3]);
     const maxRank = Number(A[5]);
+    const gSpin = Number(A[8]);
+    const gRank = Number(A[9]);
+    if (gSpin > 0 && total >= gSpin && (rank === 0 || rank > gRank)) rank = gRank;
     while (rank > 0) {
       const s = r('HGET', K[2], String(rank));
       if (s == null || Number(s) > 0) break;
       rank = rank >= maxRank ? 0 : rank + 1;
     }
-    const held = num(r('HGET', K[3], 'rank'));
+    let held = num(r('HGET', K[3], 'rank'));
+    if (held > 0 && num(r('HGET', K[3], 'expiresAt')) <= Number(A[6])) held = 0;
     let status = 'miss';
     if (rank > 0) {
       if (held > 0 && held <= rank) status = 'kept';
@@ -76,6 +82,7 @@ class FakeRedis {
     const num = (v) => Number(v == null ? 0 : v) || 0;
     if (num(r('GET', K[0])) > 0) r('DECR', K[0]);
     if (num(r('GET', K[1])) > 0) r('DECR', K[1]);
+    if (num(r('GET', K[4])) > 0) r('DECR', K[4]);
     const rank = Number(A[0]);
     if (rank > 0 && r('HEXISTS', K[2], String(rank)) === 1) r('HINCRBY', K[2], String(rank), 1);
     r('DEL', K[3]);
@@ -146,5 +153,6 @@ module.exports = { FakeRedis, FakeStripe };
 
 /*
 Version History
+- ver1.1 (2026-12-12): SPIN_LUA／REFUND_LUA ver1.1 に追従（通算の回数 KEYS[6]・今の時刻・guarantee・在庫の組は ARGV[11..]・期限切れの best は持っていない扱い・戻しで通算も 1 戻す）
 - ver1.0 (2026-12-07): 新規（slot.test.js と dev_server.js で使う）
 */
