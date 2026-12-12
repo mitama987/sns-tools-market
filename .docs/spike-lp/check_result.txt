@@ -7,18 +7,18 @@
   "storeVisible": 0,
   "offVisible": 2,
   "preTexts": [
-   "è³¼å…¥ã™ã‚‹ï¼ˆæº–å‚™ä¸­ï¼‰ ä½¿ã„æ–¹ã‚’è¦‹ã‚‹",
-   "Chrome ã‚¦ã‚§ãƒ–ã‚¹ãƒˆã‚¢ã®å¯©æŸ»ãŒé€šã‚Šã—ã ã„ã€è²©å£²ã‚’å§‹ã‚ã¾ã™",
-   "è²©å£²å‰ Chrome ã‚¦ã‚§ãƒ–ã‚¹ãƒˆã‚¢ã®å¯©æŸ»ãŒé€šã‚Šã—ã ã„ã€è²©å£²ã‚’å§‹ã‚ã¾ã™ã€‚ä½“é¨“ç‰ˆã‚‚ã€å…¬é–‹ã‚’ãŠå¾…ã¡ãã ã•ã„ã€‚",
-   "è³¼å…¥ã™ã‚‹ï¼ˆæº–å‚™ä¸­ï¼‰",
-   "Chrome ã‚¦ã‚§ãƒ–ã‚¹ãƒˆã‚¢ã®å¯©æŸ»ãŒé€šã‚Šã—ã ã„ã€è²©å£²ã‚’å§‹ã‚ã¾ã™"
+   "w“ü‚·‚éi€”õ’†j g‚¢•û‚ğŒ©‚é",
+   "Chrome ƒEƒFƒuƒXƒgƒA‚ÌR¸‚ª’Ê‚è‚µ‚¾‚¢A”Ì”„‚ğn‚ß‚Ü‚·",
+   "”Ì”„‘O Chrome ƒEƒFƒuƒXƒgƒA‚ÌR¸‚ª’Ê‚è‚µ‚¾‚¢A”Ì”„‚ğn‚ß‚Ü‚·B‘ÌŒ±”Å‚àAŒöŠJ‚ğ‚¨‘Ò‚¿‚­‚¾‚³‚¢B",
+   "w“ü‚·‚éi€”õ’†j",
+   "Chrome ƒEƒFƒuƒXƒgƒA‚ÌR¸‚ª’Ê‚è‚µ‚¾‚¢A”Ì”„‚ğn‚ß‚Ü‚·"
   ],
   "robots": "noindex",
-  "h1": "1 é€±é–“ã¶ã‚“ã®äºˆç´„æŠ•ç¨¿ã‚’ã€CSV ã‹ã‚‰ã¾ã¨ã‚ã¦ã€‚",
+  "h1": "1 TŠÔ‚Ô‚ñ‚Ì—\–ñ“Še‚ğACSV ‚©‚ç‚Ü‚Æ‚ß‚ÄB",
   "orphans": [],
   "errors": [],
   "shot": "C:\\Users\\mitam\\Desktop\\work\\_wt\\11_Market_spike-lp\\.docs\\spike-lp\\spike-lp_before_1280.png",
-  "bytes": 854686
+  "bytes": 901439
  },
  "before_390": {
   "status": 200,
@@ -28,56 +28,56 @@
   "storeVisible": 0,
   "offVisible": 2,
   "preTexts": [
-   "è³¼å…¥ã™ã‚‹ï¼ˆæº–å‚™ä¸­ï¼‰ ä½¿ã„æ–¹ã‚’è¦‹ã‚‹",
-   "Chrome ã‚¦ã‚§ãƒ–ã‚¹ãƒˆã‚¢ã®å¯©æŸ»ãŒé€šã‚Šã—ã ã„ã€è²©å£²ã‚’å§‹ã‚ã¾ã™",
-   "è²©å£²å‰ Chrome ã‚¦ã‚§ãƒ–ã‚¹ãƒˆã‚¢ã®å¯©æŸ»ãŒé€šã‚Šã—ã ã„ã€è²©å£²ã‚’å§‹ã‚ã¾ã™ã€‚ä½“é¨“ç‰ˆã‚‚ã€å…¬é–‹ã‚’ãŠå¾…ã¡ãã ã•ã„ã€‚",
-   "è³¼å…¥ã™ã‚‹ï¼ˆæº–å‚™ä¸­ï¼‰",
-   "Chrome ã‚¦ã‚§ãƒ–ã‚¹ãƒˆã‚¢ã®å¯©æŸ»ãŒé€šã‚Šã—ã ã„ã€è²©å£²ã‚’å§‹ã‚ã¾ã™"
+   "w“ü‚·‚éi€”õ’†j g‚¢•û‚ğŒ©‚é",
+   "Chrome ƒEƒFƒuƒXƒgƒA‚ÌR¸‚ª’Ê‚è‚µ‚¾‚¢A”Ì”„‚ğn‚ß‚Ü‚·",
+   "”Ì”„‘O Chrome ƒEƒFƒuƒXƒgƒA‚ÌR¸‚ª’Ê‚è‚µ‚¾‚¢A”Ì”„‚ğn‚ß‚Ü‚·B‘ÌŒ±”Å‚àAŒöŠJ‚ğ‚¨‘Ò‚¿‚­‚¾‚³‚¢B",
+   "w“ü‚·‚éi€”õ’†j",
+   "Chrome ƒEƒFƒuƒXƒgƒA‚ÌR¸‚ª’Ê‚è‚µ‚¾‚¢A”Ì”„‚ğn‚ß‚Ü‚·"
   ],
   "robots": "noindex",
-  "h1": "1 é€±é–“ã¶ã‚“ã®äºˆç´„æŠ•ç¨¿ã‚’ã€CSV ã‹ã‚‰ã¾ã¨ã‚ã¦ã€‚",
+  "h1": "1 TŠÔ‚Ô‚ñ‚Ì—\–ñ“Še‚ğACSV ‚©‚ç‚Ü‚Æ‚ß‚ÄB",
   "orphans": [],
   "errors": [],
   "shot": "C:\\Users\\mitam\\Desktop\\work\\_wt\\11_Market_spike-lp\\.docs\\spike-lp\\spike-lp_before_390.png",
-  "bytes": 655370
+  "bytes": 704971
  },
  "open_1280": {
   "status": 200,
   "sale": "open",
   "overflowX": 0,
   "buyVisible": [
-   "https://stripe-webhook-r260221-01.web.app/api/buy/spike_base?a_src=lp-check%2Fnone&a_lp=%2Fspike%2F&a_first=2026-12-11",
-   "https://stripe-webhook-r260221-01.web.app/api/buy/spike_base?a_src=lp-check%2Fnone&a_lp=%2Fspike%2F&a_first=2026-12-11",
-   "https://stripe-webhook-r260221-01.web.app/api/buy/spike_base?a_src=lp-check%2Fnone&a_lp=%2Fspike%2F&a_first=2026-12-11"
+   "https://stripe-webhook-r260221-01.web.app/api/buy/spike_base?a_src=lp-check%2Fnone&a_lp=%2Fspike%2F&a_first=2026-12-12",
+   "https://stripe-webhook-r260221-01.web.app/api/buy/spike_base?a_src=lp-check%2Fnone&a_lp=%2Fspike%2F&a_first=2026-12-12",
+   "https://stripe-webhook-r260221-01.web.app/api/buy/spike_base?a_src=lp-check%2Fnone&a_lp=%2Fspike%2F&a_first=2026-12-12"
   ],
   "storeVisible": 3,
   "offVisible": 0,
   "preTexts": [],
   "robots": "noindex",
-  "h1": "1 é€±é–“ã¶ã‚“ã®äºˆç´„æŠ•ç¨¿ã‚’ã€CSV ã‹ã‚‰ã¾ã¨ã‚ã¦ã€‚",
+  "h1": "1 TŠÔ‚Ô‚ñ‚Ì—\–ñ“Še‚ğACSV ‚©‚ç‚Ü‚Æ‚ß‚ÄB",
   "orphans": [],
   "errors": [],
   "shot": "C:\\Users\\mitam\\Desktop\\work\\_wt\\11_Market_spike-lp\\.docs\\spike-lp\\spike-lp_open_1280.png",
-  "bytes": 821229
+  "bytes": 879904
  },
  "open_390": {
   "status": 200,
   "sale": "open",
   "overflowX": 0,
   "buyVisible": [
-   "https://stripe-webhook-r260221-01.web.app/api/buy/spike_base?a_src=lp-check%2Fnone&a_lp=%2Fspike%2F&a_first=2026-12-11",
-   "https://stripe-webhook-r260221-01.web.app/api/buy/spike_base?a_src=lp-check%2Fnone&a_lp=%2Fspike%2F&a_first=2026-12-11",
-   "https://stripe-webhook-r260221-01.web.app/api/buy/spike_base?a_src=lp-check%2Fnone&a_lp=%2Fspike%2F&a_first=2026-12-11"
+   "https://stripe-webhook-r260221-01.web.app/api/buy/spike_base?a_src=lp-check%2Fnone&a_lp=%2Fspike%2F&a_first=2026-12-12",
+   "https://stripe-webhook-r260221-01.web.app/api/buy/spike_base?a_src=lp-check%2Fnone&a_lp=%2Fspike%2F&a_first=2026-12-12",
+   "https://stripe-webhook-r260221-01.web.app/api/buy/spike_base?a_src=lp-check%2Fnone&a_lp=%2Fspike%2F&a_first=2026-12-12"
   ],
   "storeVisible": 3,
   "offVisible": 0,
   "preTexts": [],
   "robots": "noindex",
-  "h1": "1 é€±é–“ã¶ã‚“ã®äºˆç´„æŠ•ç¨¿ã‚’ã€CSV ã‹ã‚‰ã¾ã¨ã‚ã¦ã€‚",
+  "h1": "1 TŠÔ‚Ô‚ñ‚Ì—\–ñ“Še‚ğACSV ‚©‚ç‚Ü‚Æ‚ß‚ÄB",
   "orphans": [],
   "errors": [],
   "shot": "C:\\Users\\mitam\\Desktop\\work\\_wt\\11_Market_spike-lp\\.docs\\spike-lp\\spike-lp_open_390.png",
-  "bytes": 625753
+  "bytes": 677536
  }
 }
 OK

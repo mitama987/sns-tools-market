@@ -35,9 +35,11 @@
   .hero .kicker img { width: 28px; height: 28px; border-radius: 6px; }
   .hero h1 { word-break: normal; }
 
-  /* 動く所（動画の置き場）。紹介動画ができたら <img> を YouTube の iframe に替え、aspect-ratio を 16 / 9 にする */
-  .media { margin: 0; border-radius: 10px; overflow: hidden; background: #fff; box-shadow: 0 12px 30px rgba(0,0,0,.35); aspect-ratio: 16 / 10; }
-  .media img, .media iframe { width: 100%; height: 100%; border: 0; display: block; }
+  /* 動く所（動画の置き場）。高さは中身の比率で決まる（絵＝パネルの切り抜きの比率／動画＝16:9）。
+     紹介動画ができたら <img> を YouTube の iframe に替えるだけ（CSS は替えなくてよい） */
+  .media { margin: 0; border-radius: 10px; overflow: hidden; background: #fff; box-shadow: 0 12px 30px rgba(0,0,0,.35); }
+  .media img { width: 100%; height: auto; display: block; }
+  .media iframe { width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; display: block; }
 
   /* 押せない購入ボタン（販売前） */
   .btn.is-off { background: transparent; border: 1px dashed rgba(255,255,255,.5); color: #CFC6B8; cursor: not-allowed; font-weight: 500; }
@@ -107,9 +109,9 @@
 
   <!-- 動く所（動画の置き場）: 紹介動画ができたら、下の <img> を
        <iframe src="https://www.youtube-nocookie.com/embed/<動画ID>?rel=0" title="Spike 紹介動画" loading="lazy" allow="encrypted-media; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-       に差し替え、上の <style> の .media の aspect-ratio を 16 / 9 にする -->
+       に差し替える（.media の CSS が iframe を 16:9 にする） -->
   <figure class="media" id="video">
-    <img src="img/shot-02.webp" width="1280" height="800" alt="Spike の画面: 上から順に、X の予約投稿へ。右のパネルに、行ごとの「予約済み」「待ち」と画像の枚数が出ている" loading="eager">
+    <img src="img/hero-panel.webp" width="760" height="868" alt="Spike のパネル: CSV（bakery-week.csv・5 行）を読み込むと、行ごとに日時・本文・付ける画像が並ぶ" loading="eager">
   </figure>
 </div></div>
 
@@ -244,4 +246,7 @@ Version History
 - ver1.0 (2026-12-11): 新規（見本・本番に出していない）。Chrome 拡張「Spike」の販売ページ。単機能ツールの簡易 LP（fb-like/ など・lp.css）の型。
   販売前／販売中は <html data-sale> の 1 か所で切り替え（いまは before）。動画の置き場はスクショ（img/shot-02.webp）。noindex・ほかのページからはリンクしない。
   文の正本は 29_xsched-ext の .docs/store/STORE_LISTING.md・spike/manual/・spike/privacy/
+- ver1.1 (2026-12-12): 一番上の絵を、Chrome 全体のストア用スクショ（img/shot-02.webp・削除）から、
+  Spike のパネルだけの切り抜き（img/hero-panel.webp・29_xsched-ext の .docs/store/panel/light-1-preview.png の
+  y=572〜1440・下 70px を白へぼかす）に替えた。置き場の .media は比率を固定せず中身に合わせる（iframe は 16:9）
 -->
