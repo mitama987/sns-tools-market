@@ -83,6 +83,31 @@
 .sup-fine{margin:14px auto 0;max-width:640px;text-align:center;font-size:12px;color:var(--ink-3);line-height:1.7}
 @media (max-width:760px){.sup-steps,.sup-cols{grid-template-columns:1fr}.support{padding:52px 0}}
 
+/* ===== 最初にやる 3 つ／よくあるつまずき（2026-12-14） ===== */
+.ib{display:inline-block}
+.first{padding:80px 0;border-top:1px solid var(--line)}
+.first h2{text-wrap:balance}
+.first-list{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:0 0 18px;padding:0;list-style:none;counter-reset:f}
+.first-list li{counter-increment:f;background:#fff;border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:var(--r);padding:18px 18px 16px}
+.first-list li::before{content:counter(f);display:inline-flex;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;align-items:center;justify-content:center;font-size:14px}
+.first-list h3{font-size:16px;margin:10px 0 6px;line-height:1.5}
+.first-list p{font-size:13.5px;color:var(--ink-2);margin:0;line-height:1.75}
+.first-later{max-width:720px;margin:0 auto;text-align:center;font-size:14px;color:var(--ink-2);line-height:1.8}
+.first-later b{color:var(--ink)}
+@media (max-width:760px){.first-list{grid-template-columns:1fr}.first{padding:56px 0}}
+
+.trouble{margin:26px 0 0;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:20px 22px}
+.trouble h3{font-size:15px;margin:0 0 4px}
+.trouble dl{margin:0}
+.trouble .row{display:grid;grid-template-columns:15em 1fr;gap:4px 18px;padding:12px 0;border-top:1px solid var(--line)}
+.trouble .row:first-child{border-top:0}
+.trouble dt{font-weight:700;font-size:14px;color:var(--ink);line-height:1.7}
+.trouble dd{margin:0;font-size:13.5px;color:var(--ink-2);line-height:1.8}
+.trouble-who{margin:14px 0 0;padding:12px 14px;border-radius:var(--r-s);background:#F3EFE4;font-size:13.5px;color:var(--ink-2);line-height:1.8}
+.trouble-who b{color:var(--deep)}
+.trouble-who a{color:var(--deep)}
+@media (max-width:760px){.trouble{padding:16px}.trouble .row{grid-template-columns:1fr}}
+
 .plan-feats li.sup{color:var(--deep);font-weight:700}
 .final-sup{margin-top:14px;font-size:13.5px;color:var(--deep);font-weight:600}
 </style>
@@ -171,6 +196,17 @@
         <li>使いたい X アカウント</li>
         <li>通話できる場所（リンクはお送りします）</li>
       </ul></div>
+    </div>
+    <div class="trouble" id="trouble">
+      <h3>よくあるつまずきと、解き方</h3>
+      <dl>
+        <div class="row"><dt>exe が起動しない</dt><dd>青い画面は「詳細情報」→「実行」で進めます。<br class="br-pc">白い画面（スマート アプリ コントロール）で止まるときは、手順書の手順で進めます。</dd></div>
+        <div class="row"><dt>登録したデータが消えた</dt><dd>ダウンロードや OneDrive のフォルダから起動すると起きます。データは前のフォルダに残っています。C:\XToolsPro3 などの専用フォルダに置き、いつも同じ場所から起動してください。</dd></div>
+        <div class="row"><dt>X のログインが通らない</dt><dd>auth_token を取り直して、保存し直します（数か月で切れます）。X の表示言語は日本語にしてください。</dd></div>
+        <div class="row"><dt>「Chrome を起動できなかった」と出る</dt><dd>Google Chrome を入れて、ツールを起動し直します（Edge では代わりになりません）。</dd></div>
+        <div class="row"><dt>機能に鍵マークが付いたまま</dt><dd>ツールを起動し直し、「設定」→「アドオンを更新」を押します。<br class="br-pc">購入時の Google アカウントでログインしているかも確かめてください。</dd></div>
+      </dl>
+      <p class="trouble-who">解けないときは、チャットで聞いてください。<b><span class="ib">答えるのは、</span><span class="ib">ツールを作った Youパパ本人です。</span></b><br>ほかのつまずきは、<a href="https://xtools-docs-auth.web.app/#troubleshooting" target="_blank" rel="noopener"><span class="nw">手順書の「トラブルシューティング」</span></a>にまとめています。</p>
     </div>
     <p class="sup-voice"><strong><span class="nw">「購入後のケアも万全との事で</span><span class="nw">とても安心出来ます」</span></strong>— P様（ココナラの評価・★5）</p>
     <p class="sup-fine">X の仕様変更やアカウントの状態によって、通話の中で解決できないことがあります。その場合は、チャットで続けて対応します。</p>
@@ -269,6 +305,20 @@
              alt="AI 投稿生成。GPT-4o & Gemini で投稿文を量産。">
       </figure>
     </div>
+  </div>
+</section>
+
+<!-- ============ FIRST 3（2026-12-14） ============ -->
+<section class="first" id="first">
+  <div class="wrap">
+    <p class="eyebrow center">入れた日にやること</p>
+    <h2 class="serif center"><span class="ib">最初にやるのは、</span><span class="ib">この3つだけ。</span></h2>
+    <ol class="first-list">
+      <li><h3>X アカウントを 1 つ登録</h3><p>auth_token を貼って保存。「ログイン確認」で X のホームが開けば完了です。</p></li>
+      <li><h3>投稿文を入れて、定期投稿を開始</h3><p>投稿文を入れ、間隔を決めて開始します。</p></li>
+      <li><h3>「状態」で、投稿されたか確かめる</h3><p>投稿一覧の「状態」を見れば分かります。</p></li>
+    </ol>
+    <p class="first-later">ランダム投稿・AI の投稿づくり・自動フォロー・複数アカウントとプロキシは、<b>慣れてから</b>で大丈夫です。</p>
   </div>
 </section>
 
