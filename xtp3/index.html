@@ -53,6 +53,39 @@
 }
 </script>
 
+
+<style>
+/* ===== 導入サポート（2026-12-13） ===== */
+.nw{white-space:nowrap}
+.pair{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:10px;margin:0 0 22px}
+.pair-card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.pair-card b{display:block;font-size:17px;color:var(--ink);margin:2px 0 4px}
+.pair-card small{display:block;font-size:12.5px;color:var(--ink-3);line-height:1.6}
+.pair-tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;padding:2px 8px;border-radius:99px;background:var(--ink);color:#fff}
+.pair-card.sup{border:2px solid var(--deep)}
+.pair-card.sup .pair-tag{background:var(--deep)}
+.pair-plus{align-self:center;font-size:22px;font-weight:700;color:var(--accent)}
+@media (max-width:560px){.pair{grid-template-columns:1fr;gap:6px}.pair-plus{justify-self:center;line-height:1}}
+
+.support{padding:72px 0;background:#F3EFE4;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.support .lede-c{max-width:640px;margin:0 auto 28px;text-align:center;color:var(--ink-2);line-height:1.9}
+.sup-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:0 0 26px;padding:0;list-style:none}
+.sup-steps li{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.sup-steps .no{display:inline-flex;width:28px;height:28px;border-radius:50%;background:var(--deep);color:#fff;font-weight:700;align-items:center;justify-content:center;font-size:14px}
+.sup-steps h3{font-size:16px;margin:10px 0 6px}
+.sup-steps p{font-size:13.5px;color:var(--ink-2);margin:0;line-height:1.75}
+.sup-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sup-box{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
+.sup-box h3{font-size:15px;margin:0 0 8px}
+.sup-box ul{margin:0;padding-left:1.2em;list-style:disc;font-size:13.5px;line-height:1.9;color:var(--ink-2)}
+.sup-voice{margin:22px auto 0;max-width:640px;text-align:center;font-size:14px;color:var(--ink-2)}
+.sup-voice strong{display:block;font-size:16px;color:var(--ink);margin-bottom:4px}
+.sup-fine{margin:14px auto 0;max-width:640px;text-align:center;font-size:12px;color:var(--ink-3);line-height:1.7}
+@media (max-width:760px){.sup-steps,.sup-cols{grid-template-columns:1fr}.support{padding:52px 0}}
+
+.plan-feats li.sup{color:var(--deep);font-weight:700}
+.final-sup{margin-top:14px;font-size:13.5px;color:var(--deep);font-weight:600}
+</style>
 </head>
 <body>
 <!-- マーケットへ戻る帯（2026-11-01 v2・マーケットのヘッダー左上と同じロゴ） -->
@@ -76,6 +109,7 @@
       <span class="brand-name">ToolsPro3</span>
     </a>
     <nav class="nav-links" aria-label="セクション">
+      <a href="#support">導入サポート</a>
       <a href="#features">機能</a>
       <a href="#pricing">料金</a>
       <a href="#faq">FAQ</a>
@@ -90,9 +124,14 @@
 <section class="hero">
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <p class="eyebrow">プログラミング知識不要！</p>
+      <p class="eyebrow">ツール ＋ 導入サポート</p>
       <h1 class="serif h1-long"><span class="accent">完全放置で反応率アップ！</span><br>初学者でもラクに運用できる<br class="br-pc">最強のX自動化ツール</h1>
       <p class="lede">のべ100人以上のリアルな声を踏まえ、本当に必要な機能だけを開発。シンプルなデザインで、悩まずに直感操作が可能。<br class="br-pc">情報発信やアフィリエイトなど、Xを使用している全ての方にオススメ！</p>
+      <div class="pair">
+        <div class="pair-card"><span class="pair-tag">ツール</span><b>XToolsPro3</b><small>買い切り・API 不要<br>Windows のパソコンで動きます</small></div>
+        <div class="pair-plus" aria-hidden="true">＋</div>
+        <div class="pair-card sup"><span class="pair-tag">導入サポート</span><b>ビデオ通話で一緒に設定</b><small>画面を見ながら 60分<br>最初の投稿が動くまで</small></div>
+      </div>
       <div class="hero-cta">
         <a href="https://stripe-webhook-r260221-01.web.app/api/buy/xtp3_base" class="btn btn-primary" target="_blank" rel="noopener">¥10,000から始める</a>
         <a href="https://note.com/youpapalife/n/n2b0ec123439d" class="btn btn-secondary" target="_blank" rel="noopener">¥0で試してみる</a>
@@ -100,12 +139,41 @@
       <ul class="hero-meta">
         <li>累計 <b>100名以上</b> 導入</li>
         <li>サブスク <b>なし</b></li>
-        <li>サポート <b>無期限</b></li>
+        <li>チャットの質問 <b>無期限</b></li>
       </ul>
     </div>
     <div class="hero-visual">
       <img src="assets/images/feature_map.webp" alt="XToolsPro3の機能マップ" width="1200" height="691" loading="eager">
     </div>
+  </div>
+</section>
+
+<!-- ============ SUPPORT ============ -->
+<section class="support" id="support">
+  <div class="wrap">
+    <p class="eyebrow center">導入サポート</p>
+    <h2 class="serif center"><span class="nw">パソコンが苦手でも、</span><br><span class="nw">動くところまで一緒に。</span></h2>
+    <p class="lede-c">スマホは使えるけれど、パソコンは苦手。<br class="br-pc">AI に聞きながらやってみたけれど、設定で止まってしまった。<br class="br-pc">そんな方のために、ご購入後にビデオ通話で、画面を一緒に見ながら設定します。</p>
+    <ol class="sup-steps">
+      <li><span class="no">1</span><h3>ご購入・日時を選ぶ</h3><p>ご購入後のご案内から、ご都合のよい日時をお知らせください（期限はありません）。</p></li>
+      <li><span class="no">2</span><h3>ビデオ通話で一緒に設定</h3><p>画面を共有して、インストールから最初の投稿の予約まで進めます（60分）。</p></li>
+      <li><span class="no">3</span><h3>そのあとはチャットで</h3><p>使いながら出てきた疑問は、チャットでいつでも聞けます（無期限）。</p></li>
+    </ol>
+    <div class="sup-cols">
+      <div class="sup-box"><h3>通話で一緒にやること</h3><ul>
+        <li>ツールのインストール</li>
+        <li>X アカウントの登録とログイン</li>
+        <li>投稿文の入れ方と、予約の設定</li>
+        <li>プロキシの設定（ご希望の方）</li>
+      </ul></div>
+      <div class="sup-box"><h3>ご用意いただくもの</h3><ul>
+        <li>Windows 10 以降のパソコン<br>（スマホだけでは動きません）</li>
+        <li>使いたい X アカウント</li>
+        <li>通話できる場所（リンクはお送りします）</li>
+      </ul></div>
+    </div>
+    <p class="sup-voice"><strong><span class="nw">「購入後のケアも万全との事で</span><span class="nw">とても安心出来ます」</span></strong>— P様（ココナラの評価・★5）</p>
+    <p class="sup-fine">X の仕様変更やアカウントの状態によって、通話の中で解決できないことがあります。その場合は、チャットで続けて対応します。</p>
   </div>
 </section>
 
@@ -232,7 +300,7 @@
   <div class="wrap">
     <p class="eyebrow center">料金プラン</p>
     <h2 class="serif center">あなたに合う、<br class="sp-only">買い切りプランを。</h2>
-    <p class="center muted">月額・サブスクは一切ありません。一度買えば、ずっと使えます。</p>
+    <p class="center muted">有料プランには、ビデオ通話の導入サポートが付きます。<br class="br-pc">月額・サブスクは一切ありません。一度買えば、ずっと使えます。</p>
 
     <div class="plan-grid">
       <article class="plan">
@@ -244,6 +312,7 @@
           <li>期間制限なし</li>
           <li class="x">AI機能なし</li>
           <li class="x">複数アカウント非対応</li>
+          <li class="x">導入サポートなし</li>
         </ul>
         <a href="https://note.com/youpapalife/n/n2b0ec123439d" class="btn btn-secondary btn-block" target="_blank" rel="noopener">無料で始める</a>
       </article>
@@ -255,6 +324,7 @@
           <p class="plan-price serif">¥10,000<span>〜（一括）</span></p>
         </div>
         <ul class="plan-feats">
+          <li class="sup">導入サポート（ビデオ通話 60分）</li>
           <li>全基本機能 無制限</li>
           <li>アカウント分析・シャドウバンチェック</li>
           <li>複数アカウント対応</li>
@@ -270,6 +340,7 @@
         <p class="plan-name">フル買切り</p>
         <p class="plan-price serif">¥30,000<span>（一括）</span></p>
         <ul class="plan-feats">
+          <li class="sup">導入サポート（ビデオ通話 60分）</li>
           <li>全機能＋全5アドオン同梱</li>
           <li>AIクレジット 1,000pt</li>
           <li>新機能の即時利用</li>
@@ -395,7 +466,8 @@
           <tr><th>AIクレジット</th><td>—</td><td class="hl">1,000pt</td><td>1,000pt</td></tr>
           <tr><th>アドオン</th><td>—</td><td class="hl">1つプレゼント＋追加可</td><td>全5種同梱</td></tr>
           <tr><th>新機能の即時利用</th><td>—</td><td class="hl">基本機能のみ</td><td>○</td></tr>
-          <tr><th>サポート</th><td>—</td><td class="hl">○</td><td>○</td></tr>
+          <tr><th>導入サポート（ビデオ通話）</th><td>—</td><td class="hl">60分</td><td>60分</td></tr>
+          <tr><th>チャットの質問</th><td>—</td><td class="hl">無期限</td><td>無期限</td></tr>
         </tbody>
       </table>
     </div>
@@ -475,7 +547,12 @@
 <section class="faq" id="faq">
   <div class="wrap wrap-narrow">
     <p class="eyebrow center">よくある質問</p>
-    <h2 class="serif center">購入前に、<br class="sp-only">気になる7つ。</h2>
+    <h2 class="serif center">購入前に、<br class="sp-only">気になる8つ。</h2>
+
+    <details class="qa" open>
+      <summary>パソコンが苦手でも使えますか？</summary>
+      <div class="qa-body"><p>はい。有料プランには<b>ビデオ通話の導入サポート</b>が付きます。画面を一緒に見ながら、インストールから最初の投稿の予約まで進めます。Windows のパソコンだけはご用意ください（スマホだけでは動きません）。</p></div>
+    </details>
 
     <details class="qa">
       <summary>Mac PCでも使えますか？</summary>
@@ -519,6 +596,7 @@
       <a href="https://stripe-webhook-r260221-01.web.app/api/buy/xtp3_base" class="btn btn-primary btn-lg" target="_blank" rel="noopener">¥10,000から始める</a>
       <a href="https://stripe-webhook-r260221-01.web.app/api/buy/xtp3_full" class="btn btn-dark btn-lg" target="_blank" rel="noopener">フル装備で買う ¥30,000</a>
     </div>
+    <p class="final-sup">どちらのプランにも、ビデオ通話の導入サポートが付きます。</p>
     <p class="final-note">無料版で試してから決めたい方は <a href="https://note.com/youpapalife/n/n2b0ec123439d" target="_blank" rel="noopener">¥0 で始める →</a></p>
     <p class="final-note"><a href="https://forms.gle/hyrb2QmFnnoU96VR6" target="_blank" rel="noopener">無料版のユーザー登録（Google フォーム）はこちら →</a></p>
   </div>
@@ -536,6 +614,7 @@
 
 <!--
 Version History
+- ver2.8 (2026-12-13): 「ツール＋導入サポート」を前面に。ファーストビューにツールと導入サポートを同じ大きさのカードで並べ、動画の前に「導入サポート」の節（手順 3 つ・通話でやること・用意する物・口コミ 1 件）を新設。有料プラン 2 つの 1 行目・比較表（導入サポート 60分／チャットの質問 無期限）・FAQ の先頭・最後の CTA の下にも記載。サポートはビデオ通話 60分×1 回・有料プランに込み・期限なし（ゆうさん決定）
 - ver2.7 (2026-11-14): head に GA4 タグ（G-ZKGY7RFRGX・?notrack=1 の端末は送らない）＝この LP だけ計測が入っていなかった。末尾のインラインの紹介コード処理をマーケット共通の ../assets/js/ref.js（ver1.1・流入元も付ける）に置き換え。見た目は変更なし
 - ver2.6 (2026-11-01): 元のフッター（XToolsPro3 by Youパパ・note・©）を削除し、マーケット共通フッターだけに（ゆうさん「2 重フッターじゃなくて共通のだけ」）
 - ver2.5 (2026-11-01): フッターの下にマーケット共通フッター（market-footer.js）。かぶるリンク（お問い合わせ・手順書・特商法）は元のフッターから削除
