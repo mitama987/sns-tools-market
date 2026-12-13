@@ -96,17 +96,10 @@
 .first-later b{color:var(--ink)}
 @media (max-width:760px){.first-list{grid-template-columns:1fr}.first{padding:56px 0}}
 
-.trouble{margin:26px 0 0;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:20px 22px}
-.trouble h3{font-size:15px;margin:0 0 4px}
-.trouble dl{margin:0}
-.trouble .row{display:grid;grid-template-columns:15em 1fr;gap:4px 18px;padding:12px 0;border-top:1px solid var(--line)}
-.trouble .row:first-child{border-top:0}
-.trouble dt{font-weight:700;font-size:14px;color:var(--ink);line-height:1.7}
-.trouble dd{margin:0;font-size:13.5px;color:var(--ink-2);line-height:1.8}
-.trouble-who{margin:14px 0 0;padding:12px 14px;border-radius:var(--r-s);background:#F3EFE4;font-size:13.5px;color:var(--ink-2);line-height:1.8}
+.faq-sub{font-size:17px;margin:48px 0 4px}
+.trouble-who{margin:22px 0 0;padding:12px 14px;border-radius:var(--r-s);background:#F3EFE4;font-size:13.5px;color:var(--ink-2);line-height:1.8}
 .trouble-who b{color:var(--deep)}
 .trouble-who a{color:var(--deep)}
-@media (max-width:760px){.trouble{padding:16px}.trouble .row{grid-template-columns:1fr}}
 
 .plan-feats li.sup{color:var(--deep);font-weight:700}
 .final-sup{margin-top:14px;font-size:13.5px;color:var(--deep);font-weight:600}
@@ -196,17 +189,6 @@
         <li>使いたい X アカウント</li>
         <li>通話できる場所（リンクはお送りします）</li>
       </ul></div>
-    </div>
-    <div class="trouble" id="trouble">
-      <h3>よくあるつまずきと、解き方</h3>
-      <dl>
-        <div class="row"><dt>exe が起動しない</dt><dd>青い画面は「詳細情報」→「実行」で進めます。<br class="br-pc">白い画面（スマート アプリ コントロール）で止まるときは、手順書の手順で進めます。</dd></div>
-        <div class="row"><dt>登録したデータが消えた</dt><dd>ダウンロードや OneDrive のフォルダから起動すると起きます。データは前のフォルダに残っています。C:\XToolsPro3 などの専用フォルダに置き、いつも同じ場所から起動してください。</dd></div>
-        <div class="row"><dt>X のログインが通らない</dt><dd>auth_token を取り直して、保存し直します（数か月で切れます）。X の表示言語は日本語にしてください。</dd></div>
-        <div class="row"><dt>「Chrome を起動できなかった」と出る</dt><dd>Google Chrome を入れて、ツールを起動し直します（Edge では代わりになりません）。</dd></div>
-        <div class="row"><dt>機能に鍵マークが付いたまま</dt><dd>ツールを起動し直し、「設定」→「アドオンを更新」を押します。<br class="br-pc">購入時の Google アカウントでログインしているかも確かめてください。</dd></div>
-      </dl>
-      <p class="trouble-who">解けないときは、チャットで聞いてください。<b><span class="ib">答えるのは、</span><span class="ib">ツールを作った Youパパ本人です。</span></b><br>ほかのつまずきは、<a href="https://xtools-docs-auth.web.app/#troubleshooting" target="_blank" rel="noopener"><span class="nw">手順書の「トラブルシューティング」</span></a>にまとめています。</p>
     </div>
     <p class="sup-voice"><strong><span class="nw">「購入後のケアも万全との事で</span><span class="nw">とても安心出来ます」</span></strong>— P様（ココナラの評価・★5）</p>
     <p class="sup-fine">X の仕様変更やアカウントの状態によって、通話の中で解決できないことがあります。その場合は、チャットで続けて対応します。</p>
@@ -633,6 +615,30 @@
       <div class="qa-body"><p>不要です。</p></div>
     </details>
 
+
+    <h3 class="faq-sub" id="trouble">使い始めの、よくあるつまずき</h3>
+    <details class="qa">
+      <summary>exe が起動しません</summary>
+      <div class="qa-body"><p>青い画面は「詳細情報」→「実行」で進めます。白い画面（スマート アプリ コントロール）で止まるときは、手順書の手順で進めます。</p></div>
+    </details>
+    <details class="qa">
+      <summary>登録したデータが消えました</summary>
+      <div class="qa-body"><p>ダウンロードや OneDrive のフォルダから起動すると起きます。データは前のフォルダに残っています。C:\XToolsPro3 などの専用フォルダに置き、いつも同じ場所から起動してください。</p></div>
+    </details>
+    <details class="qa">
+      <summary>X のログインが通りません</summary>
+      <div class="qa-body"><p>auth_token を取り直して、保存し直します（数か月で切れます）。X の表示言語は日本語にしてください。</p></div>
+    </details>
+    <details class="qa">
+      <summary>「Chrome を起動できなかった」と出ます</summary>
+      <div class="qa-body"><p>Google Chrome を入れて、ツールを起動し直します（Edge では代わりになりません）。</p></div>
+    </details>
+    <details class="qa">
+      <summary>機能に鍵マークが付いたままです</summary>
+      <div class="qa-body"><p>ツールを起動し直し、「設定」→「アドオンを更新」を押します。購入時の Google アカウントでログインしているかも確かめてください。</p></div>
+    </details>
+    <p class="trouble-who">解けないときは、チャットで聞いてください。<b><span class="ib">答えるのは、</span><span class="ib">ツールを作った Youパパ本人です。</span></b><br>ほかのつまずきは、<a href="https://xtools-docs-auth.web.app/#troubleshooting" target="_blank" rel="noopener"><span class="nw">手順書の「トラブルシューティング」</span></a>にまとめています。</p>
+
     <p class="faq-more">他にご質問があれば、<a href="https://forms.gle/sDG46hdxTo9E4p4CA" target="_blank" rel="noopener">お問い合わせフォーム</a>からお気軽にどうぞ。</p>
   </div>
 </section>
@@ -664,6 +670,7 @@
 
 <!--
 Version History
+- ver3.1 (2026-12-14): 「よくあるつまずき」5 つを「導入サポート」の節から「よくある質問」の 8 つの下へ移し、開け閉めする Q&A の形に（小見出し「使い始めの、よくあるつまずき」・答える人と手順書へのリンクはその下）。ゆうさん「よくある躓きはQAの方でいいんじゃない？」
 - ver3.0 (2026-12-14): 「主要機能」の下に節「最初にやるのは、この3つだけ。」（専用フォルダに置いて起動・X アカウントを 1 つ登録・投稿を 1 件予約して確かめる／ほかの機能は慣れてから）。「導入サポート」の節に「よくあるつまずきと、解き方」5 つ（FAQ の件数が多い話題から）と、答える人（ツールを作った Youパパ本人）・手順書のトラブルシューティングへのリンクを追加。みおさんの教材の「迷わせない入口」「サポートを中身で見せる」から（ゆうさん OK・案 B）
 - ver2.9 (2026-12-13): ファーストビューの「ツール」カードも「導入サポート」と同じ枠線（2px・濃い緑）に。
 - ver2.8 (2026-12-13): 「ツール＋導入サポート」を前面に。ファーストビューにツールと導入サポートを同じ大きさのカードで並べ、動画の前に「導入サポート」の節（手順 3 つ・通話でやること・用意する物・口コミ 1 件）を新設。有料プラン 2 つの 1 行目・比較表（導入サポート 60分／チャットの質問 無期限）・FAQ の先頭・最後の CTA の下にも記載。サポートはビデオ通話 60分×1 回・有料プランに込み・期限なし（ゆうさん決定）
