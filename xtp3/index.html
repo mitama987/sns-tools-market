@@ -58,11 +58,11 @@
 /* ===== 導入サポート（2026-12-13） ===== */
 .nw{white-space:nowrap}
 .pair{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:10px;margin:0 0 22px}
-.pair-card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.pair-card{background:#fff;border:2px solid var(--deep);border-radius:var(--r);padding:14px 16px}
 .pair-card b{display:block;font-size:17px;color:var(--ink);margin:2px 0 4px}
 .pair-card small{display:block;font-size:12.5px;color:var(--ink-3);line-height:1.6}
 .pair-tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;padding:2px 8px;border-radius:99px;background:var(--ink);color:#fff}
-.pair-card.sup{border:2px solid var(--deep)}
+/* ツールも導入サポートと同じ枠線（2026-12-13 ゆうさん指示） */
 .pair-card.sup .pair-tag{background:var(--deep)}
 .pair-plus{align-self:center;font-size:22px;font-weight:700;color:var(--accent)}
 @media (max-width:560px){.pair{grid-template-columns:1fr;gap:6px}.pair-plus{justify-self:center;line-height:1}}
@@ -614,6 +614,7 @@
 
 <!--
 Version History
+- ver2.9 (2026-12-13): ファーストビューの「ツール」カードも「導入サポート」と同じ枠線（2px・濃い緑）に。
 - ver2.8 (2026-12-13): 「ツール＋導入サポート」を前面に。ファーストビューにツールと導入サポートを同じ大きさのカードで並べ、動画の前に「導入サポート」の節（手順 3 つ・通話でやること・用意する物・口コミ 1 件）を新設。有料プラン 2 つの 1 行目・比較表（導入サポート 60分／チャットの質問 無期限）・FAQ の先頭・最後の CTA の下にも記載。サポートはビデオ通話 60分×1 回・有料プランに込み・期限なし（ゆうさん決定）
 - ver2.7 (2026-11-14): head に GA4 タグ（G-ZKGY7RFRGX・?notrack=1 の端末は送らない）＝この LP だけ計測が入っていなかった。末尾のインラインの紹介コード処理をマーケット共通の ../assets/js/ref.js（ver1.1・流入元も付ける）に置き換え。見た目は変更なし
 - ver2.6 (2026-11-01): 元のフッター（XToolsPro3 by Youパパ・note・©）を削除し、マーケット共通フッターだけに（ゆうさん「2 重フッターじゃなくて共通のだけ」）

@@ -1,5 +1,8 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-13 XTP3 LP: ツールのカードも導入サポートと同じ枠線（branch: `fix/xtp3-pair-border`）
+- `xtp3/index.html` ver2.9: `.pair-card` の枠を 1px の薄い線 → 2px の濃い緑（`var(--deep)`）。`.pair-card.sup` の枠の指定は同じになったので消した（札の色は今のまま＝ツールは黒・サポートは緑）
+
 ## 2026-12-13 機能投票 XTP6 を開いた（branch: `feature/vote-xtp6`）
 - `vote/config/xtp6.json`（新規）: 「XTP6 に欲しい機能」11 件（x01〜x11・連番 1〜11）・3 票・締切 2026-12-20 23:59:59 JST・絵は `/vote/img/xtp6/<id>.webp`
 - `vote/xtp6/index.html` ver1.0（新規）: `vote/ttp2/index.html` の写し。data-product・設定の先読み・題・説明・OGP（og:image は既にある `/thumbs/xtp6.webp`）だけ直した。noindex
