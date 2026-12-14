@@ -33,6 +33,7 @@ GAS の Web アプリは 1 回 2.3〜3.2 秒（302 の転送＋シートの読�
 |---|---|
 | 本番のページ（TTP2） | https://market.youpapatools.com/vote/ttp2/ （noindex・締切 2026-12-13） |
 | 本番のページ（XTP6） | https://market.youpapatools.com/vote/xtp6/ （noindex・11 件・締切 2026-12-20 23:59:59 JST・設定 `vote/config/xtp6.json`） |
+| 本番のページ（XTP3） | https://market.youpapatools.com/vote/xtp3/ （オプチャ XTP3_Free 用）と https://market.youpapatools.com/vote/xtp3paid/ （Slack＝有料の人用）。候補は同じ 6 件・2 票・締切 2026-12-20 23:59:59 JST・絵なし・票は別々に数える（設定 `vote/config/xtp3.json`・`xtp3paid.json`） |
 | API | https://market.youpapatools.com/api/vote （`api/vote.js`・`Cache-Control: no-store`・東京 hnd1） |
 | 設定（候補・締切・票数） | `vote/config/ttp2.json`（ページも API も同じ物を読む）。`test.json`・`test-closed.json` は確かめ用（どこからもリンクしない） |
 | 見本（色の案 3 つ・product test） | `vote/mock/index.html`。手元だけ（`.vercelignore` で本番に出さない） |
@@ -122,3 +123,4 @@ Version History
 - ver2.1 (2026-12-07): 本番入りの確かめた結果・Preview の保護よけと redeploy・「一覧が数より後にならない」の判定（--delay-api）
 - ver2.2 (2026-12-07): 候補の絵（設定の img・カードの上の実画面モック 10 枚・scripts/vote_screens/ で描き直す）。feature/vote-images（main には未マージ）
 - ver2.3 (2026-12-13): XTP6 の投票を開いた（URL の表に XTP6・11 件・締切 12/20）。render.py の --product と絵の元の場所（scripts/vote_screens/<製品>/）・XTP6 の絵の見た目・live_check.py の --once <製品>・新しい製品を開く手順に絵とテストを足した
+- ver2.4 (2026-12-14): XTP3 の新アドオン投票を開いた（xtp3＝オプチャ用・xtp3paid＝Slack の有料の人用・6 件・2 票・締切 12/20・絵なし）。URL の表に XTP3

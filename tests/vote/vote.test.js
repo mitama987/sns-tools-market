@@ -93,6 +93,28 @@ test('xtp6 の候補の絵: 11 件とも /vote/img/xtp6/<id>.webp・1280x720・1
   });
 });
 
+test('xtp3／xtp3paid の設定: 6 件・連番 1〜6・ID は a01〜a06・2 票・締切 12/20・2 つの候補は同じ・絵なし', () => {
+  const a = V.loadConfig(CONFIG_DIR, 'xtp3');
+  const b = V.loadConfig(CONFIG_DIR, 'xtp3paid');
+  assert.ok(a, 'vote/config/xtp3.json');
+  assert.ok(b, 'vote/config/xtp3paid.json');
+  [a, b].forEach((cfg) => {
+    assert.equal(cfg.maxVotes, 2);
+    assert.equal(cfg.deadline, '2026-12-20T23:59:59+09:00');
+    assert.deepEqual(cfg.options.map((o) => o.no), [1, 2, 3, 4, 5, 6]);
+    assert.deepEqual(cfg.options.map((o) => o.id), ['a01', 'a02', 'a03', 'a04', 'a05', 'a06']);
+  });
+  assert.deepEqual(a.options.map((o) => o.title), b.options.map((o) => o.title));
+  ['xtp3', 'xtp3paid'].forEach((p) => {
+    const raw = JSON.parse(fs.readFileSync(path.join(CONFIG_DIR, p + '.json'), 'utf8'));
+    assert.ok(raw.options.every((o) => !o.img), p);
+    const html = fs.readFileSync(path.join(__dirname, '..', '..', 'vote', p, 'index.html'), 'utf8');
+    assert.ok(html.includes('data-product="' + p + '"'), p + ' の data-product');
+    assert.ok(html.includes('/vote/config/' + p + '.json'), p + ' の先読み');
+    assert.ok(!/xtp6/i.test(html.replace(/vote\/xtp6\/index\.html を写し/, '')), p + ' に XTP6 が残っていない');
+  });
+});
+
 test('設定のファイルはどれも形が正しい（製品名＝ファイル名・ID と番号が重ならない）', () => {
   const files = fs.readdirSync(CONFIG_DIR).filter((f) => f.endsWith('.json'));
   assert.ok(files.length >= 3);
@@ -424,4 +446,5 @@ Version History
 - ver2.0 (2026-12-07): 新規。GAS → Vercel Functions＋Upstash Redis に移した API のテスト（設定・状態・投票・同時押し・締切・入力・案・REST のつなぎ）
 - ver2.1 (2026-12-07): ttp2 の候補の絵（10 件・640x360・60KB 未満・元の HTML がある・確かめ用には無い）
 - ver2.2 (2026-12-13): xtp6 の設定（11 件・x01〜x11・3 票・締切 12/20）と xtp6 の絵（11 枚・1280x720・120KB 未満・元の HTML は vote_screens/xtp6/）のテストを 2 本足した
+- ver2.3 (2026-12-14): xtp3（オプチャ用）と xtp3paid（Slack＝有料の人用）の設定とページのテストを 1 本足した（6 件・a01〜a06・2 票・締切 12/20・候補は同じ・絵なし）
 */
