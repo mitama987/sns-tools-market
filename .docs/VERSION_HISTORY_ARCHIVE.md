@@ -1,5 +1,8 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-14 プライバシーポリシー: XTP3 の AI 連携（β）の節（branch: `feature/privacy-xtp3-ai-link`）
+- `privacy/index.html` ver1.2: 「ご購入・お問い合わせについて」の前に h2「XToolsPro3 の AI 連携（β）でお預かりする情報」を足した（3 行）。文面は XTP3 に届けて結果が出るまで中継（Google Firebase）に置き、結果が出たら消す・受け取られなかった文面も期限の 1〜2 日後に自動で消える／垢の表示名・@名・件数は最新の状態だけ（つながるたびに置き換え）・消したいときはお問い合わせ／X のパスワード・Cookie は送らない・AI 用の鍵は XTP3 から取り消せる。事実は 13_xtools-docs-auth `functions-muse/README.md` ver1.4（TTL＝期限＋1 日）で確かめた。改定日 2026-11-14 → 2026-12-14
+
 ## 2026-12-14 XTP3 LP: よくあるつまずきを「よくある質問」へ移した（branch: `feature/xtp3-trouble-to-faq`）
 - `xtp3/index.html` ver3.1: 「導入サポート」の節の `#trouble`（5 つの表）を外し、「よくある質問」の 8 つの下に小見出し `h3.faq-sub#trouble`「使い始めの、よくあるつまずき」＋開け閉めする `details.qa` 5 つにした。答える人と手順書へのリンク（`.trouble-who`）はその下・文は同じ。使わなくなった `.trouble` の箱の CSS を外した。ゆうさん「よくある躓きはQAの方でいいんじゃない？」
 
