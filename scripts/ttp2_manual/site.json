@@ -10,6 +10,7 @@
     { "slug": "scheduled-posts", "group": "投稿する", "title": "予約投稿" },
     { "slug": "tree", "group": "投稿する", "title": "ツリー投稿" },
     { "slug": "bulk-import", "group": "投稿する", "title": "一括取り込み" },
+    { "slug": "ai", "group": "投稿する", "title": "AIで文章を作る" },
     { "slug": "accounts", "group": "管理する", "title": "アカウント・プロキシ" },
     { "slug": "billing", "group": "管理する", "title": "プラン・お支払い" },
     { "slug": "help", "group": "管理する", "title": "困ったとき・お問い合わせ" }
@@ -30,6 +31,7 @@
     "overview": ""
   },
   "version_history": [
-    "ver1.0 (2026-12-05): 初版。9 ページの並び（左メニュー）と、トップに残す古い目印の送り先の表"
+    "ver1.0 (2026-12-05): 初版。9 ページの並び（左メニュー）と、トップに残す古い目印の送り先の表",
+    "ver1.1 (2026-12-14): 「投稿する」に「AIで文章を作る」（ai）を足した（一括取り込みの次）"
   ]
 }

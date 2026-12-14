@@ -24,6 +24,7 @@ NAV_ORDER = [
     "/ttp2/scheduled-posts/",
     "/ttp2/tree/",
     "/ttp2/bulk-import/",
+    "/ttp2/ai/",
     "/ttp2/accounts/",
     "/ttp2/billing/",
     "/ttp2/help/",
@@ -53,7 +54,7 @@ TEXT_MAX = 70
 NOTES_MAX = 2
 
 
-def test_nine_pages_are_built(pages):
+def test_all_pages_are_built(pages):
     assert sorted(pages) == sorted(NAV_ORDER)
     for url, page in pages.items():
         assert page.file.exists(), url
@@ -322,7 +323,7 @@ POST_PAGES = {
 POST_PAGES.update({
     "/ttp2/tree/": (["tree-add.png", "tree-list.png", "tree-resume.png", "tree-unsupported.png"],
                     "/ttp2/bulk-import/"),
-    "/ttp2/bulk-import/": (["bulk-import-tab.png", "bulk-import-preview.png"], "/ttp2/accounts/"),
+    "/ttp2/bulk-import/": (["bulk-import-tab.png", "bulk-import-preview.png"], "/ttp2/ai/"),
 })
 
 
