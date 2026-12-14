@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>6. Amazonの商品ポストを自動で作る（イメージ）</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .big { width: 100%; height: 150px; border-radius: 20px; background: var(--fill); display: flex; align-items: center; justify-content: center; }
+  .big svg { width: 64px; height: 64px; stroke: #94a3b8; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .txt { font-size: 40px; font-weight: 600; line-height: 1.35; }
+  .stack { display: flex; flex-direction: column; gap: 20px; }
+  .in { display: flex; align-items: center; gap: 16px; background: var(--fill); border-radius: 18px; padding: 16px 24px; flex: 1 1 auto; min-width: 0; }
+  .in svg { flex: 0 0 auto; width: 40px; height: 40px; stroke: var(--l2); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+</style>
+</head>
+<body>
+<div class="app">
+<nav class="side"><i></i><i class="on"></i><i></i><i></i><i></i></nav>
+<div class="wrap">
+  <div class="cols">
+  <section class="card">
+    <div class="cell"><div class="in"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><div class="post">イヤホン</div></div></div>
+    <div class="cell"><div class="thumb"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg></div><div class="post">ワイヤレス</div></div>
+    <div class="cell"><div class="thumb"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg></div><div class="post">骨伝導</div></div>
+  </section>
+  <svg class="arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+  <section class="card pad stack">
+    <div class="row"><div class="av">D</div><div class="sub grow fit">@demo_account</div></div>
+    <div class="txt">【PR】【デモ】<br>通勤が静かになる</div>
+    <div class="big"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg></div>
+    <div class="row"><span class="chip">リンクは自分にリプ</span></div>
+  </section>
+  </div>
+</div>
+</div>
+</body>
+<!--
+  Version History
+  ver1.0 (2026-12-14) - 新規。キーワード「イヤホン」で探した商品 → 画像つきの商品ポスト（【PR】・リンクは自分にリプ）。ロゴは使わない
+-->
+</html>

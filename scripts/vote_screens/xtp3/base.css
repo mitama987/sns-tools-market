@@ -1,0 +1,77 @@
+/* 投票ページの「実画面モック」の共通（XTP3 の見た目: パソコンのアプリ・左に紺のサイドバー・白いカード・青のボタン・1280x720 で描く）
+   色は 20_XTP3/static/css/styles.css の :root（--primary-color #3b82f6・--secondary-color #1e293b・--bg-color #f3f4f6・--border-color #e5e7eb）と、画面で使っている Tailwind の色（slate・blue・green・amber・red）を写した。
+   スマホでは幅 322px 前後で見える（1/4）。主な文字 46px 以上・補いの文字 32px 以上・1 枚に置く物は 2〜3 個まで */
+:root {
+  --bg: #f3f4f6;        /* --bg-color */
+  --card: #ffffff;
+  --fill: #f1f5f9;      /* slate-100 */
+  --fg: #1e293b;        /* --text-color（slate-800） */
+  --l2: #64748b;        /* slate-500 */
+  --l3: #cbd5e1;        /* slate-300 */
+  --sep: #e5e7eb;       /* --border-color */
+  --side: #1e293b;      /* --secondary-color（サイドバー） */
+  --pri: #3b82f6;       /* --primary-color（blue-500） */
+  --pri-d: #1d4ed8;     /* blue-700（札の文字） */
+  --pri-t: #dbeafe;     /* blue-100（札の地） */
+  --ok: #16a34a;        /* green-600 */
+  --ok-t: #dcfce7;      /* green-100 */
+  --warn: #b45309;      /* amber-700 */
+  --warn-t: #fef3c7;    /* amber-100 */
+  --bad: #dc2626;       /* red-600 */
+  --bad-t: #fee2e2;     /* red-100 */
+  --shadow: 0 2px 4px rgb(15 23 42 / 0.06), 0 20px 44px -24px rgb(15 23 42 / 0.30), 0 0 0 2px rgb(15 23 42 / 0.06);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1280px; height: 720px; overflow: hidden; }
+body { position: relative; background: var(--bg); color: var(--fg); font-family: "Inter", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", "Meiryo", system-ui, sans-serif; -webkit-font-smoothing: antialiased; line-height: 1.3; font-feature-settings: "palt" 1; }
+
+/* アプリの枠: 左に紺のサイドバー（アイコンだけ）・右が中身 */
+.app { display: flex; height: 100%; }
+.side { flex: 0 0 104px; background: var(--side); display: flex; flex-direction: column; align-items: center; gap: 34px; padding-top: 44px; }
+.side i { display: block; width: 44px; height: 44px; border-radius: 12px; background: #334155; }
+.side i.on { background: var(--pri); }
+.wrap { flex: 1 1 auto; min-width: 0; padding: 40px 52px; display: flex; flex-direction: column; justify-content: center; gap: 24px; }
+.cols { display: flex; align-items: center; gap: 22px; }
+.cols > .card { flex: 1 1 0; min-width: 0; }
+
+/* カード（Tailwind の rounded-xl＋影） */
+.card { background: var(--card); border-radius: 28px; box-shadow: var(--shadow); }
+.pad { padding: 30px 36px; }
+.cell { display: flex; align-items: center; gap: 22px; padding: 22px 36px; }
+.cell + .cell { border-top: 2px solid var(--sep); }
+
+/* 文字 */
+.h { font-size: 48px; font-weight: 700; letter-spacing: .01em; }
+.sub { font-size: 34px; font-weight: 500; color: var(--l2); }
+.lbl { font-size: 34px; font-weight: 700; color: var(--l2); }
+.post { flex: 1 1 auto; min-width: 0; font-size: 40px; font-weight: 500; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fit { white-space: nowrap; }
+.pri { color: var(--pri); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* 部品 */
+.row { display: flex; align-items: center; gap: 22px; }
+.grow { flex: 1 1 auto; min-width: 0; }
+.av { flex: 0 0 auto; width: 76px; height: 76px; border-radius: 50%; background: var(--pri); color: #fff; font-weight: 800; font-size: 38px; display: flex; align-items: center; justify-content: center; }
+.av.gray { background: #94a3b8; }
+.av.dark { background: var(--side); }
+.ico { flex: 0 0 auto; width: 80px; height: 80px; border-radius: 20px; background: var(--pri-t); display: flex; align-items: center; justify-content: center; }
+.ico svg { width: 46px; height: 46px; stroke: var(--pri); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.btn { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 14px; background: var(--pri); color: #fff; border-radius: 18px; padding: 18px 34px; font-size: 38px; font-weight: 700; white-space: nowrap; }
+.btn svg { width: 40px; height: 40px; stroke: #fff; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.btn.bad { background: var(--bad); }
+.chip { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; padding: 8px 24px; font-size: 32px; font-weight: 700; white-space: nowrap; background: var(--pri-t); color: var(--pri-d); }
+.chip svg { width: 34px; height: 34px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.chip.ok { background: var(--ok-t); color: var(--ok); }
+.chip.warn { background: var(--warn-t); color: var(--warn); }
+.chip.bad { background: var(--bad-t); color: var(--bad); }
+.chip.gray { background: var(--fill); color: var(--l2); }
+.arrow { flex: 0 0 auto; width: 56px; height: 56px; stroke: var(--l3); fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.thumb { flex: 0 0 auto; width: 96px; height: 96px; border-radius: 18px; background: var(--fill); display: flex; align-items: center; justify-content: center; }
+.thumb svg { width: 50px; height: 50px; stroke: #94a3b8; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.rank { flex: 0 0 auto; width: 64px; font-size: 40px; font-weight: 800; color: var(--pri); text-align: center; }
+
+/*
+Version History
+- ver1.0 (2026-12-14): 新規。XTP3 の見た目（紺のサイドバー・白いカード・青のボタン）。色は 20_XTP3 の styles.css の :root と Tailwind の slate／blue
+*/

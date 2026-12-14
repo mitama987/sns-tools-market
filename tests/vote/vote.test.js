@@ -93,7 +93,7 @@ test('xtp6 の候補の絵: 11 件とも /vote/img/xtp6/<id>.webp・1280x720・1
   });
 });
 
-test('xtp3／xtp3paid の設定: 6 件・連番 1〜6・ID は a01〜a06・2 票・締切 12/20・2 つの候補は同じ・絵なし', () => {
+test('xtp3／xtp3paid の設定: 6 件・連番 1〜6・ID は a01〜a06・2 票・締切 12/20・2 つの候補は同じ・絵は 2 つで共用（/vote/img/xtp3/）', () => {
   const a = V.loadConfig(CONFIG_DIR, 'xtp3');
   const b = V.loadConfig(CONFIG_DIR, 'xtp3paid');
   assert.ok(a, 'vote/config/xtp3.json');
@@ -107,7 +107,14 @@ test('xtp3／xtp3paid の設定: 6 件・連番 1〜6・ID は a01〜a06・2 票
   assert.deepEqual(a.options.map((o) => o.title), b.options.map((o) => o.title));
   ['xtp3', 'xtp3paid'].forEach((p) => {
     const raw = JSON.parse(fs.readFileSync(path.join(CONFIG_DIR, p + '.json'), 'utf8'));
-    assert.ok(raw.options.every((o) => !o.img), p);
+    const root = path.join(__dirname, '..', '..');
+    raw.options.forEach((o) => {
+      assert.equal(o.img, '/vote/img/xtp3/' + o.id + '.webp', p + ' ' + o.id);
+      const buf = fs.readFileSync(path.join(root, o.img));
+      assert.ok(buf.length < 120000, o.id + ' ' + buf.length + ' B');
+      assert.deepEqual(webpSize(buf), { w: 1280, h: 720 }, o.id);
+      assert.ok(fs.existsSync(path.join(root, 'scripts', 'vote_screens', 'xtp3', o.id + '.html')), o.id + ' の元の HTML');
+    });
     const html = fs.readFileSync(path.join(__dirname, '..', '..', 'vote', p, 'index.html'), 'utf8');
     assert.ok(html.includes('data-product="' + p + '"'), p + ' の data-product');
     assert.ok(html.includes('/vote/config/' + p + '.json'), p + ' の先読み');
@@ -447,4 +454,5 @@ Version History
 - ver2.1 (2026-12-07): ttp2 の候補の絵（10 件・640x360・60KB 未満・元の HTML がある・確かめ用には無い）
 - ver2.2 (2026-12-13): xtp6 の設定（11 件・x01〜x11・3 票・締切 12/20）と xtp6 の絵（11 枚・1280x720・120KB 未満・元の HTML は vote_screens/xtp6/）のテストを 2 本足した
 - ver2.3 (2026-12-14): xtp3（オプチャ用）と xtp3paid（Slack＝有料の人用）の設定とページのテストを 1 本足した（6 件・a01〜a06・2 票・締切 12/20・候補は同じ・絵なし）
+- ver2.4 (2026-12-14): xtp3／xtp3paid に絵（/vote/img/xtp3/a01〜a06.webp・2 つで共用・1280x720・120KB 未満・元の HTML は vote_screens/xtp3/）のテストを足した
 */
