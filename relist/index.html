@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<!--
+  ★ 販売の切り替えは、すぐ下の <html> の data-sale の 1 か所だけ。
+    data-sale="before" … 準備中（購入ボタンは押せない・「新しい版が出たら販売を始めます」・ストアへのリンクも出さない）
+    data-sale="open"   … 販売中（購入ボタン＝/api/buy/relist_base・「まず無料で 3 回試す」＝Chrome ウェブストア）
+  　中身は .pre-sale（準備中だけ出す）と .on-sale（販売中だけ出す）の 2 つを並べて書き、CSS で片方を隠している。
+  ★ 色は <html> の data-tone の 1 か所（gray／navy／kaki）。色の変数は <style> の「色の案」の所だけ。
+  ★ 見本だけの物（色の案と販売の状態の切り替えの帯）は「▼ 見本だけ」から「▲ 見本だけ ここまで」の 3 か所。公開の前に 3 か所とも消す
+    （消しても data-tone と data-sale の値どおりに出る）。
+-->
+<html lang="ja" data-sale="before" data-tone="gray">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>メルカリ再出品｜出品の出し直しを、打ち直さずに｜Youパパツールマーケット</title>
+<meta name="description" content="Chrome 拡張「メルカリ再出品」— 自分の商品ページのボタンから、写真・商品名・説明・カテゴリー・配送・価格をそのまま新しい出品の画面に入れます。「出品する」はご自身で。買い切り ¥3,000（税込）・PC 3 台まで・お試しは通算 3 回。">
+<link rel="canonical" href="https://market.youpapatools.com/relist/">
+<meta property="og:site_name" content="Youパパツールマーケット">
+<meta property="og:title" content="メルカリ再出品｜出品の出し直しを、打ち直さずに。">
+<meta property="og:description" content="自分の商品ページのボタンから、写真と中身をそのまま新しい出品の画面に入れる Chrome 拡張。買い切り ¥3,000（税込）・お試しは通算 3 回。">
+<meta property="og:type" content="product">
+<meta property="og:url" content="https://market.youpapatools.com/relist/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZKGY7RFRGX"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-ZKGY7RFRGX');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"メルカリ再出品","url":"https://market.youpapatools.com/relist/","applicationCategory":"BusinessApplication","operatingSystem":"Google Chrome","description":"自分の商品ページのボタンから、写真・商品名・説明・カテゴリー・配送・価格をそのまま新しい出品の画面に入れる Chrome 拡張。買い切り ¥3,000（税込）・PC 3 台まで・お試しは通算 3 回。","offers":{"@type":"Offer","price":"3000","priceCurrency":"JPY","url":"https://market.youpapatools.com/relist/"},"publisher":{"@type":"Person","name":"Youパパ"}}
+</script>
+<style>
+  /* ── 色の案（1 案 = 地・文字・線・押すボタン・番号の色）。どれを使うかは <html data-tone> ── */
+  :root, html[data-tone="gray"] {
+    --bg: #F3F3F1; --surface: #FFFFFF; --ink: #1E1E21; --sub: #55555C; --line: #DCDCD8; --soft: #ECECE9;
+    --hero-bg: #FFFFFF; --hero-ink: #1E1E21; --hero-sub: #55555C; --hero-line: #B9B9B4;
+    --accent: #1E1E21; --accent-ink: #FFFFFF; --accent-hover: #3A3A40;
+    --mark: #1E1E21; --link: #1E1E21;
+  }
+  html[data-tone="navy"] {
+    --bg: #F0F3F7; --surface: #FFFFFF; --ink: #172030; --sub: #4A5568; --line: #D6DDE7; --soft: #E6ECF4;
+    --hero-bg: #FFFFFF; --hero-ink: #172030; --hero-sub: #4A5568; --hero-line: #A9B6C8;
+    --accent: #23467C; --accent-ink: #FFFFFF; --accent-hover: #1A365F;
+    --mark: #23467C; --link: #23467C;
+  }
+  html[data-tone="kaki"] {
+    --bg: #F2EDE3; --surface: #FFFFFF; --ink: #1F1B16; --sub: #5A4E42; --line: #E3DACB; --soft: #FAF7F2;
+    --hero-bg: #1F1B16; --hero-ink: #FFFFFF; --hero-sub: #E5DED3; --hero-line: rgba(255,255,255,.4);
+    --accent: #C2533C; --accent-ink: #FFFFFF; --accent-hover: #A8432F;
+    --mark: #C2533C; --link: #1B7670;
+  }
+  /* 色の案によらない物（注意の箱・サイトの帯） */
+  :root { --warn-bg: #FFF5E1; --warn-line: #E9CB8E; --warn-ink: #6B4A12; --walnut: #1F1B16; }
+
+  /* 販売の出し分け（切り替えは <html data-sale> の 1 か所） */
+  html[data-sale="before"] .on-sale { display: none !important; }
+  html[data-sale="open"] .pre-sale { display: none !important; }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif;
+    font-size: 16px; line-height: 1.85; letter-spacing: .04em; -webkit-font-smoothing: antialiased;
+  }
+  .num { font-family: "Figtree", "Zen Kaku Gothic New", sans-serif; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+  p, li, dd, td, th, summary { word-break: auto-phrase; text-wrap: pretty; }
+  .ph { display: inline-block; }
+  .bal { text-wrap: balance; }
+  .nw { white-space: nowrap; }
+  a { color: var(--link); text-underline-offset: 3px; }
+  img { max-width: 100%; height: auto; display: block; }
+  :focus-visible { outline: 2px solid var(--mark); outline-offset: 3px; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+  /* サイトの帯（マーケット共通・色の案によらない） */
+  .top { background: var(--walnut); color: #fff; }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 56px; }
+  .top a { color: #fff; text-decoration: none; font-size: 14px; }
+  .top .brand { font-weight: 700; font-size: 15px; }
+  .top .back { opacity: .85; white-space: nowrap; }
+
+  /* 一番上 */
+  .hero { background: var(--hero-bg); color: var(--hero-ink); border-bottom: 1px solid var(--line); }
+  .hero .wrap { display: grid; gap: 32px; padding-top: 32px; padding-bottom: 48px; }
+  @media (min-width: 880px) { .hero .wrap { grid-template-columns: minmax(0, 1fr) 372px; gap: 64px; align-items: center; padding-top: 64px; padding-bottom: 72px; } }
+  .kicker { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 14px; font-weight: 700; color: var(--hero-sub); }
+  .kicker .logo { width: 28px; height: 28px; border-radius: 7px; background: #26262B; display: grid; place-items: center; flex: none; }
+  .kicker .logo svg { width: 17px; height: 17px; }
+  .hero h1 { font-size: 30px; line-height: 1.4; margin: 12px 0 16px; letter-spacing: .02em; font-weight: 700; }
+  @media (min-width: 880px) { .hero h1 { font-size: 44px; line-height: 1.35; } }
+  .lead { color: var(--hero-sub); margin: 0 0 20px; max-width: 34em; }
+  .facts { list-style: none; margin: 0 0 24px; padding: 0; display: grid; gap: 6px; }
+  .facts li { position: relative; padding-left: 26px; font-size: 15px; }
+  .facts li::before { content: ""; position: absolute; left: 3px; top: .55em; width: 11px; height: 6px; border-left: 2px solid var(--mark); border-bottom: 2px solid var(--mark); transform: rotate(-45deg); }
+  html[data-tone="kaki"] .facts li::before { border-color: #E8A87C; }
+  .price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0 0 16px; }
+  .price .yen { font-size: 40px; font-weight: 700; line-height: 1.2; }
+  .price .yen small { font-size: 15px; font-weight: 700; margin-left: 2px; font-family: "Zen Kaku Gothic New", sans-serif; }
+  .price .terms { font-size: 14px; color: var(--hero-sub); }
+  .btns { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 28px; border-radius: 8px; background: var(--accent); border: 1px solid var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 17px; text-decoration: none; letter-spacing: .06em; }
+  .btn:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn.line { background: transparent; color: var(--hero-ink); border-color: var(--hero-line); font-size: 15px; min-height: 48px; font-weight: 700; }
+  .btn.line:hover { background: rgba(127,127,127,.08); }
+  .btn.off { background: transparent; border: 1px dashed var(--hero-line); color: var(--hero-sub); cursor: not-allowed; font-weight: 700; }
+  .btn.off:hover { background: transparent; }
+  .status { display: flex; gap: 10px; align-items: baseline; margin: 14px 0 0; font-size: 14px; color: var(--hero-sub); }
+  .status::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #D99A2B; transform: translateY(-1px); }
+  .safe { margin: 20px 0 0; font-size: 13px; color: var(--hero-sub); }
+  .hero-shot { justify-self: center; width: 100%; max-width: 372px; margin: 0; }
+  .hero-shot img { border-radius: 14px; border: 1px solid var(--line); }
+  html[data-tone="kaki"] .hero-shot img { border-color: transparent; }
+
+  /* 区切り */
+  main > section { padding: 64px 0; }
+  main > section + section { border-top: 1px solid var(--line); }
+  @media (min-width: 880px) { main > section { padding: 88px 0; } }
+  h2 { font-size: 24px; line-height: 1.45; margin: 0 0 8px; display: flex; gap: 14px; align-items: baseline; letter-spacing: .03em; }
+  @media (min-width: 880px) { h2 { font-size: 28px; } }
+  h2 .no { flex: none; font-size: 14px; font-weight: 700; color: var(--mark); border: 1.5px solid var(--mark); border-radius: 6px; padding: 0 7px; line-height: 1.6; transform: translateY(-3px); }
+  .sec-lead { margin: 0 0 28px; color: var(--sub); max-width: 40em; }
+
+  /* 01 くらべる表 */
+  .cmp { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: 15px; }
+  .cmp th, .cmp td { padding: 14px 16px; text-align: left; vertical-align: top; border-top: 1px solid var(--line); }
+  .cmp thead th { border-top: 0; background: var(--soft); font-size: 14px; }
+  .cmp tbody th { width: 26%; font-weight: 700; }
+  .cmp td.us { font-weight: 700; }
+  .cmp td.us::before { content: ""; display: inline-block; width: 10px; height: 5px; margin-right: 10px; border-left: 2px solid var(--mark); border-bottom: 2px solid var(--mark); transform: rotate(-45deg) translateY(-4px); }
+  .cmp .who { color: var(--sub); font-weight: 700; }
+  @media (max-width: 639px) {
+    .cmp thead { display: none; }
+    .cmp, .cmp tbody, .cmp tr, .cmp th, .cmp td { display: block; width: auto; }
+    .cmp tbody tr { padding: 14px 16px; border-top: 1px solid var(--line); }
+    .cmp tbody tr:first-child { border-top: 0; }
+    .cmp tbody th, .cmp td { padding: 0; border: 0; }
+    .cmp tbody th { margin-bottom: 4px; width: auto; }
+    .cmp td::before { content: attr(data-label) "："; color: var(--sub); font-weight: 400; }
+    .cmp td.us::before { content: attr(data-label) "："; display: inline; width: auto; height: auto; margin: 0; border: 0; transform: none; }
+    .cmp td + td { margin-top: 2px; }
+  }
+
+  /* 02 流れ */
+  .flow { list-style: none; margin: 0; padding: 0; display: grid; gap: 40px; }
+  @media (min-width: 880px) { .flow { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; } }
+  .flow-head { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .flow-no { width: 34px; height: 34px; border-radius: 50%; background: var(--mark); color: #fff; display: grid; place-items: center; font-size: 16px; font-weight: 700; flex: none; }
+  .flow h3 { margin: 0; font-size: 19px; letter-spacing: .04em; }
+  .flow p { margin: 0 0 16px; font-size: 15px; }
+  .flow img { width: 100%; max-width: 372px; border-radius: 12px; border: 1px solid var(--line); }
+  .after-flow { margin: 28px 0 0; font-size: 15px; color: var(--sub); }
+  .video { margin: 48px 0 0; }
+  .video-play { position: relative; display: block; width: 100%; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #EEEEF0; cursor: pointer; }
+  .video-play img { width: 100%; aspect-ratio: 1280 / 721; }
+  .video-play .vlabel { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 10px; padding: 12px 22px 12px 16px; border-radius: 999px; background: rgba(20,20,22,.86); color: #fff; font: 700 16px/1.4 "Zen Kaku Gothic New", sans-serif; letter-spacing: .04em; white-space: nowrap; }
+  .video-play .vlabel svg { width: 26px; height: 26px; flex: none; }
+  .video-play:hover .vlabel { background: rgba(20,20,22,.96); }
+  .video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; background: #000; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 20px 0 0; font-size: 15px; }
+
+  /* 03 注意 */
+  .notes { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 10px; padding: 20px 22px; }
+  .notes ul { margin: 0; padding-left: 1.3em; }
+  .notes li { margin: 6px 0; }
+  .notes li::marker { color: var(--warn-ink); }
+  .notes b { font-weight: 700; }
+
+  /* 04 値段 */
+  .pricing { display: grid; gap: 24px; }
+  @media (min-width: 880px) { .pricing { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 32px; align-items: start; } }
+  .tag { background: var(--surface); border: 2px solid var(--mark); border-radius: 12px; padding: 22px 22px 20px; }
+  .tag .label { font-size: 14px; font-weight: 700; color: var(--mark); margin: 0; }
+  .tag .yen { font-size: 48px; font-weight: 700; line-height: 1.2; margin: 2px 0 2px; }
+  .tag .yen small { font-size: 16px; font-family: "Zen Kaku Gothic New", sans-serif; }
+  .tag .sub { margin: 0 0 16px; font-size: 14px; color: var(--sub); }
+  .plan { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .plan li { background: var(--soft); border-radius: 8px; padding: 12px 14px; font-size: 15px; }
+  .plan b { display: block; }
+  .howbuy { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
+  .howbuy h3 { margin: 0 0 10px; font-size: 18px; }
+  ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+  ol.steps li { counter-increment: s; position: relative; padding: 10px 0 10px 44px; border-bottom: 1px solid var(--line); font-size: 15px; }
+  ol.steps li:last-child { border-bottom: 0; }
+  ol.steps li::before { content: counter(s); position: absolute; left: 0; top: 11px; width: 30px; height: 30px; border-radius: 50%; background: var(--soft); color: var(--ink); font: 700 15px/30px "Figtree", sans-serif; text-align: center; }
+  .buy { margin-top: 18px; }
+  .buy .btn { width: 100%; }
+  @media (min-width: 520px) { .buy .btn { width: auto; } }
+  .buy .btn.line { color: var(--ink); border-color: var(--line); }
+  .buy .btn.off { border-color: var(--sub); color: var(--sub); }
+  .buy .status { color: var(--sub); }
+
+  /* 05 よくある質問 */
+  .faq { border-top: 1px solid var(--line); }
+  .faq details { border-bottom: 1px solid var(--line); }
+  .faq summary { cursor: pointer; list-style: none; padding: 16px 32px 16px 0; font-weight: 700; position: relative; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: ""; position: absolute; right: 6px; top: 24px; width: 8px; height: 8px; border-right: 2px solid var(--sub); border-bottom: 2px solid var(--sub); transform: rotate(45deg); transition: transform .15s; }
+  .faq details[open] summary::after { transform: rotate(-135deg); top: 28px; }
+  .faq details p { margin: 0 0 18px; color: var(--sub); }
+
+  /* 06 くわしく */
+  .more { margin: 0; padding-left: 1.2em; }
+  .more li { margin: 6px 0; }
+</style>
+<!-- ▼ 見本だけ（1/3）: 切り替えの帯の見た目。公開の前に、この <style> を消す -->
+<style id="mock-css">
+  .mock-bar { background: repeating-linear-gradient(-45deg, #FFF3C4 0 14px, #FFEDB0 14px 28px); border-bottom: 2px dashed #B8860B; color: #3B2F0B; font-size: 13px; }
+  .mock-in { max-width: 1080px; margin: 0 auto; padding: 10px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+  .mock-tag { font-weight: 700; background: #3B2F0B; color: #FFF3C4; border-radius: 4px; padding: 0 8px; }
+  .mock-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .mock-group > span { font-weight: 700; margin-right: 2px; }
+  .mock-group button { min-height: 36px; padding: 0 12px; border: 1px solid #8A6A1A; border-radius: 6px; background: #FFFDF5; color: #3B2F0B; font: inherit; cursor: pointer; }
+  .mock-group button[aria-pressed="true"] { background: #3B2F0B; border-color: #3B2F0B; color: #FFF3C4; font-weight: 700; }
+  .mock-in small { flex-basis: 100%; font-size: 12px; }
+</style>
+<!-- ▲ 見本だけ（1/3）ここまで -->
+</head>
+<body id="top">
+<header class="top"><div class="wrap">
+  <a class="brand" href="../">Youパパツールマーケット</a>
+  <a class="back" href="../#tools">← ツール一覧</a>
+</div></header>
+
+<!-- ▼ 見本だけ（2/3）: 色の案と販売の状態の切り替えの帯。公開の前に、この <div> を消す -->
+<div class="mock-bar" id="mock-bar" role="region" aria-label="見本のための切り替え"><div class="mock-in">
+  <span class="mock-tag">見本</span>
+  <div class="mock-group" role="group" aria-label="色の案"><span>色の案</span>
+    <button type="button" data-mock-tone="gray" aria-pressed="true">グレー</button>
+    <button type="button" data-mock-tone="navy" aria-pressed="false">紺</button>
+    <button type="button" data-mock-tone="kaki" aria-pressed="false">柿色</button>
+  </div>
+  <div class="mock-group" role="group" aria-label="販売の状態"><span>販売</span>
+    <button type="button" data-mock-sale="before" aria-pressed="true">準備中</button>
+    <button type="button" data-mock-sale="open" aria-pressed="false">買える</button>
+  </div>
+  <small>この帯は、見本で見比べるための切り替えです。公開の前に外します（ページの中身は変わりません）</small>
+</div></div>
+<!-- ▲ 見本だけ（2/3）ここまで -->
+
+<div class="hero"><div class="wrap">
+  <div>
+    <p class="kicker"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20v-4h-4"/></svg></span>Chrome 拡張「メルカリ再出品」</p>
+    <h1 class="bal"><span class="ph">出品の</span><span class="ph">出し直しを、</span><span class="ph">打ち直さずに。</span></h1>
+    <p class="lead">自分の商品ページのボタンから、写真・商品名・説明・カテゴリー・配送・価格をそのまま、新しい出品の画面に入れる Chrome 拡張です。</p>
+    <ul class="facts">
+      <li>「出品する」と古い商品の削除は、ご自身で押します</li>
+      <li>お試しは通算 3 回まで無料（登録なし）</li>
+      <li>パソコンの Google Chrome で使います</li>
+    </ul>
+    <div class="price"><span class="yen num">¥3,000<small>（税込）</small></span><span class="terms">買い切り・月額なし・<span class="nw">PC 3 台まで</span></span></div>
+
+    <div class="btns pre-sale">
+      <span class="btn off" role="button" aria-disabled="true">購入する（準備中）</span>
+      <a class="btn line" href="#flow">流れを見る</a>
+    </div>
+    <p class="status pre-sale"><span><span class="ph">準備中です。</span><span class="ph">Chrome ウェブストアに</span><span class="ph">新しい版が出たら、</span><span class="ph">販売を始めます</span></span></p>
+
+    <div class="btns on-sale">
+      <a class="btn" href="https://stripe-webhook-r260221-01.web.app/api/buy/relist_base">購入する</a>
+      <a class="btn line" href="https://chromewebstore.google.com/detail/abldlgoickchbmpalalamfjmmpdlcdei">まず無料で 3 回試す</a>
+    </div>
+
+    <p class="safe">メルカリの運営会社とは関係のないツールです ／ 作った本人が販売・サポート</p>
+  </div>
+  <figure class="hero-shot">
+    <img src="img/panel-start.webp" width="744" height="942" alt="自分の商品ページに出る「メルカリ再出品」のパネル: 商品名と値段の下に［同じ内容で出し直す］のボタン、いちばん下に「お試し あと 3 回」と［無制限で使う］［ライセンスキーを入れる］" loading="eager">
+  </figure>
+</div></div>
+
+<main>
+  <section id="easy"><div class="wrap">
+    <h2><span class="no num">01</span><span class="bal"><span class="ph">何が楽になるか</span></span></h2>
+    <p class="sec-lead">出し直しは、同じ中身で新しく出品して、古い商品を消すことです。手でやると、写真を含む 13 項目を入れ直すところから始まります。</p>
+    <table class="cmp">
+      <thead><tr><th scope="col"></th><th scope="col">手で出し直す</th><th scope="col">メルカリ再出品</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">写真</th><td data-label="手"><span class="ph">保存して、</span><span class="ph">同じ順番で付け直す</span></td><td class="us" data-label="拡張">元の順番のまま入れる</td></tr>
+        <tr><th scope="row">商品名・説明・カテゴリー・配送・価格など</th><td data-label="手">1 つずつ打ち直す・選び直す</td><td class="us" data-label="拡張">控えから、全部入れる</td></tr>
+        <tr><th scope="row">古い商品</th><td data-label="手">自分で探して、消す</td><td class="us" data-label="拡張">一時停止しておき、新しい商品を確かめてから、消すか残すかを選ぶ</td></tr>
+        <tr><th scope="row">値段を変えて出す</th><td data-label="手">入れ直すときに変える</td><td class="us" data-label="拡張">出品画面で変えてよい。あとで変えた所だけ見せる</td></tr>
+        <tr><th scope="row">「出品する」</th><td data-label="手">自分で押す</td><td data-label="拡張"><span class="who">自分で押す（拡張は押しません）</span></td></tr>
+      </tbody>
+    </table>
+  </div></section>
+
+  <section id="flow"><div class="wrap">
+    <h2><span class="no num">02</span><span class="bal"><span class="ph">3 段の流れ</span></span></h2>
+    <p class="sec-lead">パネルの上の「控え・入力・確かめて削除」の 3 段で進みます。</p>
+    <ol class="flow">
+      <li>
+        <div class="flow-head"><span class="flow-no num">1</span><h3>控え</h3></div>
+        <p>自分の商品ページで［同じ内容で出し直す］を押すと、写真を含む 13 項目の控えを取り、このパソコンのダウンロードに保存します。</p>
+        <img src="img/step-1.webp" width="744" height="1042" loading="lazy" alt="パネルの 1 段目「控え」: 「控えを取りました 13 項目・写真 4 枚」と、写真・商品名・商品の説明・カテゴリーなどの行に ✓">
+      </li>
+      <li>
+        <div class="flow-head"><span class="flow-no num">2</span><h3>入力</h3></div>
+        <p>空の出品画面に全部入れてから、古い商品を一時停止します。中身を見て、「出品する」はご自身で押します。</p>
+        <img src="img/step-2.webp" width="744" height="1042" loading="lazy" alt="パネルの 2 段目「入力」: 「出品画面に入れました 13 項目・写真 4 枚」「古い商品は一時停止中です。中身を見て、出品画面の『出品する』を押してください」">
+      </li>
+      <li>
+        <div class="flow-head"><span class="flow-no num">3</span><h3>確かめて削除</h3></div>
+        <p>新しい商品を控えと照らし合わせます。古い商品は<span class="ph">「削除する」か</span><span class="ph">「一時停止のまま残す」を、</span>ご自身で選びます。</p>
+        <img src="img/step-3.webp" width="744" height="1042" loading="lazy" alt="パネルの 3 段目「確かめて削除」: 「出品画面で変えた所 販売価格: ¥1,200 → ¥1,000」と、［古い商品を削除する］［古い商品は一時停止のまま残す］">
+      </li>
+    </ol>
+    <p class="after-flow">途中でやめたときは、古い商品を再開すれば元どおりです。</p>
+
+    <div class="video" id="video">
+      <button type="button" class="video-play" data-yt="HCcgKhfqr-w" aria-label="紹介動画を再生する（1 分 20 秒・YouTube）">
+        <img src="img/video-poster.webp" width="1280" height="721" loading="lazy" alt="">
+        <span class="vlabel"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="#fff"/><path d="M10.5 8.2v9.6l7.6-4.8z" fill="#141416"/></svg>動画で見る（1 分 20 秒）</span>
+      </button>
+      <noscript><p class="links"><a href="https://www.youtube.com/watch?v=HCcgKhfqr-w">紹介動画を YouTube で見る</a></p></noscript>
+    </div>
+    <p class="links"><a href="manual/">くわしい使い方（手引き） ›</a></p>
+  </div></section>
+
+  <section id="notes"><div class="wrap">
+    <h2><span class="no num">03</span><span class="bal"><span class="ph">できない事と</span><span class="ph">注意</span></span></h2>
+    <p class="sec-lead">買う前に読んでください。</p>
+    <div class="notes">
+      <ul>
+        <li><b>個人の不用品の出品向けです。</b>事業者（個人事業主を含む）の方は使えません（サイトの利用規約で、事業者は別のサービスを使う決まりのため）</li>
+        <li>サイトの運営による利用制限などについて、保証はできません。サイトの決まりを守ってお使いください</li>
+        <li>出し直すと、いいね・コメントは新しい商品に引き継げません</li>
+        <li>メルカリの運営会社とは関係のないツールです</li>
+        <li>「出品する」は、ご自身で押します。古い商品の削除も、ご自身がボタンを押した時だけ行います</li>
+        <li>1 回に 1 商品だけです。予約や、まとめて出し直す機能はありません</li>
+        <li>パソコン（デスクトップ版）の Google Chrome で使います。スマホでは使えません</li>
+        <li>サイトの画面が変わると、動かなくなることがあります</li>
+      </ul>
+    </div>
+  </div></section>
+
+  <section id="price"><div class="wrap">
+    <h2><span class="no num">04</span><span class="bal"><span class="ph">値段と</span><span class="ph">買い方</span></span></h2>
+    <p class="sec-lead"><span class="ph">お試しで 3 回使ってから、</span><span class="ph">続けるか決められます。</span></p>
+    <div class="pricing">
+      <div class="tag">
+        <p class="label">買い切り</p>
+        <p class="yen num">¥3,000<small>（税込）</small></p>
+        <p class="sub">月額なし・<span class="nw">PC 3 台まで</span></p>
+        <ul class="plan">
+          <li><b>お試し（無料）</b>ライセンスキーなしで、通算<span class="nw"> 3 回</span>まで使えます。<span class="ph">数えるのは、</span><span class="ph">新しい商品が出た</span><span class="ph">出し直しだけです</span><br>（控えを取っただけ・途中でやめた回は数えません）</li>
+          <li><b>ライセンスキー</b>回数の制限がなくなります。<span class="nw">1 つ</span>のキーで<span class="nw"> PC 3 台</span>まで。つながらない時も、最後に確かめてから<span class="nw"> 14 日</span>は使えます</li>
+        </ul>
+      </div>
+      <div class="howbuy">
+        <h3>買ってから使うまで</h3>
+        <ol class="steps">
+          <li>購入（決済は Stripe）。ライセンスキーがメールで届きます<span class="ph">（銀行振込は入金確認後）</span></li>
+          <li>Chrome ウェブストアから<span class="ph">「メルカリ再出品」を</span><span class="ph">Chrome に追加</span></li>
+          <li>ご自分の出品中の商品ページを開くと、パネルが出ます</li>
+          <li>パネルのいちばん下の［ライセンスキーを入れる］で、キーを貼り付けて［確定］</li>
+        </ol>
+        <div class="buy">
+          <div class="btns pre-sale"><span class="btn off" role="button" aria-disabled="true">購入する（準備中）</span></div>
+          <p class="status pre-sale"><span><span class="ph">準備中です。</span><span class="ph">Chrome ウェブストアに</span><span class="ph">新しい版が出たら、</span><span class="ph">販売を始めます</span></span></p>
+          <div class="btns on-sale">
+            <a class="btn" href="https://stripe-webhook-r260221-01.web.app/api/buy/relist_base">購入する</a>
+            <a class="btn line" href="https://chromewebstore.google.com/detail/abldlgoickchbmpalalamfjmmpdlcdei">まず無料で 3 回試す</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div></section>
+
+  <section id="faq"><div class="wrap">
+    <h2><span class="no num">05</span><span class="bal"><span class="ph">よくある質問</span></span></h2>
+    <div class="faq">
+      <details><summary>買う前に試せますか？</summary><p>ライセンスキーなしで、通算 3 回まで使えます（1 日ごとではありません）。数えるのは、新しい商品が出た出し直しだけです。控えを取っただけの回・途中でやめた回は数えません。</p></details>
+      <details><summary>月額はかかりますか？</summary><p>かかりません。¥3,000（税込）の買い切りです。</p></details>
+      <details><summary>出し直すと、どうなりますか？</summary><p>同じ写真と中身の商品が、新しい出品として並びます。いいね・コメントは引き継げません。売れるかどうかのお約束はできません。</p></details>
+      <details><summary>古い商品は、いつ消えますか？</summary><p>出品画面に入れ終わると、古い商品を一時停止にします（このあいだは、だれも買えません）。新しい商品を確かめたあと、「削除する」か「一時停止のまま残す」をご自身で選びます。押すまでは消えません。</p></details>
+      <details><summary>スマホで使えますか？</summary><p>使えません。パソコン（デスクトップ版）の Google Chrome に入れる拡張です。</p></details>
+      <details><summary>何台のパソコンで使えますか？</summary><p>1 つのキーで、3 台まで使えます。30 日使っていないパソコンは、自動で外れます。</p></details>
+      <details><summary>お店や副業の出品にも使えますか？</summary><p>使えません。個人の不用品の出品向けです。事業者（個人事業主を含む）の方は使えません。</p></details>
+      <details><summary>商品の情報を外へ送りますか？</summary><p>送りません。商品の情報と写真は、お使いのパソコンの中にだけ残します。外へ送るのは、ライセンスキーを入れた時と 7 日に 1 回の確かめ（キー・端末の番号・拡張の版）だけで、お試しの間は何も送りません。</p></details>
+      <details><summary>領収書や返金は？</summary><p>領収書は、Stripe（決済代行）から届くメールをお使いください。返金は<a href="https://xtools-docs-auth.web.app/tokushoho.html">特定商取引法に基づく表記</a>のとおりで、デジタルコンテンツのため、お支払い済みの料金は原則として返金しません。</p></details>
+      <details><summary>使い方が分からないときは？</summary><p><a href="manual/">手引き</a>をご覧ください。解決しないときは、<a href="https://forms.gle/sDG46hdxTo9E4p4CA">お問い合わせフォーム</a>からご連絡ください。</p></details>
+    </div>
+  </div></section>
+
+  <section id="more"><div class="wrap">
+    <h2><span class="no num">06</span><span class="bal"><span class="ph">くわしく</span></span></h2>
+    <ul class="more">
+      <li><a href="manual/">メルカリ再出品の使い方（手引き）</a></li>
+      <li><a href="privacy/">メルカリ再出品 プライバシーポリシー</a></li>
+      <li><a href="https://xtools-docs-auth.web.app/tokushoho.html">特定商取引法に基づく表記</a></li>
+      <li><a href="https://forms.gle/sDG46hdxTo9E4p4CA">お問い合わせフォーム</a></li>
+    </ul>
+  </div></section>
+</main>
+
+<div data-mk-footer></div>
+<script src="../assets/js/market-footer.js?v=20261101d"></script>
+<script src="../assets/js/ref.js?v=20261114"></script>
+<script>
+  // 紹介動画: 押した時だけ YouTube を読み込む（開いただけでは YouTube に通信しない）
+  (function () {
+    var b = document.querySelector('.video-play');
+    if (!b) return;
+    b.addEventListener('click', function () {
+      var f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + b.dataset.yt + '?autoplay=1&rel=0';
+      f.title = 'メルカリ再出品 紹介動画';
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; web-share';
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      f.allowFullscreen = true;
+      b.replaceWith(f);
+    });
+  })();
+</script>
+<!-- ▼ 見本だけ（3/3）: 切り替えの帯の動き（?tone=navy&sale=open でも替わる）。公開の前に、この <script> を消す -->
+<script id="mock-js">
+  (function () {
+    var root = document.documentElement;
+    var KEYS = { tone: 'relist-lp-mock-tone', sale: 'relist-lp-mock-sale' };
+    var groups = { tone: ['gray', 'navy', 'kaki'], sale: ['before', 'open'] };
+    function set(kind, value) {
+      if (groups[kind].indexOf(value) < 0) return;
+      root.dataset[kind] = value;
+      document.querySelectorAll('[data-mock-' + kind + ']').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b.getAttribute('data-mock-' + kind) === value));
+      });
+      try { localStorage.setItem(KEYS[kind], value); } catch (e) {}
+    }
+    var q = new URLSearchParams(location.search);
+    ['tone', 'sale'].forEach(function (kind) {
+      document.querySelectorAll('[data-mock-' + kind + ']').forEach(function (b) {
+        b.addEventListener('click', function () { set(kind, b.getAttribute('data-mock-' + kind)); });
+      });
+      var saved = null;
+      try { saved = localStorage.getItem(KEYS[kind]); } catch (e) {}
+      set(kind, q.get(kind) || saved || root.dataset[kind]);
+    });
+  })();
+</script>
+<!-- ▲ 見本だけ（3/3）ここまで -->
+</body>
+</html>
+<!--
+Version History
+- ver1.0 (2026-12-16): 新規（見本・本番に出していない）。Chrome 拡張「メルカリ再出品」の販売ページ。
+  準備中／販売中は <html data-sale> の 1 か所で切り替え（今は before）。色の案 3 つ（グレー・紺・柿色）は <html data-tone> と見本だけの帯。
+  絵は拡張の本物の描き方で撮ったパネル（.docs/relist-lp/make_imgs.mjs → shoot_imgs.py）。紹介動画は押した時だけ YouTube を読み込む。
+  文の正本は 60_furima-relist の .docs/STORE_LISTING.md・.docs/stage4-license.md・src/core/license.ts・src/content/panelView.ts と、
+  12_stripe-webhook の .docs/relist-license.md 5 章（購入メールの 3 手順）
+-->

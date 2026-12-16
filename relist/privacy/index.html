@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>プライバシーポリシー（Chrome 拡張「再出品」）｜Youパパツールマーケット</title>
-<meta name="description" content="Chrome 拡張「再出品」が読む情報・保存する場所・外へ送らないことについて。">
+<title>プライバシーポリシー（Chrome 拡張「メルカリ再出品」）｜Youパパツールマーケット</title>
+<meta name="description" content="Chrome 拡張「メルカリ再出品」が読む情報・パソコンの中に残すもの・外へ送る情報（版 0.2.0 からのライセンスの確かめだけ）について。">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://market.youpapatools.com/relist/privacy/">
 <link rel="icon" href="../../favicon.ico" sizes="any">
@@ -18,6 +18,7 @@
   .policy h1 { font-size: 24px; margin: 0 0 6px; }
   .policy .lead { color: #5A4E42; margin: 0 0 20px; }
   .policy h2 { font-size: 18px; }
+  .policy p { margin: 0 0 8px; }
   .policy ul { margin: 0; padding-left: 1.2em; }
   .policy li { margin: 4px 0; }
   .policy dl { margin: 0; font-size: 14px; }
@@ -26,17 +27,20 @@
   .policy dd { margin: 2px 0 0; }
   .policy a { color: #1B7670; }
   .policy .date { color: #6B6258; font-size: 13px; margin-top: 18px; }
+  .policy, .policy * { overflow-wrap: anywhere; }
+  .policy .ph { display: inline-block; }
+  .policy p, .policy li, .policy dd { word-break: auto-phrase; text-wrap: pretty; }
 </style>
 </head>
 <body id="top">
 <header class="top"><div class="wrap">
   <a class="brand" href="../../">Youパパツールマーケット</a>
-  <a class="back" href="../../">← ツール一覧</a>
+  <a class="back" href="../">← メルカリ再出品</a>
 </div></header>
 
 <main class="wrap policy">
-  <h1>プライバシーポリシー（Chrome 拡張「再出品」）</h1>
-  <p class="lead">「再出品」は、フリマの出品を同じ内容で出し直す手伝いをする Chrome 拡張です。読んだ商品の情報は、お使いのパソコンの中にだけ残します。販売者（Youパパツールマーケット）のサーバーや第三者へは送りません。</p>
+  <h1>プライバシーポリシー（Chrome 拡張「メルカリ再出品」）</h1>
+  <p class="lead">「メルカリ再出品」は、フリマの出品を同じ内容で出し直す手伝いをする Chrome 拡張です。読んだ商品の情報は、お使いのパソコンの中にだけ残し、外へは送りません。外へ送るのは、版 0.2.0 からの、ライセンスキーを入れているときの確かめだけで、送り先は販売者（Youパパツールマーケット）のサーバーだけです。</p>
 
   <section class="card">
     <h2>読む情報と使い道</h2>
@@ -45,18 +49,45 @@
       <dd>写真・商品名・説明・カテゴリー・商品の状態・配送の設定・価格など。出品画面に同じ内容を入れるためと、出品のあとに新しい商品と控えを照らし合わせるためだけに使います。</dd>
       <dt>出品した商品の一覧の商品 ID</dt>
       <dd>出品のボタンを押したあとに、新しく増えた商品を見つけるためだけに使います。</dd>
-      <dt>集めないもの</dt>
-      <dd>お名前・住所・メールアドレス・パスワード・支払いの情報・閲覧の履歴は読みません。アクセス解析や広告の計測も入れていません。</dd>
+    </dl>
+    <p class="date">上のどれも、パソコンの外（販売者や第三者）へは送りません。</p>
+  </section>
+
+  <section class="card">
+    <h2>集めないもの</h2>
+    <p>お名前・住所・メールアドレス・パスワード・支払いの情報・閲覧の履歴は読みません。アクセス解析や広告の計測も入れていません。ライセンスの確かめでも、メールアドレスは送りません。</p>
+  </section>
+
+  <section class="card">
+    <h2>外へ送る情報<span class="ph">（ライセンスの確かめだけ）</span></h2>
+    <p>版 0.1.2 まで（お試しの回数とライセンスキーの無い版）は、外へ何も送りません。版 0.2.0 からは、次のときだけ送ります。</p>
+    <dl>
+      <dt>送り先</dt>
+      <dd>販売者のサーバー（Google の Firebase で動かしています）。</dd>
+      <dt>送るもの</dt>
+      <dd>ライセンスキー・端末を見分ける番号（拡張が作るランダムな番号で、パソコンの特徴からは作りません）・拡張の版。この 3 つだけで、商品の情報は送りません。Cookie も付けません。</dd>
+      <dt>いつ</dt>
+      <dd>ライセンスキーを入れたとき。その後は 7 日に 1 回ほど、ご自身の商品のページでパネルを開いたときや、出し直しを始めるときに確かめ直します。キーを入れていないお試しの間は、何も送りません。</dd>
+      <dt>サーバーに残るもの</dt>
+      <dd>ライセンスキーごとの端末の番号（3 台まで）・それぞれを最初に確かめた時刻と最後に確かめた時刻・拡張の版。確かめの結果（通ったか・断ったか）の記録。使い道は「1 つのキーを 3 台まで使えるかの確かめ」と「返金・取り消しの反映」だけです。</dd>
+      <dt>通信の記録</dt>
+      <dd>サーバーの会社（Google）の仕組みにより、IP アドレスを含む通信の記録（アクセスログ）が残ることがあります。</dd>
     </dl>
   </section>
 
   <section class="card">
-    <h2>保存する場所</h2>
+    <h2>パソコンの中に残るもの・消し方</h2>
     <ul>
-      <li>控え（商品の中身と写真）は、パソコンの「ダウンロード」フォルダの中に zip で保存します。</li>
+      <li>控え（商品の中身と写真）は、パソコンの「ダウンロード」フォルダの中に<span class="ph"> zip で保存します。</span></li>
       <li>出し直しの途中の状態と履歴は、Chrome の拡張機能の保存領域（このパソコンの中）に残します。</li>
-      <li>どちらも、拡張を削除する・ダウンロードのファイルを消すと消えます。</li>
+      <li>版 0.2.0 からは、同じ保存領域に、ライセンスキー・端末の番号・最後に確かめた時刻と結果・お試しで使った回数も残します。</li>
+      <li>パネルの［外す］で、ライセンスキーが消えます（端末の番号は残ります）。拡張を削除すると、保存領域のものはすべて消えます。ダウンロードの控えは、ファイルを消すと消えます。</li>
     </ul>
+  </section>
+
+  <section class="card">
+    <h2>第三者への提供</h2>
+    <p>読んだ情報・残した情報を、第三者に売ることも、渡すことも、広告に使うこともしません。</p>
   </section>
 
   <section class="card">
@@ -64,7 +95,7 @@
     <dl>
       <dt>jp.mercari.com</dt><dd>ご自身の商品ページと写真を読み、出品画面に中身を入れるため。</dd>
       <dt>ダウンロード（downloads）</dt><dd>控えの zip をダウンロードフォルダに保存するため。</dd>
-      <dt>保存（storage・unlimitedStorage）</dt><dd>途中の状態・履歴・写真の控えをパソコンの中に残すため。</dd>
+      <dt>保存（storage・unlimitedStorage）</dt><dd>途中の状態・履歴・写真の控え（版 0.2.0 からはライセンスキーとお試しの回数も）をパソコンの中に残すため。</dd>
     </dl>
     <p class="date">「出品する」の操作は拡張からは行いません。古い商品の削除は、ご自身がパネルのボタンを押したときだけ行います。</p>
   </section>
@@ -76,7 +107,7 @@
       <li>販売者の情報は <a href="https://xtools-docs-auth.web.app/tokushoho.html" target="_blank" rel="noopener">特定商取引法に基づく表記</a> をご覧ください。</li>
       <li>このページの内容を変えるときは、このページで知らせます。</li>
     </ul>
-    <p class="date">制定: 2026 年 12 月 8 日／改定: 2026 年 12 月 10 日</p>
+    <p class="date">制定: 2026 年 12 月 8 日／改定: 2026 年 12 月 10 日・2026 年 12 月 16 日（製品名を「メルカリ再出品」に・版 0.2.0 からのライセンスの確かめを追記）</p>
   </section>
 </main>
 
@@ -86,6 +117,12 @@
 </html>
 <!--
 Version History
+- ver1.2 (2026-12-16): 改定案（見本・本番に出していない）。製品名を「メルカリ再出品」に。「集めないもの」を独立させ、「外へ送る情報（ライセンスの確かめだけ）」を足した（spike/privacy/ と同じ書き方）。
+  0.1.2 までは何も送らない・0.2.0 からはキーを入れた時と 7 日に 1 回ほどの確かめで { key, deviceId, version } だけ・お試しの間は送らない・商品の情報は送らない。
+  事実の出どころ: 60_furima-relist の src/background/license.ts（fetch は POST・credentials omit・送る本文は verifyBody）・src/core/license.ts（7 日・14 日・1 時間）・
+  src/background/handlers.ts（始める前の refresh）・src/content/main.ts（始める前の画面だけ relist:license-get）と、12_stripe-webhook の feature/relist-license の
+  billing/licenseRoute.js・licenseCore.js（relistLicenses/{ユーザーID} に gen・devices{端末の番号: firstSeenMs・lastSeenMs・version}・updatedAtMs、ログは userId と結果）。
+  パソコンの中に残るものに relist.license・relist.trial、権限の理由の storage に同じ物。改定日は公開の日に合わせて直す
 - ver1.1 (2026-12-10): 拡張 0.1.2 に合わせて「拡張が使う権限」から tabs と static.mercdn.net を消した（どちらも求めなくなった）
 - ver1.0 (2026-12-08): 新規。Chrome 拡張「再出品」のストア申請用（読む情報・保存する場所・外へ送らない・権限の理由）
 -->
