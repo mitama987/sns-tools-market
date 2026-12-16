@@ -3,6 +3,10 @@
 ## 2026-12-16 XTP3 の新アドオン投票: 締切を 12/31 に（branch: `feature/vote-xtp3-deadline`）
 - `vote/config/xtp3.json`・`xtp3paid.json`: 締切 2026-12-20 → 2026-12-31 23:59:59 JST（告知が 12/21 になったため・票は 0）。XTP6 は 12/20 のまま
 
+## 2026-12-16 メルカリ再出品の販売ページを公開（branch: `feature/relist-lp`）
+- `relist/index.html` ver1.1: 色は柿色・販売中（ゆうさん決定）・見本だけの帯を消した。手引き `relist/manual/`・プライバシーポリシー改定も一緒に公開
+- ストアの版が 0.1.2（キーの欄なし・回数の制限なし・名前「再出品」）の間の案内を、販売ページ（`.ver-note`）・手引きの頭・購入完了ページ（13）に入れた。**0.2.0 がストアに出たら 3 か所とも消す**
+
 ## 2026-12-14 プライバシーポリシー: XTP3 の AI 連携（β）の節（branch: `feature/privacy-xtp3-ai-link`）
 - `privacy/index.html` ver1.2: 「ご購入・お問い合わせについて」の前に h2「XToolsPro3 の AI 連携（β）でお預かりする情報」を足した（3 行）。文面は XTP3 に届けて結果が出るまで中継（Google Firebase）に置き、結果が出たら消す・受け取られなかった文面も期限の 1〜2 日後に自動で消える／垢の表示名・@名・件数は最新の状態だけ（つながるたびに置き換え）・消したいときはお問い合わせ／X のパスワード・Cookie は送らない・AI 用の鍵は XTP3 から取り消せる。事実は 13_xtools-docs-auth `functions-muse/README.md` ver1.4（TTL＝期限＋1 日）で確かめた。改定日 2026-11-14 → 2026-12-14
 
@@ -412,3 +416,12 @@ Chrome実機での再現・APIバイセクトにより、公開時検証の仕�
 - spike/index.html ver1.3: できることの下見・画像の列（「素材」→「画像」）・使い方の 2 手目（［フォルダを選ぶ］）・CSV の見本の列名・買ってから使うまでの 4 手目・絵の alt を 0.9.2 に。履歴の「いまは before」の古い書き方を直した。レイアウト・見出し・値段・色は変えていない
 - spike/img/: hero-panel.webp（760×868・.docs/store/panel/light-1-preview.png の y=104〜972・下 70px を白へぼかす）・shot-01.webp／shot-03.webp（1280×800・.docs/store/shots/01・03.png）・og.jpg（1200×630・.docs/spike-lp/og.html を make_spike_og.py で撮り直し）。src と og:image・JSON-LD の image に ?v=092
 - .docs/spike-lp/: check_spike_lp.py の結果（OK）と販売ページの撮り直し 4 枚・手引きの 1280／390 の撮影（spike-manual_1280.jpg・spike-manual_390.jpg）
+
+## 2026-12-16 メルカリ再出品の販売ページ・手引き・プライバシーポリシーの見本（feature/relist-lp・main には未マージ・未 push）
+- relist/index.html ver1.0（新規）: 個人の不用品を出品する人向け。ファーストビュー（一言・3 つの安心材料・¥3,000（税込）買い切り・PC 3 台まで・購入）→ 01 何が楽になるか（手でやる時との比較表）→ 02 3 段の流れ（控え・入力・確かめて削除の実画面＋動画は押した時だけ youtube-nocookie を読む）→ 03 できない事と注意（個人の不用品向け・事業者（個人事業主を含む）は使えない／利用制限などは保証できない／いいね・コメントは引き継げない／運営会社とは関係ない／「出品する」と古い商品の削除はご自身）→ 04 値段と買い方 → 05 よくある質問 → 06 くわしく。購入ボタンはファーストビューと値段の 2 か所だけ
+- 販売の状態は `<html data-sale="before">`（準備中・押せない・ストアへのリンクも出さない）→ `open`（購入 relist_base とストア）の 1 か所で替える。色は `data-tone="gray|navy|kaki"`。見本だけの帯（#mock-css・#mock-bar・#mock-js の 3 か所・?tone=&sale= も読む）は公開の前に消す
+- relist/manual/index.html ver1.0（新規）: 追加 → 出し直す → お試し（3 回）→ ライセンスキーを入れる（パネルの文と同じ）→ PC を替えた時 → うまくいかない時（断りの文ごと・幅の狭い画面では表を縦に積む）→ 問い合わせ。購入メール（12_stripe-webhook の products/relist.js）の 3 手と同じ順
+- relist/privacy/index.html ver1.2: 製品名を「メルカリ再出品」に。版 0.1.2 までは外へ何も送らない・0.2.0 からはキーを入れた時と約 7 日ごとにキー・端末番号・拡張の版だけを販売者のサーバー（Firebase）へ・お試しの間は送らない・商品の情報は送らない、を書いた（60_furima-relist の src/background/license.ts と 12_stripe-webhook の /api/relist/license/verify で確かめた）。改定日 2026-12-16（公開の日に合わせて直す）
+- relist/img/: パネルの絵 10 枚（WebP）は 60_furima-relist の本物の描画コード（renderPanel・BASE_CSS・PANEL_CSS）から .docs/relist-lp/make_imgs.mjs → shoot_imgs.py で撮った。キーは例（RLS-A00123-…）
+- .docs/relist-lp/check_relist_pages.py: 色 3 × 状態 2 × 幅 3（360・390・1280）・手引き・ポリシー・購入完了（13 の public）を確かめて撮る。結果 OK（32 画面・はみ出し 0・1〜2 字の行 0・エラー 0・入れない語 0・リンク切れ 0・未公開 2 件は手元のファイルで確認）。スクショは ClaudeCompany の outputs/99_ops/2026-12-16_relist-lp/
+- 枝の push で Vercel のプレビューが作られるため push していない

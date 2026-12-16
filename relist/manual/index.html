@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>メルカリ再出品の使い方</title>
+<meta name="description" content="Chrome 拡張「メルカリ再出品」の使い方。追加・出し直しの手順・お試し・ライセンスキーの入れ方・PC を替えた時・うまくいかない時・問い合わせ。">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://market.youpapatools.com/relist/manual/">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/lp.css?v=20261031">
+<style>
+  .policy { padding-top: 28px; padding-bottom: 40px; }
+  .policy .card + .card { margin-top: 14px; }
+  .policy h1 { font-size: 24px; margin: 0 0 6px; }
+  .policy .lead { color: #5A4E42; margin: 0 0 20px; }
+  .policy h2 { font-size: 18px; }
+  .policy h3 { font-size: 15px; margin: 22px 0 8px; color: #1B7670; }
+  .policy h2 + h3 { margin-top: 4px; }
+  .policy p { margin: 0 0 8px; }
+  .policy ul { margin: 0 0 8px; padding-left: 1.2em; }
+  .policy li { margin: 4px 0; }
+  .policy a { color: #1B7670; }
+  .policy .date { color: #6B6258; font-size: 13px; margin-top: 18px; }
+  .policy ol.steps { margin-bottom: 8px; }
+  .policy ol.steps ul { margin: 6px 0 0; }
+  .policy ol.steps ul li { counter-increment: none; padding: 0; border-bottom: 0; }
+  .policy ol.steps ul li::before { content: none; }
+  .policy table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 4px 0 10px; }
+  .policy th, .policy td { border: 1px solid #E3DACB; padding: 6px 8px; text-align: left; vertical-align: top; }
+  .policy th { background: #FAF7F2; font-weight: 700; font-size: 13px; }
+  .policy td:first-child { width: 46%; }
+  /* 幅の狭い画面では、表の 1 行を「画面の文 → することと意味」の縦に積む（狭い列で 1〜2 字だけ落ちるのを防ぐ） */
+  @media (max-width: 560px) {
+    .policy table, .policy tbody, .policy tr, .policy td { display: block; width: auto; }
+    .policy thead { display: none; }
+    .policy tr { border: 1px solid #E3DACB; border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; }
+    .policy td { border: 0; padding: 0; }
+    .policy td:first-child { width: auto; font-weight: 700; margin-bottom: 4px; }
+  }
+  .policy .toc ol { margin: 0; padding-left: 1.4em; columns: 2; column-gap: 24px; }
+  @media (max-width: 520px) { .policy .toc ol { columns: 1; } }
+  .policy, .policy * { overflow-wrap: anywhere; }
+  /* 語の途中・最後の 1〜2 字だけで折らない（Chrome 119〜） */
+  .policy p, .policy li, .policy td, .policy th, .policy h3 { word-break: auto-phrase; text-wrap: pretty; }
+  .policy .nw, .nw { white-space: nowrap; }
+  /* パネルの絵（拡張の本物の描き方で撮った物・幅 340px まで） */
+  .shot { margin: 10px 0 14px; }
+  .shot img { width: 100%; max-width: 340px; height: auto; border: 1px solid #E3DACB; border-radius: 10px; }
+  .shot figcaption { font-size: 13px; color: #6B6258; margin-top: 4px; }
+  .shots2 { display: grid; gap: 12px; }
+  @media (min-width: 760px) { .shots2 { grid-template-columns: repeat(2, minmax(0, 340px)); } }
+</style>
+</head>
+<body id="top">
+<header class="top"><div class="wrap">
+  <a class="brand" href="../../">Youパパツールマーケット</a>
+  <a class="back" href="../">← メルカリ再出品</a>
+</div></header>
+
+<main class="wrap policy">
+  <h1>メルカリ再出品の使い方</h1>
+  <p class="lead">Chrome 拡張「メルカリ再出品」で、出品を同じ内容で出し直す手順です。画面のボタンは<span class="nw">［ ］</span>、画面に出る文は<span class="nw">「 」</span>で書いています。版 0.2.0 の画面で書いています（お試しの回数とライセンスキーは 0.2.0 からです）。</p>
+  <!-- ▼ ストアに 0.2.0 が出たら、この p を消す -->
+  <p class="card">いまストアに出ている版は 0.1.2 で、ストアでの名前は「再出品」です。この版には、ライセンスキーを入れる欄がまだありません。<b>0.2.0 に替わるまでは、キーなしでそのまま使えます。</b>ご購入の方は、キーのメールを消さずに保存しておいてください。</p>
+  <!-- ▲ -->
+
+  <nav class="card toc" aria-label="もくじ">
+    <ol>
+      <li><a href="#intro">はじめに</a></li>
+      <li><a href="#install">追加する</a></li>
+      <li><a href="#use">出し直す</a></li>
+      <li><a href="#trial">お試し（3 回）</a></li>
+      <li><a href="#key">ライセンスキーを入れる</a></li>
+      <li><a href="#pc">PC を替えた時</a></li>
+      <li><a href="#trouble">うまくいかない時</a></li>
+      <li><a href="#contact">問い合わせ</a></li>
+    </ol>
+  </nav>
+
+  <section class="card" id="intro">
+    <h2><span class="num">1.</span>はじめに</h2>
+    <p>メルカリ再出品は、パソコンの Google Chrome に入れる拡張です。ご自分の出品中の商品ページに出るパネルから、同じ写真と中身で新しく出品し直す手伝いをします。</p>
+    <ul>
+      <li>出し直しとは、同じ写真と中身で新しく出品し、古い商品を消すことです</li>
+      <li>拡張が入れるのは出品画面まで。「出品する」は、ご自身で押します</li>
+      <li>古い商品の削除も、ご自身がパネルのボタンを押した時だけ行います</li>
+      <li>1 回に 1 商品だけです。予約や、まとめて出し直す機能はありません</li>
+    </ul>
+    <div class="notes">
+      <b>使う前に読んでください</b>
+      <ul>
+        <li>個人の不用品の出品向けです。事業者（個人事業主を含む）の方は使えません</li>
+        <li>サイトの運営による利用制限などについて、保証はできません。サイトの決まりを守ってお使いください</li>
+        <li>出し直すと、いいね・コメントは新しい商品に引き継げません</li>
+        <li>メルカリの運営会社とは関係のないツールです</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="card" id="install">
+    <h2><span class="num">2.</span>追加する</h2>
+    <ol class="steps">
+      <li>パソコンの Google Chrome で、Chrome ウェブストアの「メルカリ再出品」のページを開きます（<a href="https://chromewebstore.google.com/detail/abldlgoickchbmpalalamfjmmpdlcdei">ストアのページ</a>。購入メールにも書いてあります）</li>
+      <li>［Chrome に追加］を押します</li>
+      <li>追加すると、「はじめに」のページが 1 回だけ開きます。［出品した商品の一覧を開く］から、出し直したい商品のページを開きます</li>
+    </ol>
+    <ul>
+      <li>パネルが出るのは、<b>ご自分の出品中の商品のページ</b>だけです。ほかの人の商品のページでは出ません</li>
+      <li>パネルの上の［たたむ］で小さくでき、［ひらく］で戻せます</li>
+    </ul>
+  </section>
+
+  <section class="card" id="use">
+    <h2><span class="num">3.</span>出し直す</h2>
+    <p>パネルの上の「控え・入力・確かめて削除」の 3 段で進みます。</p>
+
+    <h3>1. 控え</h3>
+    <ol class="steps">
+      <li>ご自分の出品中の商品のページで、パネルの［同じ内容で出し直す］を押します。「控えを取っています…」と出ます</li>
+      <li>「控えを取りました」と、13 項目（写真・商品名・商品の説明・カテゴリー・商品の特徴・ブランド・サイズ・商品の状態・配送料の負担・配送の方法・発送元の地域・発送までの日数・販売価格）が並びます。控え（中身と写真の zip）は、パソコンの「ダウンロード」に保存されます</li>
+    </ol>
+    <ul>
+      <li>黄色い「引き継げないもの」に「いいね・コメントは、新しい商品に付きません」と出ます。それでよければ次へ進みます</li>
+      <li>やめるときは［やめる］を押します（古い商品はそのままです）</li>
+    </ul>
+    <div class="shots2">
+      <figure class="shot"><img src="../img/panel-start.webp" width="744" height="942" loading="lazy" alt="始める前のパネル: ［同じ内容で出し直す］と、いちばん下の「お試し あと 3 回」"><figcaption>始める前のパネル</figcaption></figure>
+      <figure class="shot"><img src="../img/step-1.webp" width="744" height="1042" loading="lazy" alt="「控えを取りました 13 項目・写真 4 枚」と項目の一覧"><figcaption>控えを取った所（下は省いています）</figcaption></figure>
+    </div>
+
+    <h3>2. 入力</h3>
+    <ol class="steps">
+      <li>［一時停止して、出品画面に入れる］を押します。出品画面が開き、「出品画面に入れています…」と出ます（出品画面を開く・カテゴリー・商品の状態・配送の方法・商品名・説明・写真・価格など）。<b>終わるまで、画面には触らずにお待ちください。</b>このあいだ、古い商品はまだ出品中です</li>
+      <li>入れ終わると「出品画面に入れました」と出て、裏のタブで古い商品を一時停止します（「古い商品を一時停止しています…」）。まだ「出品する」は押さないでください</li>
+      <li>「古い商品は一時停止中です。中身を見て、出品画面の「出品する」を押してください」と出たら、出品画面の中身を見てから、<b>ご自身で［出品する］を押します</b>。値段などは、ここで変えてもかまいません</li>
+    </ol>
+    <ul>
+      <li>一時停止のあいだは、だれも古い商品を買えません</li>
+      <li>ここでやめるときは［やめて、古い商品を再開する］を押します。古い商品が出品中に戻り、いいねとコメントもそのまま残ります（「古い商品を再開しました」）</li>
+    </ul>
+    <figure class="shot"><img src="../img/step-2.webp" width="744" height="1042" loading="lazy" alt="「出品画面に入れました 13 項目・写真 4 枚」「古い商品は一時停止中です。中身を見て、出品画面の『出品する』を押してください」と［やめて、古い商品を再開する］"><figcaption>出品画面に入れ終わった所</figcaption></figure>
+
+    <h3>3. 確かめて削除</h3>
+    <ol class="steps">
+      <li>［出品する］を押すと、「出品した商品を探しています…」と出て、新しい商品のページが開きます。「新しい商品を確かめています…」のあいだは、そのページを開いたままにしてください</li>
+      <li>新しい商品と控えを照らし合わせます。出品画面で変えた所があれば「出品画面で変えた所」に「販売価格: ¥1,200 → ¥1,000」のように出ます</li>
+      <li>「古い商品をどうするか選んでください」で、［古い商品を削除する］か［古い商品は一時停止のまま残す］を押します。削除すると、元に戻せません。一時停止のまま残せば、あとでご自身で再開も削除もできます</li>
+      <li>「出し直しました！」と出たら終わりです。［控えと履歴で見る］で、これまでの出し直しと控えを見られます</li>
+    </ol>
+    <div class="shots2">
+      <figure class="shot"><img src="../img/step-3.webp" width="744" height="1042" loading="lazy" alt="「出品画面で変えた所 販売価格: ¥1,200 → ¥1,000」と「古い商品をどうするか選んでください」の 2 つのボタン"><figcaption>古い商品をどうするか選ぶ所</figcaption></figure>
+      <figure class="shot"><img src="../img/done.webp" width="744" height="976" loading="lazy" alt="「出し直しました！」と、新しい商品・古い商品・控えの 3 行"><figcaption>終わった所</figcaption></figure>
+    </div>
+    <ul>
+      <li>パネルの上の［控えと履歴］でも、これまでの出し直しと控えを見られます</li>
+    </ul>
+  </section>
+
+  <section class="card" id="trial">
+    <h2><span class="num">4.</span>お試し（3 回）</h2>
+    <ul>
+      <li>ライセンスキーなしでも、<b>通算 3 回</b>まで使えます（1 日ごとではありません）</li>
+      <li>始める前のパネルのいちばん下に、「お試し あと 3 回」と［無制限で使う］［ライセンスキーを入れる］が出ます</li>
+      <li>数えるのは、新しい商品が出た出し直しだけです（1 回の出し直しで 1 つ）。控えを取っただけの回・入力の途中でやめた回・古い商品を再開して元に戻した回は数えません</li>
+      <li>3 回目の途中でも、その回は最後まで進められます。止まるのは、次を始める時だけです</li>
+      <li>使い切ると、［同じ内容で出し直す］の代わりに「お試しの 3 回を使い切りました」と［無制限で使う］［ライセンスキーを入れる］が出ます。［無制限で使う］は、<a href="../">販売ページ</a>を新しいタブで開きます</li>
+    </ul>
+    <figure class="shot"><img src="../img/trial-out.webp" width="744" height="876" loading="lazy" alt="「お試しの 3 回を使い切りました」と［無制限で使う］［ライセンスキーを入れる］"><figcaption>お試しを使い切った所</figcaption></figure>
+  </section>
+
+  <section class="card" id="key">
+    <h2><span class="num">5.</span>ライセンスキーを入れる</h2>
+    <ul>
+      <li>キーは、<b>買い切り ¥3,000（税込）</b>です。<a href="../">販売ページ</a>から買えます</li>
+      <li>キーは、購入メールに書いてあります（「RLS-」で始まります）</li>
+    </ul>
+    <ol class="steps">
+      <li>ご自分の出品中の商品のページを開き、パネルのいちばん下の［ライセンスキーを入れる］を押します（お試しを使い切っているときは、カードの中の［ライセンスキーを入れる］）</li>
+      <li>「購入メールのライセンスキー」の欄に、購入メールのキーを、そのまま貼り付けます</li>
+      <li>［確定］を押します。「キーを確かめています…」と出て、通ると、いちばん下が「ライセンス: 有効」と、キーの頭と尻（例: RLS-A0…HD5RC）の<span class="nw"> 1 行</span>になります</li>
+    </ol>
+    <div class="shots2">
+      <figure class="shot"><img src="../img/key-form.webp" width="744" height="1042" loading="lazy" alt="パネルのいちばん下の「購入メールのライセンスキー」の欄に、キーを貼り付けた所と［確定］"><figcaption>キーを貼り付けた所（キーは例です）</figcaption></figure>
+      <figure class="shot"><img src="../img/key-on.webp" width="744" height="894" loading="lazy" alt="いちばん下に「ライセンス: 有効 RLS-A0…HD5RC」と［外す］"><figcaption>有効になった所</figcaption></figure>
+    </div>
+    <ul>
+      <li>有効になると、回数の制限がなくなります</li>
+      <li>入れ始めた欄を閉じるときは、欄の右上の［やめる］を押します</li>
+      <li>キーの確かめは、インターネットにつながっている時に行います。7 日に 1 回ほど、自動で確かめ直します。つながらない時も、最後に確かめてから 14 日は使えます</li>
+    </ul>
+
+    <h3>キーを外す</h3>
+    <ul>
+      <li>いちばん下の「ライセンス: 有効」の行の、右の［外す］を押します。「外すと、お試しに戻ります」と出るので、［外す］を押します（やめるときは［やめる］）</li>
+      <li>［外す］は、この PC に入れたキーを消すだけです。キーが使っている「3 台」の数は戻りません（<a href="#pc">6. PC を替えた時</a>）</li>
+    </ul>
+  </section>
+
+  <section class="card" id="pc">
+    <h2><span class="num">6.</span>PC を替えた時</h2>
+    <ul>
+      <li>1 つのキーは、<b>3 台の PC</b>（Chrome）で使えます</li>
+      <li>新しい PC では、<a href="#install">2. 追加する</a> のとおりに追加して、<a href="#key">5. ライセンスキーを入れる</a> のとおりに、同じキーを入れます</li>
+      <li>30 日使っていない PC は、新しい PC にキーを入れる時に、自動で外れます</li>
+      <li>4 台目に入れると、「このキーは 3 台の PC で使われています（30 日使っていない PC は自動で外れます）」と出ます。すぐに使いたいときは、<a href="#contact">お問い合わせ</a>ください（使っていない PC の分を外します）</li>
+      <li>控え（ダウンロードの zip）と「控えと履歴」は、前の PC の中に残ります。新しい PC には移りません</li>
+    </ul>
+  </section>
+
+  <section class="card" id="trouble">
+    <h2><span class="num">7.</span>うまくいかない時</h2>
+    <p>画面に出る文のとおりに書きました。</p>
+
+    <h3>パネルが出ない</h3>
+    <ul>
+      <li>パネルは、ご自分の出品中の商品のページでだけ出ます。商品のページ以外では「自分の商品のページで使えます」と出ます</li>
+      <li>拡張を追加したあと、開いていたページには出ません。ページを読み込み直してください</li>
+    </ul>
+
+    <h3>ライセンスキー</h3>
+    <table>
+      <thead><tr><th>画面の文</th><th>することと意味</th></tr></thead>
+      <tbody>
+        <tr><td>キーを入れてください（購入メールのキー・200 文字まで）</td><td>欄が空のまま［確定］を押したときに出ます。購入メールのキーを貼り付けます</td></tr>
+        <tr><td>キーが違います。購入メールのキーをそのまま貼り付けてください</td><td>購入メールの「RLS-」で始まるキーを、コピーして貼ります。前後の空白は取れますが、途中の文字は直せません</td></tr>
+        <tr><td>このキーは使えなくなっています。いちばん新しい購入メールのキーを入れてください</td><td>キーを出し直したあとの古いキーです。いちばん新しい購入メールのキーを入れます</td></tr>
+        <tr><td>ご購入が確認できません。購入の直後なら、少しあけてからもう一度入れてください。続くときはお問い合わせください</td><td>買った直後は、少しあけてから、キーを入れ直して［確定］を押します。それでも出るときは、お問い合わせください</td></tr>
+        <tr><td>このキーは 3 台の PC で使われています（30 日使っていない PC は自動で外れます）</td><td><a href="#pc">6. PC を替えた時</a> をご覧ください</td></tr>
+        <tr><td>いま確かめられません。ネットにつながっているか見て、少しあとでもう一度試してください</td><td>インターネットにつながっているか見ます。つながっていれば、少しあとで、キーを入れ直して［確定］を押します</td></tr>
+      </tbody>
+    </table>
+    <p>断られたときは、文の下に、入れたキーの頭と尻（例:（RLS-A0…HD5RC））が出ます。断られている間は、お試しの回数で動きます。</p>
+
+    <h3>出し直しの途中で止まった</h3>
+    <table>
+      <thead><tr><th>画面の文</th><th>することと意味</th></tr></thead>
+      <tbody>
+        <tr><td>「○○」が読めませんでした／読めない項目があるので、出し直しをやめました。</td><td>商品のページから読めない項目がありました。古い商品は出品中のままです。ページを読み込み直してから、もう一度始めます。続くときは、お問い合わせください</td></tr>
+        <tr><td>「○○」が入りませんでした／途中なので、出品画面の「出品する」は押さないでください。</td><td>出品画面に入らない項目がありました。［出品する］は押さずに、パネルの文に沿って片付けます（古い商品が一時停止していれば［古い商品を再開する］）</td></tr>
+        <tr><td>古い商品を一時停止できませんでした／出品画面の「出品する」は押さないでください（同じ商品が 2 つ並びます）。</td><td>［出品する］は押さずに、［一時停止を確かめ直す］を押します</td></tr>
+        <tr><td>新しい商品を照らせませんでした</td><td>新しい商品と控えを照らし合わせられませんでした。新しい商品のページで、中身をご自身で確かめます</td></tr>
+        <tr><td>入れ損ないかもしれません</td><td>控えと違う所が並びます。新しい商品のページで確かめてから、古い商品をどうするか選びます（控えはダウンロードの中にあります）</td></tr>
+        <tr><td>古い商品は一時停止のままです／新しい商品が出ているので、ここからは再開しません（同じ商品が 2 つ並ぶため）。</td><td>文の中のリンクから、新しい商品で違う所を直すか、新しい商品を削除してから、古い商品の編集ページで再開します。片付けたら［片付けたので閉じる］を押します</td></tr>
+        <tr><td>出品したのに進まないときは、新しい商品のページを開いてください（再開はしないでください）</td><td>［出品する］を押したのに次へ進まないときは、出品した商品の一覧から新しい商品のページを開きます。［やめて、古い商品を再開する］は押しません（同じ商品が 2 つ並びます）</td></tr>
+        <tr><td>古い商品の一時停止ができませんでした／古い商品の削除ができませんでした／古い商品の再開ができませんでした</td><td>裏のタブでの操作が終わりませんでした。古い商品の編集ページで、今の状態を確かめます。続くときは、お問い合わせください</td></tr>
+        <tr><td>うまくいきませんでした／裏のタブで別の作業をしています</td><td>裏のタブの作業が終わってから、もう一度押します</td></tr>
+      </tbody>
+    </table>
+
+    <h3>上のどれでもないとき</h3>
+    <ul>
+      <li>サイトの画面が変わって、拡張が動かなくなった可能性があります。古い商品と新しい商品の状態（出品中か・一時停止か）を確かめてから、<a href="#contact">お問い合わせ</a>ください</li>
+      <li>控えは、パソコンの「ダウンロード」の中にあります（中身と写真の zip）</li>
+    </ul>
+  </section>
+
+  <section class="card" id="contact">
+    <h2><span class="num">8.</span>問い合わせ</h2>
+    <ul>
+      <li>お問い合わせは <a href="https://forms.gle/sDG46hdxTo9E4p4CA" target="_blank" rel="noopener">お問い合わせフォーム</a> からお願いします。</li>
+      <li>販売者の情報は <a href="https://xtools-docs-auth.web.app/tokushoho.html" target="_blank" rel="noopener">特定商取引法に基づく表記</a> をご覧ください。</li>
+      <li>読む情報・送る情報は <a href="../privacy/">メルカリ再出品 プライバシーポリシー</a> をご覧ください。</li>
+    </ul>
+    <p style="margin-top:10px">聞くときに、書いてあると早く分かる事:</p>
+    <ul>
+      <li>拡張の版（Chrome の拡張機能のページに出ます）</li>
+      <li>画面に出た文（そのまま）</li>
+      <li>どの段（控え・入力・確かめて削除）で止まったか</li>
+    </ul>
+    <p class="date">2026 年 12 月 16 日 公開</p>
+  </section>
+</main>
+
+<div data-mk-footer></div>
+<script src="../../assets/js/market-footer.js?v=20261101d"></script>
+</body>
+</html>
+<!--
+Version History
+- ver1.1 (2026-12-16): 公開版。ストアの版が 0.1.2 の間の案内を頭に足した（0.2.0 がストアに出たら消す）
+- ver1.0 (2026-12-16): 新規（見本）。Chrome 拡張「メルカリ再出品」0.2.0 の手引き。追加 → 出し直す（3 段）→ お試し → ライセンスキー → PC を替えた時 → うまくいかない時 → 問い合わせ。
+  画面の文は 60_furima-relist の src/content/panelView.ts・src/core/license.ts（licenseMessage・EMPTY_KEY_MESSAGE）・src/welcome/view.ts の文字列と照らした。
+  購入メール（12_stripe-webhook の products/relist.js）の 3 手順（ストアから追加 → ご自分の出品中の商品ページでパネル → いちばん下の「ライセンスキーを入れる」→［確定］）と同じ順番。
+  作りは spike/manual/ と同じ（lp.css＋.policy）。パネルの絵は ../img/（拡張の本物の描き方で撮った物）
+-->
