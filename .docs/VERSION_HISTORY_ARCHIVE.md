@@ -402,3 +402,10 @@ Chrome実機での再現・APIバイセクトにより、公開時検証の仕�
 - xtp3/index.html ver2.8: ファーストビューにツールと導入サポートを同じ大きさのカードで並べる（＋でつなぐ）・小見出し「ツール ＋ 導入サポート」・ヘッダーの目次に「導入サポート」。動画の前に「導入サポート」の節（手順 3 つ・通話でやること・用意する物・ココナラの口コミ 1 件・通話で直せないときはチャットで続ける注記）。有料プラン 2 つの 1 行目「導入サポート（ビデオ通話 60分）」・無料版に「導入サポートなし」・比較表のサポート行を「導入サポート（ビデオ通話）60分」と「チャットの質問 無期限」の 2 行に・FAQ の先頭に「パソコンが苦手でも使えますか？」（開いた状態）・最後の CTA の下に一言。ヒーローの「サポート 無期限」は「チャットの質問 無期限」に
 - 中身はゆうさん決定: ビデオ通話 60分×1 回・有料プランに込み（値上げなし）・期限なし。クロキさんの受け持ちは未定
 - 見本と当てたスクリプトは ClaudeCompany の outputs/20_xtp3/2026-12-13_tool_support_ab/（build.py・apply_market.py）
+
+## 2026-12-16 Spike の手引きと販売ページを、ストアの公開版 0.9.2 の画面に合わせた（feature/spike-092・main には未マージ）
+- 正しさの元: 29_xsched-ext の commit 0965542（＝ストアの 0.9.2）の entrypoints/sidepanel/index.html・src/sidepanel/reserve-tab.ts／reserve-view.ts／license-box.ts・src/core/csv.ts／media.ts／queue.ts／schedule-list.ts・.docs/store/STORE_LISTING.md・.docs/store/shots・panel・.docs/panel-092-compare の after
+- spike/manual/index.html ver1.2: 入口を［フォルダを選ぶ］（落としても入る・CSV が 2 つ以上なら一覧・「CSV だけ選ぶ」）・下見はカード・［X に予約する（N 件）］・進みは「入れています」「2 / 5」と棒・1 件以上の数だけ・状態の札に「一覧に無し」・ボタンは場面で出し分け（表）・［列を消す］／［次を入れる］・［一覧で確かめる］と取り消しは「終わりました」のあと・確かめの結果の 1 行と札「確かめ済み」・［すべて取り消す］・窓が隠れた時の文・体験版の帯「体験版・今日はあと N 行」と下見の一言・有効の 1 行はいちばん下・CSV の画像の列は「画像」を主に（「素材」も読める）。うまくいかない時に 0.9.2 の文（フォルダを選んだ時 4 つ・「画像が無いので入りません」・入れ先・画像を写す時・「一覧に無いので、取り消す物はありません」）を足した。絵文字の行は「直した版を準備中」を外し「0.9.2 で見つけやすくしました。それでも出たときは…」に。手順の中の小さな箇条書きが手順の番号に数えられていたのを直した（ol.steps の中の ul）・語の途中と最後の 1〜2 字で折らない（word-break: auto-phrase・text-wrap: pretty）
+- spike/index.html ver1.3: できることの下見・画像の列（「素材」→「画像」）・使い方の 2 手目（［フォルダを選ぶ］）・CSV の見本の列名・買ってから使うまでの 4 手目・絵の alt を 0.9.2 に。履歴の「いまは before」の古い書き方を直した。レイアウト・見出し・値段・色は変えていない
+- spike/img/: hero-panel.webp（760×868・.docs/store/panel/light-1-preview.png の y=104〜972・下 70px を白へぼかす）・shot-01.webp／shot-03.webp（1280×800・.docs/store/shots/01・03.png）・og.jpg（1200×630・.docs/spike-lp/og.html を make_spike_og.py で撮り直し）。src と og:image・JSON-LD の image に ?v=092
+- .docs/spike-lp/: check_spike_lp.py の結果（OK）と販売ページの撮り直し 4 枚・手引きの 1280／390 の撮影（spike-manual_1280.jpg・spike-manual_390.jpg）

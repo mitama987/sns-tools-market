@@ -17,8 +17,8 @@
   "h1": "1 週間ぶんの予約投稿を、CSV からまとめて。",
   "orphans": [],
   "errors": [],
-  "shot": "C:\\Users\\mitam\\Desktop\\work\\_wt\\11_Market_spike-lp\\.docs\\spike-lp\\spike-lp_before_1280.png",
-  "bytes": 901439
+  "shot": "C:\\Users\\mitam\\Desktop\\work\\_wt\\11_Market_spike-092\\.docs\\spike-lp\\spike-lp_before_1280.png",
+  "bytes": 913206
  },
  "before_390": {
   "status": 200,
@@ -38,17 +38,17 @@
   "h1": "1 週間ぶんの予約投稿を、CSV からまとめて。",
   "orphans": [],
   "errors": [],
-  "shot": "C:\\Users\\mitam\\Desktop\\work\\_wt\\11_Market_spike-lp\\.docs\\spike-lp\\spike-lp_before_390.png",
-  "bytes": 704971
+  "shot": "C:\\Users\\mitam\\Desktop\\work\\_wt\\11_Market_spike-092\\.docs\\spike-lp\\spike-lp_before_390.png",
+  "bytes": 710305
  },
  "open_1280": {
   "status": 200,
   "sale": "open",
   "overflowX": 0,
   "buyVisible": [
-   "https://stripe-webhook-r260221-01.web.app/api/buy/spike_base?a_src=lp-check%2Fnone&a_lp=%2Fspike%2F&a_first=2026-12-12",
-   "https://stripe-webhook-r260221-01.web.app/api/buy/spike_base?a_src=lp-check%2Fnone&a_lp=%2Fspike%2F&a_first=2026-12-12",
-   "https://stripe-webhook-r260221-01.web.app/api/buy/spike_base?a_src=lp-check%2Fnone&a_lp=%2Fspike%2F&a_first=2026-12-12"
+   "https://stripe-webhook-r260221-01.web.app/api/buy/spike_base?a_src=lp-check%2Fnone&a_lp=%2Fspike%2F&a_first=2026-12-16",
+   "https://stripe-webhook-r260221-01.web.app/api/buy/spike_base?a_src=lp-check%2Fnone&a_lp=%2Fspike%2F&a_first=2026-12-16",
+   "https://stripe-webhook-r260221-01.web.app/api/buy/spike_base?a_src=lp-check%2Fnone&a_lp=%2Fspike%2F&a_first=2026-12-16"
   ],
   "storeVisible": 3,
   "offVisible": 0,
@@ -57,17 +57,17 @@
   "h1": "1 週間ぶんの予約投稿を、CSV からまとめて。",
   "orphans": [],
   "errors": [],
-  "shot": "C:\\Users\\mitam\\Desktop\\work\\_wt\\11_Market_spike-lp\\.docs\\spike-lp\\spike-lp_open_1280.png",
-  "bytes": 879904
+  "shot": "C:\\Users\\mitam\\Desktop\\work\\_wt\\11_Market_spike-092\\.docs\\spike-lp\\spike-lp_open_1280.png",
+  "bytes": 893759
  },
  "open_390": {
   "status": 200,
   "sale": "open",
   "overflowX": 0,
   "buyVisible": [
-   "https://stripe-webhook-r260221-01.web.app/api/buy/spike_base?a_src=lp-check%2Fnone&a_lp=%2Fspike%2F&a_first=2026-12-12",
-   "https://stripe-webhook-r260221-01.web.app/api/buy/spike_base?a_src=lp-check%2Fnone&a_lp=%2Fspike%2F&a_first=2026-12-12",
-   "https://stripe-webhook-r260221-01.web.app/api/buy/spike_base?a_src=lp-check%2Fnone&a_lp=%2Fspike%2F&a_first=2026-12-12"
+   "https://stripe-webhook-r260221-01.web.app/api/buy/spike_base?a_src=lp-check%2Fnone&a_lp=%2Fspike%2F&a_first=2026-12-16",
+   "https://stripe-webhook-r260221-01.web.app/api/buy/spike_base?a_src=lp-check%2Fnone&a_lp=%2Fspike%2F&a_first=2026-12-16",
+   "https://stripe-webhook-r260221-01.web.app/api/buy/spike_base?a_src=lp-check%2Fnone&a_lp=%2Fspike%2F&a_first=2026-12-16"
   ],
   "storeVisible": 3,
   "offVisible": 0,
@@ -76,15 +76,15 @@
   "h1": "1 週間ぶんの予約投稿を、CSV からまとめて。",
   "orphans": [],
   "errors": [],
-  "shot": "C:\\Users\\mitam\\Desktop\\work\\_wt\\11_Market_spike-lp\\.docs\\spike-lp\\spike-lp_open_390.png",
-  "bytes": 677279
+  "shot": "C:\\Users\\mitam\\Desktop\\work\\_wt\\11_Market_spike-092\\.docs\\spike-lp\\spike-lp_open_390.png",
+  "bytes": 681711
  },
  "head": {
   "sale": "open",
   "robots": null,
   "canonical": "https://market.youpapatools.com/spike/",
   "og:url": "https://market.youpapatools.com/spike/",
-  "og:image": "https://market.youpapatools.com/spike/img/og.jpg",
+  "og:image": "https://market.youpapatools.com/spike/img/og.jpg?v=092",
   "og:image_local_status": 200,
   "twitter:card": "summary_large_image",
   "ld_type": "SoftwareApplication",
