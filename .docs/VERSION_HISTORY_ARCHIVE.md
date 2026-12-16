@@ -1,5 +1,9 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-16 メルカリ再出品の販売ページを公開（branch: `feature/relist-lp`）
+- `relist/index.html` ver1.1: 色は柿色・販売中（ゆうさん決定）・見本だけの帯を消した。手引き `relist/manual/`・プライバシーポリシー改定も一緒に公開
+- ストアの版が 0.1.2（キーの欄なし・回数の制限なし・名前「再出品」）の間の案内を、販売ページ（`.ver-note`）・手引きの頭・購入完了ページ（13）に入れた。**0.2.0 がストアに出たら 3 か所とも消す**
+
 ## 2026-12-14 プライバシーポリシー: XTP3 の AI 連携（β）の節（branch: `feature/privacy-xtp3-ai-link`）
 - `privacy/index.html` ver1.2: 「ご購入・お問い合わせについて」の前に h2「XToolsPro3 の AI 連携（β）でお預かりする情報」を足した（3 行）。文面は XTP3 に届けて結果が出るまで中継（Google Firebase）に置き、結果が出たら消す・受け取られなかった文面も期限の 1〜2 日後に自動で消える／垢の表示名・@名・件数は最新の状態だけ（つながるたびに置き換え）・消したいときはお問い合わせ／X のパスワード・Cookie は送らない・AI 用の鍵は XTP3 から取り消せる。事実は 13_xtools-docs-auth `functions-muse/README.md` ver1.4（TTL＝期限＋1 日）で確かめた。改定日 2026-11-14 → 2026-12-14
 
