@@ -93,14 +93,14 @@ test('xtp6 の候補の絵: 11 件とも /vote/img/xtp6/<id>.webp・1280x720・1
   });
 });
 
-test('xtp3／xtp3paid の設定: 6 件・連番 1〜6・ID は a01〜a06・2 票・締切 12/20・2 つの候補は同じ・絵は 2 つで共用（/vote/img/xtp3/）', () => {
+test('xtp3／xtp3paid の設定: 6 件・連番 1〜6・ID は a01〜a06・2 票・締切 12/31・2 つの候補は同じ・絵は 2 つで共用（/vote/img/xtp3/）', () => {
   const a = V.loadConfig(CONFIG_DIR, 'xtp3');
   const b = V.loadConfig(CONFIG_DIR, 'xtp3paid');
   assert.ok(a, 'vote/config/xtp3.json');
   assert.ok(b, 'vote/config/xtp3paid.json');
   [a, b].forEach((cfg) => {
     assert.equal(cfg.maxVotes, 2);
-    assert.equal(cfg.deadline, '2026-12-20T23:59:59+09:00');
+    assert.equal(cfg.deadline, '2026-12-31T23:59:59+09:00');
     assert.deepEqual(cfg.options.map((o) => o.no), [1, 2, 3, 4, 5, 6]);
     assert.deepEqual(cfg.options.map((o) => o.id), ['a01', 'a02', 'a03', 'a04', 'a05', 'a06']);
   });
@@ -455,4 +455,5 @@ Version History
 - ver2.2 (2026-12-13): xtp6 の設定（11 件・x01〜x11・3 票・締切 12/20）と xtp6 の絵（11 枚・1280x720・120KB 未満・元の HTML は vote_screens/xtp6/）のテストを 2 本足した
 - ver2.3 (2026-12-14): xtp3（オプチャ用）と xtp3paid（Slack＝有料の人用）の設定とページのテストを 1 本足した（6 件・a01〜a06・2 票・締切 12/20・候補は同じ・絵なし）
 - ver2.4 (2026-12-14): xtp3／xtp3paid に絵（/vote/img/xtp3/a01〜a06.webp・2 つで共用・1280x720・120KB 未満・元の HTML は vote_screens/xtp3/）のテストを足した
+- ver2.5 (2026-12-16): xtp3／xtp3paid の締切を 12/31 に
 */

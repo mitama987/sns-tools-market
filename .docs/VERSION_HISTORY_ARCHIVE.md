@@ -1,5 +1,8 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-16 XTP3 の新アドオン投票: 締切を 12/31 に（branch: `feature/vote-xtp3-deadline`）
+- `vote/config/xtp3.json`・`xtp3paid.json`: 締切 2026-12-20 → 2026-12-31 23:59:59 JST（告知が 12/21 になったため・票は 0）。XTP6 は 12/20 のまま
+
 ## 2026-12-14 プライバシーポリシー: XTP3 の AI 連携（β）の節（branch: `feature/privacy-xtp3-ai-link`）
 - `privacy/index.html` ver1.2: 「ご購入・お問い合わせについて」の前に h2「XToolsPro3 の AI 連携（β）でお預かりする情報」を足した（3 行）。文面は XTP3 に届けて結果が出るまで中継（Google Firebase）に置き、結果が出たら消す・受け取られなかった文面も期限の 1〜2 日後に自動で消える／垢の表示名・@名・件数は最新の状態だけ（つながるたびに置き換え）・消したいときはお問い合わせ／X のパスワード・Cookie は送らない・AI 用の鍵は XTP3 から取り消せる。事実は 13_xtools-docs-auth `functions-muse/README.md` ver1.4（TTL＝期限＋1 日）で確かめた。改定日 2026-11-14 → 2026-12-14
 

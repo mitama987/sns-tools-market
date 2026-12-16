@@ -1,7 +1,7 @@
 {
   "product": "xtp3",
   "title": "XTP3 に欲しい追加機能",
-  "deadline": "2026-12-20T23:59:59+09:00",
+  "deadline": "2026-12-31T23:59:59+09:00",
   "maxVotes": 2,
   "options": [
     { "no": 1, "id": "a01", "title": "楽天の商品ポストを自動で作る（ランキング・画像・リンク付き）", "img": "/vote/img/xtp3/a01.webp" },
