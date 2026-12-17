@@ -95,6 +95,7 @@
 - `xtp3/index.html` ver2.8: アドオンのカードの alt 5 つ・購入リンクの文字 5 つを新しい値段に。フル買切りのカードの項目の先頭に「個別にそろえるより ¥5,000〜¥7,000 お得」（`plan-feats` の li の中を `<b>`・`<br>` で 2 行に固定。新しいクラスと色は足していない）
 - 画像: `xtp3/assets/images/items/addons_01_ai`〜`addons_05_amazon` の png（1024×1024・A3a で値段の数字だけ書き換えた物）を上書きし、webp を作り直し（Pillow・RGB・1024×1024・quality 85・method 4＝今の webp の大きさと容量から合わせた）。`xtp3/amazon/assets/images/addons_05_amazon.webp` は items の 05 と同じ物だったので同じ webp で上書き
 - 確かめ: 手元のサーバーで 1280・390 幅の before/after（`10_ClaudeCompany/outputs/20_xtp3/20261202_addon_price_up/a4/`）・横スクロールなし・フルのカードの 1 行は 2 行で 1 文字だけ落ちる所なし
+- 2026-12-18: origin/main（cf6b206）の上に rebase（衝突なし・main は 12/15 以降 `xtp3/` に触れていない）。`xtp3/index.html` の中の Version History では ver3.2（main の最新は ver3.1）。確かめ: アドオンの旧値段の残り 0（履歴のコメントを除く）・購入リンク 5 本は `/api/buy/xtp3_addon_<名前>`・画像 6 枚が参照どおりにある・1280／390 幅で横スクロールなし・フルのカードの 1 行は 2 行・node のテスト（vote 36・slot 45・gas/vote 1）と TTP2 手順書の pytest（46 通過・1 スキップ）が通過
 
 ## 2026-11-29 XTP3 の英語ページの紹介動画を作り直した版に差し替え（branch: `fix/en-xtp3-video-v4`）
 - `en/xtp3/index.html` ver1.5: 埋め込みを `RY8p1YD9Prg`（5 場面目の文を No subscription にした版）へ。ファイルの中の変更メモの言い回しも直した
