@@ -25,6 +25,7 @@ NAV_ORDER = [
     "/ttp2/tree/",
     "/ttp2/bulk-import/",
     "/ttp2/ai/",
+    "/ttp2/topic/",
     "/ttp2/accounts/",
     "/ttp2/billing/",
     "/ttp2/help/",
@@ -339,6 +340,12 @@ POST_PAGES.update({
 })
 
 
+# 2026-12-18: トピックを付ける（AIで文章を作るの次・アカウント・プロキシの前）
+POST_PAGES.update({
+    "/ttp2/topic/": (["topic-add.png", "topic-edit.png", "topic-scheduled.png"], "/ttp2/accounts/"),
+})
+
+
 def test_billing_compares_two_plans_and_has_cancel_tabs(pages):
     page = pages["/ttp2/billing/"]
     for sid in ("plans", "upgrade", "cancel", "usage"):
@@ -438,7 +445,7 @@ def test_bulk_import_shows_columns_and_links_image_pool(pages):
     cmp_ = page.main.by_class("m-compare")
     assert len(cmp_) == 1
     titles = [i.by_class("m-cmp-title")[0].text() for i in cmp_[0].by_tag("li")]
-    assert titles == ["A 列", "B 列", "C〜K 列"]
+    assert titles == ["A 列", "B 列", "C〜K 列", "L 列"]
     assert not cmp_[0].by_class("m-cmp-here"), "列の図に「このページ」の印は付けない"
     hrefs = [a.attrs["href"] for a in page.main.by_tag("a")]
     assert any(_resolve_url("/ttp2/bulk-import/", h) == "/ttp2/regular-posts/" and h.endswith("#image-pool")
