@@ -1,6 +1,6 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
-## 2026-12-18 TTP2 手順書: 「トピックを付ける」の絵（branch: `feature/ttp2-topic-manual`・main には未反映）
+## 2026-12-18 TTP2 手順書: 「トピックを付ける」の絵（branch: `feature/ttp2-topic-manual`・2026-12-18 に main へ入れて公開）
 - 文章は `e874ec5`（`scripts/ttp2_manual/pages/topic.json` ver1.0 ほか）。この回は絵とテストだけ（文章は変えていない）
 - `ttp2/shots/` に新しい絵 3 枚: `topic-add.png`（作成の画面・①「トピック」の欄＝朝活 ②Threads での見え方「demo_account › 朝活」）／`topic-edit.png`（「投稿を編集」・①「トピック」の欄 ②「変更を保存」）／`topic-scheduled.png`（予約一覧・①札「朝活」②「トピックを追加」）
 - トピックの欄が増えて古くなった絵 10 枚を撮り直し（印の番号・alt は前のまま）: `queue-add-dialog`・`random-add-dialog`・`scheduled-new`・`scheduled-row`・`scheduled-list`（行に「トピックを追加」）・`bulk-import-tab`（入力形式の表に L 列）・`ai-button`・`ai-improve`・`ai-drafts`・`ai-buzz`（ダイアログの本文の下にトピックの欄）。`bulk-import-preview`・`tree-add` ほかは欄が写らないので前のまま
