@@ -1,5 +1,10 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-18 XTP3 の古い値段のキービジュアル 2 種を作り直した（branch: `fix/keyvisual-price-2026-12`）
+- `xtp3/assets/images/addons_keyvisual.png／.webp`（1536×1024・どのページからも参照されていない）: アドオンの値段を ¥6,000／¥6,000／¥7,000／¥6,000／¥8,000 に（gpt-image-2.6-sunburst の編集で文字だけ。PNG 1,355,484 → 1,345,934 B・webp 82,788 → 85,484 B）
+- `xtp3/assets/images/pricing_keyvisual.png／.webp`（1536×1024・同じく参照なし）: 真ん中 ¥2,980〜 → ¥10,000〜・「アドオン1つ同梱」→「アドオン1つプレゼント」、右 ¥19,800 → ¥30,000・「単品計¥23,000相当」→「個別にそろえると¥35,000〜」・「¥3,200お得」→「¥5,000〜¥7,000お得」（PNG 1,426,802 → 1,395,040 B・webp 91,312 → 95,044 B）
+- 27_xtp3-lp・14_youpapa-school の同じ名前の絵と同じバイト。作った道具は ClaudeCompany の `scripts/blog_assets/gen_xtp3_keyvisual_price_up_gpt.py`。ページの見た目は変わらない
+
 ## 2026-12-18 TTP2 手順書: 「トピックを付ける」の絵（branch: `feature/ttp2-topic-manual`・2026-12-18 に main へ入れて公開）
 - 文章は `e874ec5`（`scripts/ttp2_manual/pages/topic.json` ver1.0 ほか）。この回は絵とテストだけ（文章は変えていない）
 - `ttp2/shots/` に新しい絵 3 枚: `topic-add.png`（作成の画面・①「トピック」の欄＝朝活 ②Threads での見え方「demo_account › 朝活」）／`topic-edit.png`（「投稿を編集」・①「トピック」の欄 ②「変更を保存」）／`topic-scheduled.png`（予約一覧・①札「朝活」②「トピックを追加」）
