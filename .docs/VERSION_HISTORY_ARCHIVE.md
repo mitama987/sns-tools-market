@@ -1,5 +1,10 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-18 TTP2 手順書: 一括取り込みの操作動画を撮り直した（branch: `fix/ttp2-bulk-import-video`）
+- `ttp2/video/bulk-import.mp4`（2,477,489 → 3,006,463 B・約 31 → 約 36 秒・1280x800・無音）と止め絵 `bulk-import.jpg`（79,554 → 85,989 B・1280x800）を差し替え。L 列のトピックまで入った行を貼り、入力形式の表の「L列 トピック」と行のトピックの札（朝活・読書）が写る。元は ClaudeCompany `outputs/91_videos/2026-12-18_ttp2-manual-bulk-import/deliverables/`（レビュー済み）
+- `scripts/ttp2_manual/pages/bulk-import.json` ver1.5: 動画の alt だけ新しい流れに合わせた（本文・静止画は前のまま）。HTML の差分は `ttp2/bulk-import/index.html` の `<video>` の aria-label 1 か所だけ
+- テスト `.docs/tests/ttp2_manual`: 64 件通過（`--release`・画面の検査つき）
+
 ## 2026-12-18 XTP3 の古い値段のキービジュアル 2 種を作り直した（branch: `fix/keyvisual-price-2026-12`）
 - `xtp3/assets/images/addons_keyvisual.png／.webp`（1536×1024・どのページからも参照されていない）: アドオンの値段を ¥6,000／¥6,000／¥7,000／¥6,000／¥8,000 に（gpt-image-2.6-sunburst の編集で文字だけ。PNG 1,355,484 → 1,345,934 B・webp 82,788 → 85,484 B）
 - `xtp3/assets/images/pricing_keyvisual.png／.webp`（1536×1024・同じく参照なし）: 真ん中 ¥2,980〜 → ¥10,000〜・「アドオン1つ同梱」→「アドオン1つプレゼント」、右 ¥19,800 → ¥30,000・「単品計¥23,000相当」→「個別にそろえると¥35,000〜」・「¥3,200お得」→「¥5,000〜¥7,000お得」（PNG 1,426,802 → 1,395,040 B・webp 91,312 → 95,044 B）
