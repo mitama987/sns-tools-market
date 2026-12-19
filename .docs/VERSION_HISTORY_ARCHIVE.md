@@ -1,5 +1,11 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-19 メルカリ再出品: ストアの版が 0.1.2 の間の案内を消した（branch: `fix/relist-remove-012-note`）
+- ストアが 0.2.0「メルカリ再出品」に替わった（12/19 確認・消すのはゆうさん決定）ので、12/16 に入れた案内を消した。ほかの文は変えていない
+- `relist/index.html` ver1.2: 「買ってから使うまで」の下の `<p class="ver-note on-sale">` と前後の印のコメント（▼／▲）・使わなくなった CSS `.ver-note` を消した。`.on-sale` の出し分けの CSS はほかの要素で使うのでそのまま
+- `relist/manual/index.html` ver1.2: 頭の `<p class="card">`（0.1.2 の間の案内）と前後の印のコメントを消した
+- 12/16 の「3 か所とも消す」のうち、購入完了ページ（13）はこのリポの外なので、この回では触っていない
+
 ## 2026-12-18 TTP2 手順書: 一括取り込みの操作動画を撮り直した（branch: `fix/ttp2-bulk-import-video`）
 - `ttp2/video/bulk-import.mp4`（2,477,489 → 3,006,463 B・約 31 → 約 36 秒・1280x800・無音）と止め絵 `bulk-import.jpg`（79,554 → 85,989 B・1280x800）を差し替え。L 列のトピックまで入った行を貼り、入力形式の表の「L列 トピック」と行のトピックの札（朝活・読書）が写る。元は ClaudeCompany `outputs/91_videos/2026-12-18_ttp2-manual-bulk-import/deliverables/`（レビュー済み）
 - `scripts/ttp2_manual/pages/bulk-import.json` ver1.5: 動画の alt だけ新しい流れに合わせた（本文・静止画は前のまま）。HTML の差分は `ttp2/bulk-import/index.html` の `<video>` の aria-label 1 か所だけ
