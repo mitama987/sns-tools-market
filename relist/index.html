@@ -200,7 +200,6 @@
   .faq details p { margin: 0 0 18px; color: var(--sub); }
 
   /* 06 くわしく */
-  .ver-note { margin: 14px 0 0; padding: 12px 14px; border: 1px solid #E3C9A8; border-radius: 8px; background: #FFF8EC; color: #3A2E22; font-size: 14px; line-height: 1.75; }
   .more { margin: 0; padding-left: 1.2em; }
   .more li { margin: 6px 0; }
 </style>
@@ -328,9 +327,6 @@
           <li>ご自分の出品中の商品ページを開くと、パネルが出ます</li>
           <li>パネルのいちばん下の［ライセンスキーを入れる］で、キーを貼り付けて［確定］</li>
         </ol>
-        <!-- ▼ ストアに 0.2.0 が出たら、この p を消す（手引き・購入完了ページの同じ案内も） -->
-        <p class="ver-note on-sale">いまストアに出ている版（0.1.2・ストアでの名前は「再出品」）には、キーを入れる欄がまだありません。<b>次の版（0.2.0）に替わるまでは、キーなしでそのまま使えます。</b>キーのメールは、消さずに保存しておいてください。</p>
-        <!-- ▲ -->
         <div class="buy">
           <div class="btns pre-sale"><span class="btn off" role="button" aria-disabled="true">購入する（準備中）</span></div>
           <p class="status pre-sale"><span><span class="ph">準備中です。</span><span class="ph">Chrome ウェブストアに</span><span class="ph">新しい版が出たら、</span><span class="ph">販売を始めます</span></span></p>
@@ -393,6 +389,7 @@
 </html>
 <!--
 Version History
+- ver1.2 (2026-12-19): ストアが 0.2.0 に替わったので、0.1.2 の間の案内を消した（.ver-note の p と CSS）
 - ver1.1 (2026-12-16): 公開版。色は柿色・販売中（ゆうさん決定）。見本だけの帯を消した。ストアの版が 0.1.2 の間の案内（.ver-note）を足した（0.2.0 がストアに出たら消す）
 - ver1.0 (2026-12-16): 新規（見本）。Chrome 拡張「メルカリ再出品」の販売ページ。
   準備中／販売中は <html data-sale> の 1 か所で切り替え。色の案 3 つ（グレー・紺・柿色）は <html data-tone> と見本だけの帯。
