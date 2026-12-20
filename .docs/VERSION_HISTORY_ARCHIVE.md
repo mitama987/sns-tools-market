@@ -1,5 +1,8 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-20 XTP3 LP: 「AI 連携パック」のクーポンの期限を 2026年12月31日に訂正（branch: `fix/xtp3-ailink-coupon-date-1231`）
+- `xtp3/index.html` ver3.6: `.ailink-coupon` の `<span class="nw">（2027年1月31日まで）</span>` → `（2026年12月31日まで）`。ゆうさんの意図（今年の 12/31）と違っていたため（ゆうさん OK「全部 12/31 にそろえる」）。ほかの文は変えていない。ver3.3 の履歴の「2027年1月31日まで」は当時の記録なのでそのまま
+
 ## 2026-12-20 XTP3 LP: 「AI 連携パック（¥5,000）」のブロックを本番へ（merge a23f6ad・Vercel status success・18:02 JST）
 - `feature/xtp3-ai-link-block`（94a4453・182d392・149760a）を main に --no-ff で入れて push。下の 3 件（ver3.3〜3.5・ailink.js ver1.1）がこの時点で本番に出た。マージ前に `node --test tests/slot/slot.test.js tests/vote/vote.test.js` 81 件通過
 - 本番の確かめ（https://market.youpapatools.com/xtp3/#ai-link）: 本番の HTML は repo の xtp3/index.html と一致・ailink.js?v=20261220b が 200。¥5,000・クーポンの 1 行（2027年1月31日まで・コードの文字は無し）・フル買切りのカード「全5アドオン同梱」・よくある質問の 1 文あり。「Meta 公認」「公式連携」は 0 件
