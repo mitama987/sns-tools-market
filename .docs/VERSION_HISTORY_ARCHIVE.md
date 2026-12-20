@@ -1,5 +1,22 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-20 XTP3 LP: 「AI 連携パック」のブロックの仕上げ 2 つ（branch: `feature/xtp3-ai-link-block`・main には未反映・未配備）
+- `xtp3/index.html` ver3.5: 文字は変えていない。リードの文を句の固まり（`.ib` 4 つ）で折る（360px で「…入り／ます。」と落ちていた）。400px 以下で流れの 3 つを 1 行に収める（`@media (max-width:400px)` で `.ailink-flow` の間隔 4px・文字 12px・余白 4px 6px。360px で「ストックへ」だけ 2 行目に回っていた）
+- 確かめ（Playwright）: 14 幅（1440〜320）で横スクロールなし・1〜2 字の行 0・はみ出し 0・textContent は前と同じ・動きを切った端末は入り終わった状態・コンソールのエラー 0。流れは 430／414／400／390／375／360px で 1 行（320px は 2 行のまま）
+
+## 2026-12-20 XTP3 LP: 「AI 連携パック」のブロックの 1〜2 字だけ落ちる行を直した（branch: `feature/xtp3-ai-link-block`・main には未反映・未配備）
+- `xtp3/index.html` ver3.4: 文字は変えず、折れる所だけを変えた（方針は Fable）。できること 2 行（「（定期・予約・ランダム）」「（間隔・稼働時間帯・」「止める／始める）」）・AI の返事（「5 件を XTP3 に」「送りました。」）・見本の下の注記・`.ailink-fine`・`.ailink-coupon`（「クーポンコードをお持ちの方は、」「決済画面で入れると ¥0 になります」）を既存の `.ib` の固まりに。注記の「頼んでから」と「1 分」の間の空白は固まりの外に残した（textContent を変えないため）
+- ストックの見出し: `p.ailink-label.demo-head`（`display:flex;align-items:baseline`）＋文は `span.demo-head-text` の中で「XTP3 の」「定期投稿ストック」の固まり、件数の札 `.demo-count` に `white-space:nowrap;flex-shrink:0`。札だけが次の行に落ちない。1280／390／360px では札の位置・見出しの高さが前と同じ（差はアンチエイリアスだけ）
+- 打たれる頼む文: CSS `[data-demo-ask]{word-break:keep-all;overflow-wrap:anywhere}`。`xtp3/assets/js/ailink.js` ver1.1（`?v=20261220b`）: `ASK` の「5」と「件」の間を NBSP に。折れるのは「メイン垢の定期投稿に、」「朝向けの文面を」「5 件入れて」の切れ目だけ
+- 確かめ（Playwright・できることを開いて・見本が入り終わった状態）: 1440／1280／1180／1100／1024／900／870／820／768／430／414／390／360／320px で横スクロールなし・1〜2 字の行 0・はみ出し 0。打っている途中も 360／320px で吹き出しからはみ出さない。`#ai-link` の textContent は NBSP 1 つ以外は前と同じ。動きを切った端末では入り終わった状態のまま動かない・コンソールのエラー 0
+
+## 2026-12-20 XTP3 LP: 別売りの「AI 連携パック」のブロック（branch: `feature/xtp3-ai-link-block`・main には未反映・未配備）
+- `xtp3/index.html` ver3.3: アドオンの節のいちばん下（`addon-cta-list` の下・線で区切る）に `div.ailink#ai-link`（案 B＝カード＋動く見本・ゆうさん決定）。文と見た目は Fable の見本（ClaudeCompany `outputs/20_xtp3/2026-12-20_ai_link_addon_launch/market_block.md`・`market_block_mock.html`）をそのまま写し、見本だけの物（`only-after`・`only-a`・`only-b`・`is-new`・案 A の中身と CSS・`data-mock-buy`・帯・トースト）は外した。購入ボタンは `/api/buy/xtp3_addon_ai_link`、クーポンの受け取り方・使い方の動画（Gg6d0okDNMs）へのリンク
+- CSS はページ内の `<style>`（style.css は触っていない）。見本の土台との差 2 つをこのブロックの中だけで埋めた: `ol` の初期化（style.css は `ul` だけ）・`button.btn` の `font-family:inherit`（無いと Arial）。埋めたあとの見本との差は 0（73 要素 × 31 項目の計算済みスタイル・1280／390px）
+- `xtp3/assets/js/ailink.js` ver1.0（新規・`?v=20261220`・defer）: 動く見本（画面に入ったら 1 回だけ・「もう一度見る」・`prefers-reduced-motion: reduce` では入り終わった状態）
+- フル買切りのカード「全機能＋全5アドオン同梱」→「全5アドオン同梱」。よくある質問「アドオンパックは後から追加購入できますか？」の答えの最後に「AI 連携パック（¥5,000）は別売りで、フル買切りには含まれません。」
+- 確かめ: 1280／390／360px で横スクロールなし・コンソールのエラー 0・動きは 1 回だけで 5 件＋「5 件」の札で終わる・「もう一度見る」で繰り返す・動きを切った端末では動かない。1〜2 字だけ落ちる行は 1280px に 1 つ（「できること」の 1 行目の「ム）」・見本と同じ＝見本側の課題として Fable に戻す）
+
 ## 2026-12-19 メルカリ再出品: ストアの版が 0.1.2 の間の案内を消した（branch: `fix/relist-remove-012-note`）
 - ストアが 0.2.0「メルカリ再出品」に替わった（12/19 確認・消すのはゆうさん決定）ので、12/16 に入れた案内を消した。ほかの文は変えていない
 - `relist/index.html` ver1.2: 「買ってから使うまで」の下の `<p class="ver-note on-sale">` と前後の印のコメント（▼／▲）・使わなくなった CSS `.ver-note` を消した。`.on-sale` の出し分けの CSS はほかの要素で使うのでそのまま
