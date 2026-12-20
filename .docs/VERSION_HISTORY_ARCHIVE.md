@@ -1,5 +1,12 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-20 XTP3 LP: 別売りの「AI 連携パック」のブロック（branch: `feature/xtp3-ai-link-block`・main には未反映・未配備）
+- `xtp3/index.html` ver3.3: アドオンの節のいちばん下（`addon-cta-list` の下・線で区切る）に `div.ailink#ai-link`（案 B＝カード＋動く見本・ゆうさん決定）。文と見た目は Fable の見本（ClaudeCompany `outputs/20_xtp3/2026-12-20_ai_link_addon_launch/market_block.md`・`market_block_mock.html`）をそのまま写し、見本だけの物（`only-after`・`only-a`・`only-b`・`is-new`・案 A の中身と CSS・`data-mock-buy`・帯・トースト）は外した。購入ボタンは `/api/buy/xtp3_addon_ai_link`、クーポンの受け取り方・使い方の動画（Gg6d0okDNMs）へのリンク
+- CSS はページ内の `<style>`（style.css は触っていない）。見本の土台との差 2 つをこのブロックの中だけで埋めた: `ol` の初期化（style.css は `ul` だけ）・`button.btn` の `font-family:inherit`（無いと Arial）。埋めたあとの見本との差は 0（73 要素 × 31 項目の計算済みスタイル・1280／390px）
+- `xtp3/assets/js/ailink.js` ver1.0（新規・`?v=20261220`・defer）: 動く見本（画面に入ったら 1 回だけ・「もう一度見る」・`prefers-reduced-motion: reduce` では入り終わった状態）
+- フル買切りのカード「全機能＋全5アドオン同梱」→「全5アドオン同梱」。よくある質問「アドオンパックは後から追加購入できますか？」の答えの最後に「AI 連携パック（¥5,000）は別売りで、フル買切りには含まれません。」
+- 確かめ: 1280／390／360px で横スクロールなし・コンソールのエラー 0・動きは 1 回だけで 5 件＋「5 件」の札で終わる・「もう一度見る」で繰り返す・動きを切った端末では動かない。1〜2 字だけ落ちる行は 1280px に 1 つ（「できること」の 1 行目の「ム）」・見本と同じ＝見本側の課題として Fable に戻す）
+
 ## 2026-12-19 メルカリ再出品: ストアの版が 0.1.2 の間の案内を消した（branch: `fix/relist-remove-012-note`）
 - ストアが 0.2.0「メルカリ再出品」に替わった（12/19 確認・消すのはゆうさん決定）ので、12/16 に入れた案内を消した。ほかの文は変えていない
 - `relist/index.html` ver1.2: 「買ってから使うまで」の下の `<p class="ver-note on-sale">` と前後の印のコメント（▼／▲）・使わなくなった CSS `.ver-note` を消した。`.on-sale` の出し分けの CSS はほかの要素で使うのでそのまま

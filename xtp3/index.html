@@ -103,6 +103,86 @@
 
 .plan-feats li.sup{color:var(--deep);font-weight:700}
 .final-sup{margin-top:14px;font-size:13.5px;color:var(--deep);font-weight:600}
+
+/* ===== AI 連携パック（別売り・#ai-link・2026-12-20） ===== */
+.ailink{margin-top:64px;padding-top:56px;border-top:1px solid var(--line)}
+.ailink-title{font-size:clamp(24px,3.4vw,34px);margin:0 0 12px;text-wrap:balance}
+.ailink-lede{max-width:640px;margin:0 auto 32px;color:var(--ink-2);text-wrap:pretty}
+/* 見本の土台と style.css の差を、このブロックの中だけで埋める（style.css は ul しか初期化しない・.btn に font-family:inherit が無い＝button が Arial になる） */
+.ailink-flow,.demo-list{list-style:none;padding:0;margin:0}
+.demo-foot .btn{font-family:inherit}
+
+.ailink-card{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);background:#fff;border:2px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow-2);overflow:hidden;text-align:left}
+.ailink-main{padding:28px 28px 22px;min-width:0}
+.ailink-side{background:var(--ink);color:var(--paper);padding:28px 26px 24px;display:flex;flex-direction:column}
+
+.ailink-flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 22px}
+.ailink-flow li{background:var(--paper-2);border:1px solid var(--line);border-radius:var(--r-s);padding:6px 12px;font-size:14px;font-weight:700;line-height:1.5;white-space:nowrap}
+.ailink-flow li.arr{background:none;border:0;padding:0;color:var(--ink-3)}
+
+.ailink-label{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--ink-3);margin:0 0 8px}
+
+.ailink-detail{margin-top:0}
+.ailink-detail summary{padding-top:10px;padding-bottom:10px;min-height:44px;display:flex;align-items:center}
+.ailink-cols{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;padding-top:6px}
+.ailink-cols p{font-size:13px;font-weight:700;margin:0;color:var(--ink)}
+.ailink-cols .no li::before{content:"—";color:var(--line-2);left:0}
+.ailink-fine{font-size:12.5px;color:var(--ink-3);margin:10px 4px 0;line-height:1.7}
+
+.ailink-name{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:15px;font-weight:700;color:var(--paper)}
+.ailink-name .pair-tag{background:var(--paper);color:var(--ink)}
+.ailink-price{font-size:40px;line-height:1.1;margin:0 0 18px;color:var(--paper)}
+.ailink-price span{display:inline-block;font-size:13px;font-weight:500;color:rgba(252,250,245,.72);margin-left:6px;letter-spacing:0}
+.ailink-conds{display:grid;gap:8px;margin:0 0 22px}
+.ailink-conds li{position:relative;padding-left:22px;font-size:14px;line-height:1.6;color:rgba(252,250,245,.88)}
+.ailink-conds li::before{content:"";position:absolute;left:0;top:7px;width:13px;height:7px;border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg)}
+.ailink-side .btn-primary{min-height:52px}
+.ailink-side .btn-primary:hover{background:#fff;color:var(--accent)}
+.ailink-coupon{margin:16px 0 0;padding-top:14px;border-top:1px solid rgba(252,250,245,.18);font-size:13px;line-height:1.75;color:rgba(252,250,245,.88)}
+.ailink-coupon b{color:var(--hl);font-size:15px}
+.ailink-side a:not(.btn){color:var(--accent);font-weight:700}
+.ailink-side a:not(.btn):hover{color:#fff}
+.ailink-more{margin:10px 0 0;font-size:13px}
+.ailink-note{margin:18px auto 0;max-width:640px;font-size:13px;line-height:1.8}
+.addons .ailink-note.muted{margin-bottom:0}
+
+/* 動く見本（頼む → ストックに入る・動きは assets/js/ailink.js） */
+.ailink-demo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 18px}
+.demo-pane{border:1px solid var(--line);border-radius:var(--r-s);background:var(--paper);padding:12px 14px;min-height:226px;min-width:0}
+.demo-bubble{margin:0 0 8px;padding:9px 12px;font-size:14px;line-height:1.6;border-radius:12px;max-width:100%;width:fit-content}
+.demo-bubble.me{margin-left:auto;background:var(--ink);color:var(--paper);border-bottom-right-radius:3px;min-height:40px}
+.demo-bubble.ai{background:#fff;border:1px solid var(--line);border-bottom-left-radius:3px;color:var(--ink-2)}
+.demo-caret{display:inline-block;width:2px;height:1em;margin-left:2px;background:var(--accent);vertical-align:-2px;animation:demoBlink .8s steps(2) infinite}
+.demo-caret[hidden]{display:none}
+@keyframes demoBlink{50%{opacity:0}}
+.demo-count{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:var(--deep);color:#fff;font-size:11px;letter-spacing:.04em}
+.demo-list{counter-reset:d;display:grid;gap:0}
+.demo-list li{counter-increment:d;position:relative;padding:6px 0 6px 24px;border-bottom:1px dashed var(--line);font-size:13px;line-height:1.55;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:demoIn .28s ease both}
+.demo-list li:last-child{border-bottom:0}
+.demo-list li::before{content:counter(d);position:absolute;left:0;top:6px;width:17px;height:17px;border-radius:50%;background:var(--paper-2);border:1px solid var(--line-2);font-size:10.5px;font-weight:700;line-height:15px;text-align:center;color:var(--ink-2)}
+@keyframes demoIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.demo-empty{margin:0;font-size:13px;color:var(--ink-3)}
+.demo-foot{grid-column:1 / -1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:12.5px;color:var(--ink-3);line-height:1.6}
+.demo-foot .btn{min-height:44px}
+.demo-foot .btn[disabled]{opacity:.45;cursor:default;transform:none;background:var(--paper);color:var(--ink)}
+
+@media (max-width:860px){
+  .ailink-card{grid-template-columns:1fr}
+  .ailink-main{padding:22px 18px 16px}
+  .ailink-side{padding:24px 18px 22px}
+}
+@media (max-width:640px){
+  .ailink{margin-top:48px;padding-top:44px}
+  .ailink-flow{gap:6px}
+  .ailink-flow li{font-size:13px;padding:5px 9px}
+  .ailink-cols{grid-template-columns:1fr;gap:10px}
+  .ailink-demo{grid-template-columns:1fr}
+  .demo-pane{min-height:0}
+  .demo-stock{min-height:226px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
 </style>
 </head>
 <body>
@@ -374,7 +454,7 @@
         <ul class="plan-feats">
           <li class="sup">導入サポート（ビデオ通話 60分）</li>
           <li><b>個別にそろえるより<br>¥5,000〜¥7,000 お得</b></li>
-          <li>全機能＋全5アドオン同梱</li>
+          <li>全5アドオン同梱</li>
           <li>AIクレジット 1,000pt</li>
           <li>新機能の即時利用</li>
           <li>永続ライセンス</li>
@@ -472,6 +552,81 @@
       <li><a href="https://stripe-webhook-r260221-01.web.app/api/buy/xtp3_addon_community" target="_blank" rel="noopener">コミュニティパックを購入（¥6,000）→</a></li>
       <li><a href="https://stripe-webhook-r260221-01.web.app/api/buy/xtp3_addon_amazon" target="_blank" rel="noopener">Amazonパックを購入（¥8,000）→</a></li>
     </ul>
+
+    <!-- AI 連携パック（別売り・2026-12-20）。#ai-link へはオプチャの告知と note から直接飛ぶ -->
+    <div class="ailink" id="ai-link">
+      <p class="eyebrow center">別売りパック</p>
+      <h3 class="ailink-title serif center"><span class="ib">投稿づくりは、</span><span class="ib">いつもの AI に頼む。</span></h3>
+      <p class="ailink-lede center">Claude・Codex・Muse に「投稿を入れて」と頼むと、<br class="br-pc">文面が XToolsPro3 のストックに入ります。</p>
+
+      <div class="ailink-card">
+        <div class="ailink-main">
+          <ol class="ailink-flow" aria-label="流れ">
+            <li>AI に頼む</li>
+            <li class="arr" aria-hidden="true">→</li>
+            <li>XTP3 に届く</li>
+            <li class="arr" aria-hidden="true">→</li>
+            <li>ストックへ</li>
+          </ol>
+
+          <!-- 動く見本（頼む → ストックに入る） -->
+          <div class="ailink-demo" data-demo>
+            <div class="demo-pane">
+              <p class="ailink-label">AI に頼む</p>
+              <p class="demo-bubble me"><span data-demo-ask></span><i class="demo-caret" data-demo-caret hidden></i></p>
+              <p class="demo-bubble ai" data-demo-reply>5 件を XTP3 に送りました。</p>
+            </div>
+            <div class="demo-pane demo-stock">
+              <p class="ailink-label">XTP3 の定期投稿ストック<span class="demo-count" data-demo-count>5 件</span></p>
+              <ol class="demo-list" data-demo-list aria-live="polite"></ol>
+              <p class="demo-empty" data-demo-empty hidden>まだ空です</p>
+            </div>
+            <div class="demo-foot">
+              <button type="button" class="btn btn-secondary btn-sm" data-demo-play>もう一度見る</button>
+              <span>※ 動きのイメージです。実際は、頼んでから 1 分ほどで入ります</span>
+            </div>
+          </div>
+
+          <details class="addon-detail ailink-detail">
+            <summary>できること・できないことを見る</summary>
+            <div class="ailink-cols">
+              <div>
+                <p>できること</p>
+                <ul class="addon-detail__list">
+                  <li>文面をストックに足す（定期・予約・ランダム）</li>
+                  <li>投稿の設定を変える（間隔・稼働時間帯・止める／始める）</li>
+                  <li>アカウントとストックを読む</li>
+                </ul>
+              </div>
+              <div>
+                <p>できないこと</p>
+                <ul class="addon-detail__list no">
+                  <li>投稿の削除</li>
+                  <li>今すぐ投稿</li>
+                  <li>DM・画像</li>
+                </ul>
+              </div>
+            </div>
+            <p class="ailink-fine">ランダム投稿に入れるのは、AI 生成パックをお持ちの方だけです。X のパスワード・auth_token・cookie は、AI には送られません。</p>
+          </details>
+        </div>
+
+        <aside class="ailink-side" aria-label="AI 連携パックの料金">
+          <p class="ailink-name"><span class="pair-tag">別売り</span>AI 連携パック</p>
+          <p class="ailink-price serif">¥5,000<span>（買い切り・税込）</span></p>
+          <ul class="ailink-conds">
+            <li>ベースプランかフル買切りが必要</li>
+            <li><span class="ib">フル買切り・プレゼントには</span><span class="ib">含まれません</span></li>
+            <li>Claude・Codex・Muse の料金は別</li>
+          </ul>
+          <a href="https://stripe-webhook-r260221-01.web.app/api/buy/xtp3_addon_ai_link" class="btn btn-primary btn-block" target="_blank" rel="noopener">AI 連携パックを購入（¥5,000）</a>
+          <p class="ailink-coupon">クーポンコードをお持ちの方は、決済画面で入れると <b class="nw">¥0</b> になります<span class="nw">（2027年1月31日まで）</span>。<br><a href="https://xtools-docs-auth.web.app/xtp3-ai-link.html#price" target="_blank" rel="noopener">クーポンの受け取り方を見る →</a></p>
+          <p class="ailink-more"><a href="https://www.youtube.com/watch?v=Gg6d0okDNMs" target="_blank" rel="noopener">使い方を動画で見る（約3分）→</a></p>
+        </aside>
+      </div>
+
+      <p class="center muted ailink-note">※ はじめての方は、先にベースプランをお選びください。<span class="ib">AI 連携パックだけのご購入では、</span><span class="ib">ベースプランは付きません。</span></p>
+    </div>
   </div>
 </section>
 
@@ -609,7 +764,7 @@
     </details>
     <details class="qa">
       <summary>アドオンパックは後から追加購入できますか？</summary>
-      <div class="qa-body"><p>はい。アドオンはベースプランをお持ちの方向けの追加機能で、必要なタイミングで好きなパックを追加できます（アドオンだけのご購入では、ベースプランは付きません）。最初から全部欲しい方は、全5アドオン同梱の <b>フル買切り（¥30,000）</b> もお選びいただけます。</p></div>
+      <div class="qa-body"><p>はい。アドオンはベースプランをお持ちの方向けの追加機能で、必要なタイミングで好きなパックを追加できます（アドオンだけのご購入では、ベースプランは付きません）。最初から全部欲しい方は、全5アドオン同梱の <b>フル買切り（¥30,000）</b> もお選びいただけます。AI 連携パック（¥5,000）は別売りで、フル買切りには含まれません。</p></div>
     </details>
     <details class="qa">
       <summary>Amazon在庫復活で、Keepaは有料版必要ですか？</summary>
@@ -668,9 +823,11 @@
 <!-- Stripe 直販: 紹介コード（?ref=）と流入元（a_src・a_lp・a_first）を購入ボタン（Functions の /api/buy/<sku>）に付ける。処理はマーケット共通の assets/js/ref.js（2026-11-14 にインラインから移した） -->
 <script src="../assets/js/ref.js?v=20261114"></script>
 <script src="assets/js/faq.js" defer></script>
+<script src="assets/js/ailink.js?v=20261220" defer></script>
 
 <!--
 Version History
+- ver3.3 (2026-12-20): アドオンの節のいちばん下（5 つの購入リンクの下・線で区切る）に、別売りの「AI 連携パック」のブロック `#ai-link`（案 B＝カード＋動く見本・ゆうさん決定）。左に流れ（AI に頼む → XTP3 に届く → ストックへ）と動く見本（頼む文が打たれて、ストックに 5 件が入る・画面に入ったら 1 回だけ・「もう一度見る」・動きを切っている端末では入り終わった状態）とできること／できないこと、右に ¥5,000（買い切り・税込）・条件 3 つ・購入ボタン（/api/buy/xtp3_addon_ai_link）・クーポンの 1 行（2027年1月31日まで）・使い方の動画。文と見た目は Fable の見本（ClaudeCompany outputs/20_xtp3/2026-12-20_ai_link_addon_launch/）のまま。CSS はページ内の `<style>`、動きは assets/js/ailink.js。フル買切りのカードの「全機能＋全5アドオン同梱」→「全5アドオン同梱」。よくある質問「アドオンパックは後から追加購入できますか？」の答えの最後に「AI 連携パック（¥5,000）は別売りで、フル買切りには含まれません。」
 - ver3.2 (2026-12-18): アドオン 5 つを一律 +2,000 円（12/02 に作った ver2.8 の中身・XTP3 v4.38 の配布の日に公開）（AI生成・エンゲージメント・コミュニティ 6,000 円／マルチアカウント 7,000 円／Amazon在庫復活 8,000 円。ベースとフルは変更なし）。カードの画像 5 枚（png と webp）・alt 5 つ・購入リンクの文字 5 つを新しい値段に。フル買切りのカードの「導入サポート」の次に「個別にそろえるより ¥5,000〜¥7,000 お得」（太字・2 行）を追加
 - ver3.1 (2026-12-14): 「よくあるつまずき」5 つを「導入サポート」の節から「よくある質問」の 8 つの下へ移し、開け閉めする Q&A の形に（小見出し「使い始めの、よくあるつまずき」・答える人と手順書へのリンクはその下）。ゆうさん「よくある躓きはQAの方でいいんじゃない？」
 - ver3.0 (2026-12-14): 「主要機能」の下に節「最初にやるのは、この3つだけ。」（専用フォルダに置いて起動・X アカウントを 1 つ登録・投稿を 1 件予約して確かめる／ほかの機能は慣れてから）。「導入サポート」の節に「よくあるつまずきと、解き方」5 つ（FAQ の件数が多い話題から）と、答える人（ツールを作った Youパパ本人）・手順書のトラブルシューティングへのリンクを追加。みおさんの教材の「迷わせない入口」「サポートを中身で見せる」から（ゆうさん OK・案 B）
