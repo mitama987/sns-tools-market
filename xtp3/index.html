@@ -628,7 +628,7 @@
             <li>Claude・Codex・Muse の料金は別</li>
           </ul>
           <a href="https://stripe-webhook-r260221-01.web.app/api/buy/xtp3_addon_ai_link" class="btn btn-primary btn-block" target="_blank" rel="noopener">AI 連携パックを購入（¥5,000）</a>
-          <p class="ailink-coupon"><span class="ib">クーポンコードをお持ちの方は、</span><span class="ib">決済画面で入れると <b class="nw">¥0</b> になります</span><span class="nw">（2027年1月31日まで）</span>。<br><a href="https://xtools-docs-auth.web.app/xtp3-ai-link.html#price" target="_blank" rel="noopener">クーポンの受け取り方を見る →</a></p>
+          <p class="ailink-coupon"><span class="ib">クーポンコードをお持ちの方は、</span><span class="ib">決済画面で入れると <b class="nw">¥0</b> になります</span><span class="nw">（2026年12月31日まで）</span>。<br><a href="https://xtools-docs-auth.web.app/xtp3-ai-link.html#price" target="_blank" rel="noopener">クーポンの受け取り方を見る →</a></p>
           <p class="ailink-more"><a href="https://www.youtube.com/watch?v=Gg6d0okDNMs" target="_blank" rel="noopener">使い方を動画で見る（約3分）→</a></p>
         </aside>
       </div>
@@ -835,6 +835,7 @@
 
 <!--
 Version History
+- ver3.6 (2026-12-20): 「AI 連携パック」（#ai-link）のクーポンの期限を 2026年12月31日に訂正（「（2027年1月31日まで）」→「（2026年12月31日まで）」・ほかの文は変えていない・ゆうさん OK）
 - ver3.4 (2026-12-20): 「AI 連携パック」（#ai-link）の中で、行の終わりの 1〜2 字（「ム）」「た。」「5件」「て」「れて」「る）」「ん。」「す」）が次の行に落ちないように、折れる所だけを直した（文字は変えていない）。できること 2 行・AI の返事・見本の下の注記・.ailink-fine・クーポンの 1 文を `.ib` の固まりに分けた。ストックの見出しは `.demo-head`（flex）で件数の札を 1 行目の右に固定し、文は「XTP3 の」「定期投稿ストック」で折る。打たれる頼む文は `[data-demo-ask]{word-break:keep-all;overflow-wrap:anywhere}`＋「5」と「件」の間を NBSP（ailink.js ver1.1・?v=20261220b）にして「、」と空白でだけ折る。確かめ: 1440〜320px の 14 幅で 1〜2 字の行 0・はみ出し 0・横スクロールなし
 - ver3.5 (2026-12-20): 「AI 連携パック」（#ai-link）の仕上げ 2 つ（文字は変えていない）: リードの文を句の固まり（.ib）で折る（360px で「…入り／ます。」と落ちていた）・400px 以下で流れの 3 つ（AI に頼む → XTP3 に届く → ストックへ）を 1 行に収める（.ailink-flow の間隔 4px・文字 12px・余白 4px 6px。360px で「ストックへ」だけ 2 行目に回っていた。320px では 2 行のまま）
 - ver3.3 (2026-12-20): アドオンの節のいちばん下（5 つの購入リンクの下・線で区切る）に、別売りの「AI 連携パック」のブロック `#ai-link`（案 B＝カード＋動く見本・ゆうさん決定）。左に流れ（AI に頼む → XTP3 に届く → ストックへ）と動く見本（頼む文が打たれて、ストックに 5 件が入る・画面に入ったら 1 回だけ・「もう一度見る」・動きを切っている端末では入り終わった状態）とできること／できないこと、右に ¥5,000（買い切り・税込）・条件 3 つ・購入ボタン（/api/buy/xtp3_addon_ai_link）・クーポンの 1 行（2027年1月31日まで）・使い方の動画。文と見た目は Fable の見本（ClaudeCompany outputs/20_xtp3/2026-12-20_ai_link_addon_launch/）のまま。CSS はページ内の `<style>`、動きは assets/js/ailink.js。フル買切りのカードの「全機能＋全5アドオン同梱」→「全5アドオン同梱」。よくある質問「アドオンパックは後から追加購入できますか？」の答えの最後に「AI 連携パック（¥5,000）は別売りで、フル買切りには含まれません。」
