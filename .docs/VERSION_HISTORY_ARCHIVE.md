@@ -1,5 +1,12 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-20 XTP3 LP: 「AI 連携パック（¥5,000）」のブロックを本番へ（merge a23f6ad・Vercel status success・18:02 JST）
+- `feature/xtp3-ai-link-block`（94a4453・182d392・149760a）を main に --no-ff で入れて push。下の 3 件（ver3.3〜3.5・ailink.js ver1.1）がこの時点で本番に出た。マージ前に `node --test tests/slot/slot.test.js tests/vote/vote.test.js` 81 件通過
+- 本番の確かめ（https://market.youpapatools.com/xtp3/#ai-link）: 本番の HTML は repo の xtp3/index.html と一致・ailink.js?v=20261220b が 200。¥5,000・クーポンの 1 行（2027年1月31日まで・コードの文字は無し）・フル買切りのカード「全5アドオン同梱」・よくある質問の 1 文あり。「Meta 公認」「公式連携」は 0 件
+- 購入ボタン `/api/buy/xtp3_addon_ai_link` は `?test=1` 付きで 303 → checkout.stripe.com（cs_test）。`?test=1` なしの本番の URL は開いていない
+- Playwright（headless・1280／390／360px）: 横スクロールなし・コンソールのエラー 0・4xx/5xx 0。動く見本は画面に入って 1 回だけ（離れて戻っても動き直さない）→ 5 件＋「5 件」の札・「もう一度見る」で繰り返す。トップ（/）と /xtp3/ の先頭は 200・横はみ出し 0・トップの HTML は前と同じ
+- 気づいたこと（直していない）: 読み込みと同時に #ai-link へ飛ぶと、390／360px では着地が 88px（scroll-padding-top）より 121／72px 上になる（smooth スクロール中に上の画像などで高さが伸びるため。ブロックの見出しは見えている）。読み込み後にアンカーを押し直すと 88px にぴったり着く
+
 ## 2026-12-20 XTP3 LP: 「AI 連携パック」のブロックの仕上げ 2 つ（branch: `feature/xtp3-ai-link-block`・main には未反映・未配備）
 - `xtp3/index.html` ver3.5: 文字は変えていない。リードの文を句の固まり（`.ib` 4 つ）で折る（360px で「…入り／ます。」と落ちていた）。400px 以下で流れの 3 つを 1 行に収める（`@media (max-width:400px)` で `.ailink-flow` の間隔 4px・文字 12px・余白 4px 6px。360px で「ストックへ」だけ 2 行目に回っていた）
 - 確かめ（Playwright）: 14 幅（1440〜320）で横スクロールなし・1〜2 字の行 0・はみ出し 0・textContent は前と同じ・動きを切った端末は入り終わった状態・コンソールのエラー 0。流れは 430／414／400／390／375／360px で 1 行（320px は 2 行のまま）
