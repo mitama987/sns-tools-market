@@ -151,11 +151,15 @@
 .demo-pane{border:1px solid var(--line);border-radius:var(--r-s);background:var(--paper);padding:12px 14px;min-height:226px;min-width:0}
 .demo-bubble{margin:0 0 8px;padding:9px 12px;font-size:14px;line-height:1.6;border-radius:12px;max-width:100%;width:fit-content}
 .demo-bubble.me{margin-left:auto;background:var(--ink);color:var(--paper);border-bottom-right-radius:3px;min-height:40px}
+/* 打たれる頼む文は「、」と空白（5 と件の間は NBSP）でだけ折る＝1〜2 字の行を出さない */
+[data-demo-ask]{word-break:keep-all;overflow-wrap:anywhere}
 .demo-bubble.ai{background:#fff;border:1px solid var(--line);border-bottom-left-radius:3px;color:var(--ink-2)}
 .demo-caret{display:inline-block;width:2px;height:1em;margin-left:2px;background:var(--accent);vertical-align:-2px;animation:demoBlink .8s steps(2) infinite}
 .demo-caret[hidden]{display:none}
 @keyframes demoBlink{50%{opacity:0}}
-.demo-count{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:var(--deep);color:#fff;font-size:11px;letter-spacing:.04em}
+.demo-count{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:var(--deep);color:#fff;font-size:11px;letter-spacing:.04em;white-space:nowrap;flex-shrink:0}
+/* ストックの見出し: 件数の札は 1 行目の右に固定（札だけが次の行に落ちない）・見出しの文は「XTP3 の」「定期投稿ストック」で折る */
+.demo-head{display:flex;align-items:baseline}
 .demo-list{counter-reset:d;display:grid;gap:0}
 .demo-list li{counter-increment:d;position:relative;padding:6px 0 6px 24px;border-bottom:1px dashed var(--line);font-size:13px;line-height:1.55;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:demoIn .28s ease both}
 .demo-list li:last-child{border-bottom:0}
@@ -574,16 +578,16 @@
             <div class="demo-pane">
               <p class="ailink-label">AI に頼む</p>
               <p class="demo-bubble me"><span data-demo-ask></span><i class="demo-caret" data-demo-caret hidden></i></p>
-              <p class="demo-bubble ai" data-demo-reply>5 件を XTP3 に送りました。</p>
+              <p class="demo-bubble ai" data-demo-reply><span class="ib">5 件を XTP3 に</span><span class="ib">送りました。</span></p>
             </div>
             <div class="demo-pane demo-stock">
-              <p class="ailink-label">XTP3 の定期投稿ストック<span class="demo-count" data-demo-count>5 件</span></p>
+              <p class="ailink-label demo-head"><span class="demo-head-text"><span class="ib">XTP3 の</span><span class="ib">定期投稿ストック</span></span><span class="demo-count" data-demo-count>5 件</span></p>
               <ol class="demo-list" data-demo-list aria-live="polite"></ol>
               <p class="demo-empty" data-demo-empty hidden>まだ空です</p>
             </div>
             <div class="demo-foot">
               <button type="button" class="btn btn-secondary btn-sm" data-demo-play>もう一度見る</button>
-              <span>※ 動きのイメージです。実際は、頼んでから 1 分ほどで入ります</span>
+              <span><span class="ib">※ 動きのイメージです。</span><span class="ib">実際は、頼んでから</span> <span class="ib">1 分ほどで入ります</span></span>
             </div>
           </div>
 
@@ -593,8 +597,8 @@
               <div>
                 <p>できること</p>
                 <ul class="addon-detail__list">
-                  <li>文面をストックに足す（定期・予約・ランダム）</li>
-                  <li>投稿の設定を変える（間隔・稼働時間帯・止める／始める）</li>
+                  <li>文面をストックに足す<span class="ib">（定期・予約・ランダム）</span></li>
+                  <li>投稿の設定を変える<span class="ib">（間隔・稼働時間帯・</span><span class="ib">止める／始める）</span></li>
                   <li>アカウントとストックを読む</li>
                 </ul>
               </div>
@@ -607,7 +611,7 @@
                 </ul>
               </div>
             </div>
-            <p class="ailink-fine">ランダム投稿に入れるのは、AI 生成パックをお持ちの方だけです。X のパスワード・auth_token・cookie は、AI には送られません。</p>
+            <p class="ailink-fine"><span class="ib">ランダム投稿に入れるのは、</span><span class="ib">AI 生成パックを</span><span class="ib">お持ちの方だけです。</span><span class="ib">X のパスワード・</span><span class="ib">auth_token・cookie は、</span><span class="ib">AI には送られません。</span></p>
           </details>
         </div>
 
@@ -620,7 +624,7 @@
             <li>Claude・Codex・Muse の料金は別</li>
           </ul>
           <a href="https://stripe-webhook-r260221-01.web.app/api/buy/xtp3_addon_ai_link" class="btn btn-primary btn-block" target="_blank" rel="noopener">AI 連携パックを購入（¥5,000）</a>
-          <p class="ailink-coupon">クーポンコードをお持ちの方は、決済画面で入れると <b class="nw">¥0</b> になります<span class="nw">（2027年1月31日まで）</span>。<br><a href="https://xtools-docs-auth.web.app/xtp3-ai-link.html#price" target="_blank" rel="noopener">クーポンの受け取り方を見る →</a></p>
+          <p class="ailink-coupon"><span class="ib">クーポンコードをお持ちの方は、</span><span class="ib">決済画面で入れると <b class="nw">¥0</b> になります</span><span class="nw">（2027年1月31日まで）</span>。<br><a href="https://xtools-docs-auth.web.app/xtp3-ai-link.html#price" target="_blank" rel="noopener">クーポンの受け取り方を見る →</a></p>
           <p class="ailink-more"><a href="https://www.youtube.com/watch?v=Gg6d0okDNMs" target="_blank" rel="noopener">使い方を動画で見る（約3分）→</a></p>
         </aside>
       </div>
@@ -823,10 +827,11 @@
 <!-- Stripe 直販: 紹介コード（?ref=）と流入元（a_src・a_lp・a_first）を購入ボタン（Functions の /api/buy/<sku>）に付ける。処理はマーケット共通の assets/js/ref.js（2026-11-14 にインラインから移した） -->
 <script src="../assets/js/ref.js?v=20261114"></script>
 <script src="assets/js/faq.js" defer></script>
-<script src="assets/js/ailink.js?v=20261220" defer></script>
+<script src="assets/js/ailink.js?v=20261220b" defer></script>
 
 <!--
 Version History
+- ver3.4 (2026-12-20): 「AI 連携パック」（#ai-link）の中で、行の終わりの 1〜2 字（「ム）」「た。」「5件」「て」「れて」「る）」「ん。」「す」）が次の行に落ちないように、折れる所だけを直した（文字は変えていない）。できること 2 行・AI の返事・見本の下の注記・.ailink-fine・クーポンの 1 文を `.ib` の固まりに分けた。ストックの見出しは `.demo-head`（flex）で件数の札を 1 行目の右に固定し、文は「XTP3 の」「定期投稿ストック」で折る。打たれる頼む文は `[data-demo-ask]{word-break:keep-all;overflow-wrap:anywhere}`＋「5」と「件」の間を NBSP（ailink.js ver1.1・?v=20261220b）にして「、」と空白でだけ折る。確かめ: 1440〜320px の 14 幅で 1〜2 字の行 0・はみ出し 0・横スクロールなし
 - ver3.3 (2026-12-20): アドオンの節のいちばん下（5 つの購入リンクの下・線で区切る）に、別売りの「AI 連携パック」のブロック `#ai-link`（案 B＝カード＋動く見本・ゆうさん決定）。左に流れ（AI に頼む → XTP3 に届く → ストックへ）と動く見本（頼む文が打たれて、ストックに 5 件が入る・画面に入ったら 1 回だけ・「もう一度見る」・動きを切っている端末では入り終わった状態）とできること／できないこと、右に ¥5,000（買い切り・税込）・条件 3 つ・購入ボタン（/api/buy/xtp3_addon_ai_link）・クーポンの 1 行（2027年1月31日まで）・使い方の動画。文と見た目は Fable の見本（ClaudeCompany outputs/20_xtp3/2026-12-20_ai_link_addon_launch/）のまま。CSS はページ内の `<style>`、動きは assets/js/ailink.js。フル買切りのカードの「全機能＋全5アドオン同梱」→「全5アドオン同梱」。よくある質問「アドオンパックは後から追加購入できますか？」の答えの最後に「AI 連携パック（¥5,000）は別売りで、フル買切りには含まれません。」
 - ver3.2 (2026-12-18): アドオン 5 つを一律 +2,000 円（12/02 に作った ver2.8 の中身・XTP3 v4.38 の配布の日に公開）（AI生成・エンゲージメント・コミュニティ 6,000 円／マルチアカウント 7,000 円／Amazon在庫復活 8,000 円。ベースとフルは変更なし）。カードの画像 5 枚（png と webp）・alt 5 つ・購入リンクの文字 5 つを新しい値段に。フル買切りのカードの「導入サポート」の次に「個別にそろえるより ¥5,000〜¥7,000 お得」（太字・2 行）を追加
 - ver3.1 (2026-12-14): 「よくあるつまずき」5 つを「導入サポート」の節から「よくある質問」の 8 つの下へ移し、開け閉めする Q&A の形に（小見出し「使い始めの、よくあるつまずき」・答える人と手順書へのリンクはその下）。ゆうさん「よくある躓きはQAの方でいいんじゃない？」
