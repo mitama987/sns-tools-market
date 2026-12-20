@@ -184,6 +184,10 @@
   .demo-pane{min-height:0}
   .demo-stock{min-height:226px}
 }
+@media (max-width:400px){
+  .ailink-flow{gap:4px}
+  .ailink-flow li{font-size:12px;padding:4px 6px}
+}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important}
 }
@@ -561,7 +565,7 @@
     <div class="ailink" id="ai-link">
       <p class="eyebrow center">別売りパック</p>
       <h3 class="ailink-title serif center"><span class="ib">投稿づくりは、</span><span class="ib">いつもの AI に頼む。</span></h3>
-      <p class="ailink-lede center">Claude・Codex・Muse に「投稿を入れて」と頼むと、<br class="br-pc">文面が XToolsPro3 のストックに入ります。</p>
+      <p class="ailink-lede center"><span class="ib">Claude・Codex・Muse に</span><span class="ib">「投稿を入れて」と頼むと、</span><br class="br-pc"><span class="ib">文面が XToolsPro3 の</span><span class="ib">ストックに入ります。</span></p>
 
       <div class="ailink-card">
         <div class="ailink-main">
@@ -832,6 +836,7 @@
 <!--
 Version History
 - ver3.4 (2026-12-20): 「AI 連携パック」（#ai-link）の中で、行の終わりの 1〜2 字（「ム）」「た。」「5件」「て」「れて」「る）」「ん。」「す」）が次の行に落ちないように、折れる所だけを直した（文字は変えていない）。できること 2 行・AI の返事・見本の下の注記・.ailink-fine・クーポンの 1 文を `.ib` の固まりに分けた。ストックの見出しは `.demo-head`（flex）で件数の札を 1 行目の右に固定し、文は「XTP3 の」「定期投稿ストック」で折る。打たれる頼む文は `[data-demo-ask]{word-break:keep-all;overflow-wrap:anywhere}`＋「5」と「件」の間を NBSP（ailink.js ver1.1・?v=20261220b）にして「、」と空白でだけ折る。確かめ: 1440〜320px の 14 幅で 1〜2 字の行 0・はみ出し 0・横スクロールなし
+- ver3.5 (2026-12-20): 「AI 連携パック」（#ai-link）の仕上げ 2 つ（文字は変えていない）: リードの文を句の固まり（.ib）で折る（360px で「…入り／ます。」と落ちていた）・400px 以下で流れの 3 つ（AI に頼む → XTP3 に届く → ストックへ）を 1 行に収める（.ailink-flow の間隔 4px・文字 12px・余白 4px 6px。360px で「ストックへ」だけ 2 行目に回っていた。320px では 2 行のまま）
 - ver3.3 (2026-12-20): アドオンの節のいちばん下（5 つの購入リンクの下・線で区切る）に、別売りの「AI 連携パック」のブロック `#ai-link`（案 B＝カード＋動く見本・ゆうさん決定）。左に流れ（AI に頼む → XTP3 に届く → ストックへ）と動く見本（頼む文が打たれて、ストックに 5 件が入る・画面に入ったら 1 回だけ・「もう一度見る」・動きを切っている端末では入り終わった状態）とできること／できないこと、右に ¥5,000（買い切り・税込）・条件 3 つ・購入ボタン（/api/buy/xtp3_addon_ai_link）・クーポンの 1 行（2027年1月31日まで）・使い方の動画。文と見た目は Fable の見本（ClaudeCompany outputs/20_xtp3/2026-12-20_ai_link_addon_launch/）のまま。CSS はページ内の `<style>`、動きは assets/js/ailink.js。フル買切りのカードの「全機能＋全5アドオン同梱」→「全5アドオン同梱」。よくある質問「アドオンパックは後から追加購入できますか？」の答えの最後に「AI 連携パック（¥5,000）は別売りで、フル買切りには含まれません。」
 - ver3.2 (2026-12-18): アドオン 5 つを一律 +2,000 円（12/02 に作った ver2.8 の中身・XTP3 v4.38 の配布の日に公開）（AI生成・エンゲージメント・コミュニティ 6,000 円／マルチアカウント 7,000 円／Amazon在庫復活 8,000 円。ベースとフルは変更なし）。カードの画像 5 枚（png と webp）・alt 5 つ・購入リンクの文字 5 つを新しい値段に。フル買切りのカードの「導入サポート」の次に「個別にそろえるより ¥5,000〜¥7,000 お得」（太字・2 行）を追加
 - ver3.1 (2026-12-14): 「よくあるつまずき」5 つを「導入サポート」の節から「よくある質問」の 8 つの下へ移し、開け閉めする Q&A の形に（小見出し「使い始めの、よくあるつまずき」・答える人と手順書へのリンクはその下）。ゆうさん「よくある躓きはQAの方でいいんじゃない？」

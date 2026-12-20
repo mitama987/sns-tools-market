@@ -1,5 +1,9 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-20 XTP3 LP: 「AI 連携パック」のブロックの仕上げ 2 つ（branch: `feature/xtp3-ai-link-block`・main には未反映・未配備）
+- `xtp3/index.html` ver3.5: 文字は変えていない。リードの文を句の固まり（`.ib` 4 つ）で折る（360px で「…入り／ます。」と落ちていた）。400px 以下で流れの 3 つを 1 行に収める（`@media (max-width:400px)` で `.ailink-flow` の間隔 4px・文字 12px・余白 4px 6px。360px で「ストックへ」だけ 2 行目に回っていた）
+- 確かめ（Playwright）: 14 幅（1440〜320）で横スクロールなし・1〜2 字の行 0・はみ出し 0・textContent は前と同じ・動きを切った端末は入り終わった状態・コンソールのエラー 0。流れは 430／414／400／390／375／360px で 1 行（320px は 2 行のまま）
+
 ## 2026-12-20 XTP3 LP: 「AI 連携パック」のブロックの 1〜2 字だけ落ちる行を直した（branch: `feature/xtp3-ai-link-block`・main には未反映・未配備）
 - `xtp3/index.html` ver3.4: 文字は変えず、折れる所だけを変えた（方針は Fable）。できること 2 行（「（定期・予約・ランダム）」「（間隔・稼働時間帯・」「止める／始める）」）・AI の返事（「5 件を XTP3 に」「送りました。」）・見本の下の注記・`.ailink-fine`・`.ailink-coupon`（「クーポンコードをお持ちの方は、」「決済画面で入れると ¥0 になります」）を既存の `.ib` の固まりに。注記の「頼んでから」と「1 分」の間の空白は固まりの外に残した（textContent を変えないため）
 - ストックの見出し: `p.ailink-label.demo-head`（`display:flex;align-items:baseline`）＋文は `span.demo-head-text` の中で「XTP3 の」「定期投稿ストック」の固まり、件数の札 `.demo-count` に `white-space:nowrap;flex-shrink:0`。札だけが次の行に落ちない。1280／390／360px では札の位置・見出しの高さが前と同じ（差はアンチエイリアスだけ）
