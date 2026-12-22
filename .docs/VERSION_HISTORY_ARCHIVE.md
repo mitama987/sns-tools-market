@@ -1,5 +1,8 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-22 XTP3 LP: プラン比較の「ランダム投稿」の行を事実に合わせて訂正（branch: `fix/xtp3-compare-random-post`）
+- `xtp3/index.html` ver3.7: プラン比較のランダム投稿の行: 買い切り＋アドオンの列を「○」→「AI 生成パックで ○」（ランダム投稿は AI 生成パックの機能のため）。無料の「—」とフル買切りの「○」・ほかの文は変えていない
+
 ## 2026-12-20 XTP3 LP: 「AI 連携パック」のクーポンの期限を 2026年12月31日に訂正（branch: `fix/xtp3-ailink-coupon-date-1231`）
 - `xtp3/index.html` ver3.6: `.ailink-coupon` の `<span class="nw">（2027年1月31日まで）</span>` → `（2026年12月31日まで）`。ゆうさんの意図（今年の 12/31）と違っていたため（ゆうさん OK「全部 12/31 にそろえる」）。ほかの文は変えていない。ver3.3 の履歴の「2027年1月31日まで」は当時の記録なのでそのまま
 
