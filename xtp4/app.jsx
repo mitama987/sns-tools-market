@@ -651,6 +651,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(<App />);
 
 /*
 Version History
+- ver1.8 (2026-12-23): マーケットへ戻る帯の小さい字を、トップのヘッダーと同じ「Tools · 12 items」に
 - ver1.7 (2026-11-01): 料金表の「Pro を始める」を theapps → Stripe 直販（/api/buy/xtp4_premium_monthly）に（ゆうさん）
 - ver1.6 (2026-11-01): XTP4 自身のフッター（Made for X.・ロゴ・©）を削除し、マーケット共通フッターだけに（ゆうさん）
 - ver1.5 (2026-11-01): マーケットの帯は下にスクロールした分だけ上に隠れる（XTP3 と同じ見え方・ゆうさん）。フッターの中身の無いリンク（href="#" の特商法・規約・プライバシー・問い合わせ）を削除＝下のマーケット共通フッターに特商法・問い合わせがある

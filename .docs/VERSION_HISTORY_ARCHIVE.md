@@ -1,5 +1,9 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-23 戻る帯の件数をトップとそろえた・7 つ追加を本番へ（7 つ追加の merge は e3bfd73・帯は 2b5e283）
+- `feature/top-add-7-tools` を main に入れて本番へ（ゆうさん OK。Spike のサムネは今の絵のまま）。本番で browser_check 5 分割・links_check すべて OK
+- LP・手順書・投票ページの戻る帯（21 ファイル）の「SNS Tools · 9 items」→「Tools · 12 items」（トップのヘッダーと同じ字）。販売中の数が変わったら、この帯も一緒に直す
+
 ## 2026-12-22 XTP3 LP: プラン比較の「ランダム投稿」の行を事実に合わせて訂正（branch: `fix/xtp3-compare-random-post`）
 - `xtp3/index.html` ver3.7: プラン比較のランダム投稿の行: 買い切り＋アドオンの列を「○」→「AI 生成パックで ○」（ランダム投稿は AI 生成パックの機能のため）。無料の「—」とフル買切りの「○」・ほかの文は変えていない
 
