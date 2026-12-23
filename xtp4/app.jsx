@@ -146,7 +146,7 @@ const Nav = () => {
       {/* マーケットへ戻る帯（2026-11-01・見た目は index.html の .mk-back）。ヘッダーが fixed なのでヘッダーの中に置く */}
       <div className="mk-back"><div className="mk-in"><a href="../" title="Youパパツールマーケット（ほかのツール）">
         <svg viewBox="0 0 22 22" aria-hidden="true"><rect x="1.5" y="1.5" width="19" height="19" rx="4" fill="#C2533C"/><path d="M6 15V7l3 5 3-5v8" fill="none" stroke="#FBEDD9" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/><circle cx="15.5" cy="15" r="1.2" fill="#FBEDD9"/></svg>
-        <span className="mk-t"><span className="mk-name">Youパパツールマーケット</span><span className="mk-sub">SNS Tools · 9 items</span></span>
+        <span className="mk-t"><span className="mk-name">Youパパツールマーケット</span><span className="mk-sub">Tools · 12 items</span></span>
       </a></div></div>
       <div className="max-w-6xl mx-auto px-5 md:px-6 h-16 flex items-center justify-between">
         <Logo />
