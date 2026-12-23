@@ -518,7 +518,7 @@ function ShelfCard({ p }) {
       <div className="flex items-start gap-2 mb-2.5">
         <div className="min-w-0 flex-1">
           <div className="text-[18px] lg:text-[17px] font-bold text-[#0F1111] leading-tight lg:min-h-[2.5em] xl:min-h-0"><ShortName s={p.short} /></div>
-          <div className="text-[14px] text-gray-800 leading-[1.5] mt-1 line-clamp-2 h-[3em]" style={{ wordBreak: 'auto-phrase' }}>{tagline}</div>
+          <div className="text-[14px] text-gray-800 leading-[1.5] mt-1 line-clamp-2 h-[3em] lg:line-clamp-3 lg:h-[4.5em] xl:line-clamp-2 xl:h-[3em]" style={{ wordBreak: 'auto-phrase' }}>{tagline}</div>
         </div>
         <InfoBtn onClick={() => setInfo(true)} label={p.short + ' の補足を見る'} open={info} />
       </div>

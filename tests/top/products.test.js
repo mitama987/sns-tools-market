@@ -137,3 +137,14 @@ test('計測が新しい棚を見ている', () => {
 Version History
 - ver1.0 (2026-12-23): 新規（トップに 7 つ足したとき）
 */
+
+test('決まったロゴがある製品は、AI に描かせず実物のマークで組む', () => {
+  const read = (f) => require('fs').readFileSync(require('path').join(__dirname, '../../scripts', f), 'utf8');
+  const gen = read('gen_thumbs.py');
+  const compose = read('compose_thumbs.py');
+  for (const k of ['affilia', 'irodori', 'xdiag', 'relist']) {
+    assert.ok(!gen.includes(`"${k}": {`), `${k} が gen_thumbs.py にある`);
+    assert.ok(compose.includes(`"${k}": dict(`), `${k} が compose_thumbs.py にない`);
+  }
+  assert.ok(compose.includes('M16 49 L32 14 L48 49'), 'Affilia の A-1 の線');
+});

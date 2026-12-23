@@ -168,45 +168,13 @@ VARIANTS: dict[str, dict[str, str]] = {
         ),
         "text_color": "warm dark brown (#3A2210)",
     },
-    # ─── 2026-12-23 に足した 7 つ（絵の案: Fable の計画） ───
+    # ─── 2026-12-23 に足した物。affilia・irodori・xdiag・relist は決まったロゴがあるので compose_thumbs.py で組む ───
     "spike": {
         "label": "Spike",
         "glyph": "zigzag peak line in vivid orange (#FFB020) instead of white: a flat short line, then one tall sharp mountain-like spike, then a flat short line, drawn as a single thick angular stroke",
         "gradient": "from navy blue (#1E3A7B) at the top-left to deep navy (#14265A) at the bottom-right",
         "background": "a soft pale navy-blue to cream gradient (#E3E9F7 at top-left to #FBF4E6 at bottom-right) with a faint blue glow in the corners.",
         "text_color": "deep navy (#14265A)",
-    },
-    "affilia": {
-        "label": "Affilia",
-        "glyph": "pair of two interlocking chain links, tilted diagonally",
-        "gradient": "from deep green (#0F7A5A) at the top-left to blue-green teal (#0B6E7A) at the bottom-right",
-        "background": "a soft pale mint gradient (#E8F8F1 at top-left to #CDEBE0 at bottom-right) with a faint green glow in the corners.",
-        "text_color": "deep forest green (#0B3B30)",
-    },
-    "irodori": {
-        "label": "Irodori",
-        "glyph": "artist's paint palette with a thumb hole and five round paint wells (not a camera)",
-        "gradient": "from coral (#FF7A6B) at the top-left through golden yellow (#F9B233) to soft wisteria purple (#A78BDA) at the bottom-right",
-        "background": "a soft pale peach gradient (#FFF1EA at top-left to #FBDDE0 at bottom-right) with a faint coral glow in the corners.",
-        "text_color": "deep plum brown (#4A1F2E)",
-    },
-    "xdiag": {
-        "label": None,
-        "draw": "X運用かんたん診断",
-        "draw_color": "#1B2559",
-        "glyph": "clipboard questionnaire sheet with three rows, each row a check mark beside a short plain bar",
-        "gradient": "from bright blue (#3B82F6) at the top-left to violet (#7C3AED) at the bottom-right",
-        "background": "a soft pale blue gradient (#E9F1FF at top-left to #D9E2FB at bottom-right) with a faint blue glow in the corners.",
-        "text_color": "deep navy",
-    },
-    "relist": {
-        "label": None,
-        "draw": "メルカリ再出品",
-        "draw_color": "#5A2410",
-        "glyph": "closed cardboard box with one circular refresh arrow looping around it",
-        "gradient": "from vermilion (#E8562F) at the top-left to persimmon orange (#EE8A3C) at the bottom-right",
-        "background": "a soft pale cream gradient (#FFF7EA at top-left to #FBE4CC at bottom-right) with a faint orange glow in the corners.",
-        "text_color": "deep brown",
     },
     "shift": {
         "label": None,
@@ -524,5 +492,5 @@ if __name__ == "__main__":
     raise SystemExit(main(sys.argv))
 
 # Version History
-# - ver2.0 (2026-12-23): gpt-image-2.6-flare・high に。7 つ追加（spike・affilia・irodori・xdiag・relist・shift・shorts）。
+# - ver2.0 (2026-12-23): gpt-image-2.6-flare・high に。3 つ追加（spike・shift・shorts。ロゴのある物は compose_thumbs.py）。
 #   日本語の名前は Pillow で描く・640px の WebP まで作る・--redraw・.env は相対の場所・名指しなしでは作らない
