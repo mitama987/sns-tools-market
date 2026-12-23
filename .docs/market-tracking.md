@@ -12,14 +12,14 @@
 |---|---|---|
 | cta_click（キーイベント） | 製品に向かうリンク（`data-cta` を持つ）を押した | product_id・cta_type・area・link_url・link_text |
 | nav_click | それ以外のリンク（ヘッダー・ナビ・フッター・ページ内） | area・link_url・link_text |
-| section_view | 各ブロックが 25% 見えた（1 回ずつ） | section（tools／shelf-x／shelf-text／shelf-meta／shelf-blog／compare／faq／footer） |
+| section_view | 各ブロックが 25% 見えた（1 回ずつ） | section（tools／shelf-x／shelf-text／shelf-meta／shelf-blog／shelf-other／compare／faq／footer） |
 | scroll_depth | 25/50/75/90% | percent_scrolled |
 | faq_open | FAQ を開いた | faq_id・faq_q |
 | info_open | (i) を開いた | product_id（棚の (i) は shelf-*） |
 | search | 検索した | search_term |
 
 - 全イベントに `ui_variant`。page_view にも（head の `gtag('config', …, { ui_variant, user_properties })`）
-- cta_type: `tile`（ツール一覧のマス）／`card_image`（棚カードの画像）／`free`（無料で始める）／`paid`（有料版を購入する）／`product_page`（製品ページを見る）／`compare`（比較表のボタン）。付け先は components-amazon.jsx と scripts/mock_dark/shelf_card.jsx の `data-pid`・`data-cta`（文言から推測しない＝ボタンの文言を変えても壊れない）
+- cta_type: `tile`（ツール一覧のマス）／`card_image`（棚カードの画像）／`free`（無料で始める）／`paid`（有料版を購入する）／`product_page`（製品ページを見る）／`compare`（比較表のボタン）／`sample`（シフト表の見本）／`external`（ココナラなど外の販売ページ）。付け先は components-amazon.jsx と scripts/mock_dark/shelf_card.jsx の `data-pid`・`data-cta`（文言から推測しない＝ボタンの文言を変えても壊れない）
 - 送るのは本番ホストのトップ `/` だけ（vercel.app・localhost・mock-dark は送らない）。`?track=1` でテスト用に強制。`?notrack=1` でその端末を除外（`?notrack=0` で戻す・GA を丸ごと無効化）。`?_dbg=1` で DebugView
 
 ## GA4 管理画面の設定（人の作業・未完了のものは秘書の TODO）
@@ -48,6 +48,7 @@
 
 ---
 Version History
+- ver1.3 (2026-12-23): section に shelf-other、cta_type に sample・external を追加（トップに 7 つ足した）
 - ver1.2 (2026-11-14): 「購入ボタンと流入元」を追加（begin_checkout・/xtp3/ の GA4 タグ・売上通知メールの流入元）
 - ver1.1 (2026-11-03): GA4 管理画面の設定 6 項目と Clarity（z7lx4t6frq）を完了に
 - ver1.0 (2026-11-01): 新規（フェーズ 1 の計測仕様・管理画面の作業・基準値の見方）

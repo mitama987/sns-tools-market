@@ -90,7 +90,7 @@
     window.addEventListener('scroll', onScroll, { passive: true });
 
     // ── ブロックが見えたか（React が描き終わってから監視） ──
-    var SECTIONS = ['tools', 'shelf-x', 'shelf-text', 'shelf-meta', 'shelf-blog', 'compare', 'faq'];
+    var SECTIONS = ['tools', 'shelf-x', 'shelf-text', 'shelf-meta', 'shelf-blog', 'shelf-other', 'compare', 'faq'];
     var seen = {};
     var watch = function () {
       if (!('IntersectionObserver' in window)) return;
@@ -123,5 +123,6 @@
 
 /*
 Version History
+- ver1.1 (2026-12-23): 新しい棚 shelf-other を section_view に足した
 - ver1.0 (2026-11-01): 新規。cta_click・nav_click・section_view・scroll_depth・faq_open・info_open・search（ui_variant 付き）。本番ホストのトップだけで動く（?track=1 で強制・?notrack=1 で自分の端末を除外）
 */

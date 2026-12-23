@@ -484,3 +484,11 @@ Chrome実機での再現・APIバイセクトにより、公開時検証の仕�
 - relist/img/: パネルの絵 10 枚（WebP）は 60_furima-relist の本物の描画コード（renderPanel・BASE_CSS・PANEL_CSS）から .docs/relist-lp/make_imgs.mjs → shoot_imgs.py で撮った。キーは例（RLS-A00123-…）
 - .docs/relist-lp/check_relist_pages.py: 色 3 × 状態 2 × 幅 3（360・390・1280）・手引き・ポリシー・購入完了（13 の public）を確かめて撮る。結果 OK（32 画面・はみ出し 0・1〜2 字の行 0・エラー 0・入れない語 0・リンク切れ 0・未公開 2 件は手元のファイルで確認）。スクショは ClaudeCompany の outputs/99_ops/2026-12-16_relist-lp/
 - 枝の push で Vercel のプレビューが作られるため push していない
+
+## 2026-12-23 トップに 7 つ足した（feature/top-add-7-tools・計画 Fable／実装 Opus）
+- ゆうさん「マーケットに 楽天再出品（＝メルカリ再出品）、Spike、シフト表作成、ほかにもあれば追加して」
+- components-amazon.jsx ver3.12: 10 個 → 16 個（販売中 12・無料 3・準備中 1）。Spike ¥10,000／Affilia（お試し版 先着 30 名）／X運用かんたん診断（無料）／Irodori（Instagram の準備中の枠と入れ替え）／メルカリ再出品 ¥3,000／シフト表作成（カフェ版・夜勤版の見本。抽選の札はカフェ版だけで 2027-01-01 00:00 JST に自動で消える）／AIショート動画スキル（ココナラへ）。棚「メルカリ・シフト表・動画」を新設・一覧のマスは 8 個 × 2 段・1 行の説明と (i) は文節で折り返す
+- index.html ver3.14・assets/js/market-footer.js ver1.4・assets/js/market-track.js ver1.1・.docs/market-tracking.md ver1.3
+- scripts/gen_thumbs.py ver2.0: gpt-image-2.6-flare・日本語の名前は Pillow で描く・--redraw。サムネ 7 枚（thumbs/*.webp・16〜22KB）
+- tests/top/（新規）: products.test.js 12 件・browser_check.py（390／768／1024／1280）・links_check.py（リンク 34 本と決済 2 つ）
+- フッターの写し（XTP6 の MarketFooter.tsx と LandingPage.tsx の「9 items」・TTP2 の MarketParts.tsx）はそれぞれの次の配備で直す

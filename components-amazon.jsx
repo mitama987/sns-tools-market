@@ -21,9 +21,21 @@ const TTP2_FREE = 'https://docs.google.com/forms/d/e/1FAIpQLSc-kOUGYYU_PncqI7ncs
 // 2026-11-01 ゆうさん: XTP6・XTP4・XTP3・TTP2 は「無料で始める」（登録）と「有料版を購入する」（LP の最初＝プランを選んでから買う）に分ける
 const XTP6_FREE = 'https://xtp6.youpapatools.com/login?utm_source=market&utm_medium=hub'; // Google でログイン＝登録
 const XTP4_FREE = 'https://xtoolspro4.vercel.app/sign-up';
+// 2026-12-23 に足した 7 つの行き先
+const SPIKE_STORE = 'https://chromewebstore.google.com/detail/jppbndbdebddhbchokbpipjpimjccdhf'; // 体験版（1 日 5 行）
+const RELIST_STORE = 'https://chromewebstore.google.com/detail/abldlgoickchbmpalalamfjmmpdlcdei'; // お試し（通算 3 回）
+const AFFILIA_NOTE = 'https://note.com/youpapalife/n/n9fa72ec234e2'; // お試し版の案内と申し込みフォーム（先着 30 名）
+const XDIAG_URL = 'https://x-operation-diagnosis.web.app/?utm_source=market&utm_medium=hub';
+const SHIFT_CAFE = 'https://shift-cafe.pages.dev/?utm_source=market&utm_medium=hub';
+const SHIFT_YAKIN = 'https://shift-kumiawase.pages.dev/?utm_source=market&utm_medium=hub';
+const SHORTS_COCONALA = 'https://coconala.com/services/4346113';
+const NEW_YEAR = '2027-01-01T00:00:00+09:00'; // シフト表（カフェ版）の抽選の札を消す時刻
 
 // 価格の一次情報: XTP3＝xtp3/index.html（¥10,000〜・フル ¥30,000）、XTP6＝27_XTP6 limits.ts（無料 1 垢・1 日 10 件／ベース 月¥3,000・年¥12,000・20 垢／プレミアム 100 垢）、
 // XTP4＝xtp-compare、TTP2＝theapps、単機能ツール＝10/24 決定の ¥3,000 税込・買い切り（.docs/market-other-tools-lp-stripe.md）
+// kind: free＝無料から（有料あり）／buy＝買い切り／monthly＝月額／gift＝無料で使える物（売り物ではない）
+// 任意の項目: tag＝値札の札の字・priceText＝値札の大きい字・tileLabel＝一覧のマスの字・ctaType／secondary.ctaType＝計測の data-cta
+// badges・bullets は文字のほかに { t, until } も書ける（until の時刻を過ぎると出ない）
 const PRODUCTS = [
   // ── X の棚 ──
   {
@@ -64,6 +76,43 @@ const PRODUCTS = [
     href: B('xtp3/'), cta: '無料で始める', ctaHref: XTP3_FREE,
     secondary: { label: '有料版を購入する', href: B('xtp3/') }, // 有料は LP の最初へ（プラン・アドオンを選んでから買う）
     win: true, noApi: true,
+  },
+  {
+    id: 'spike', shelf: 'x', sns: 'X',
+    name: 'Spike — 1 週間ぶんの予約投稿を、CSV からまとめて（Chrome 拡張）',
+    short: 'Spike',
+    env: 'PC の Chrome（拡張機能）',
+    bullets: ['CSV の行を、X の「予約投稿」に上から順に入れます', '入れた予約は一覧で確かめて、取り消せます', 'X の運営会社とは関係のない拡張です'],
+    kind: 'buy', price: 10000, priceNote: '買い切り・PC 3 台まで',
+    free: '無料版: キーなしの体験版・1 日 5 行まで',
+    badges: ['新登場'],
+    href: B('spike/'), cta: '無料で試す', ctaHref: SPIKE_STORE,
+    secondary: { label: '有料版を購入する', href: B('spike/') },
+  },
+  {
+    id: 'affilia', shelf: 'x', sns: 'X',
+    name: 'Affilia — アフィリエイト向けの X 運用を自動化（Windows）',
+    short: 'Affilia',
+    env: 'Windows PC',
+    bullets: ['お試し版を、先着 30 名に無料でお配りしています', '申し込みは、note の案内ページのフォームから', 'アカウントの凍結などの責任は、使う方ご自身にあります'],
+    kind: 'gift', price: 0, priceNote: 'お試し版は無料（先着 30 名）',
+    tag: 'お試し版', tileLabel: 'お試し無料',
+    free: null,
+    badges: ['先着 30 名'],
+    href: AFFILIA_NOTE, cta: 'お試し版を申し込む', ctaHref: AFFILIA_NOTE,
+    win: true,
+  },
+  {
+    id: 'xdiag', shelf: 'x', sns: 'X',
+    name: 'X運用かんたん診断 — 3 つの質問に答えるだけ。約 1 分・登録なし',
+    short: 'X運用かんたん診断',
+    env: 'ブラウザ（スマホ可）',
+    bullets: ['質問は 3 つ。約 1 分で終わります', '登録なしで使えます'],
+    kind: 'gift', price: 0, priceNote: '無料',
+    free: null,
+    badges: [],
+    href: XDIAG_URL, cta: '無料で診断する', ctaHref: XDIAG_URL,
+    mobile: true, noPc: true,
   },
   // ── Threads・Bluesky・Yay! の棚 ──
   {
@@ -116,11 +165,12 @@ const PRODUCTS = [
     win: true,
   },
   {
-    id: 'ig', shelf: 'meta', sns: 'Instagram',
-    name: 'InstagramToolsPro — Instagram 運用ツール',
-    short: 'InstagramToolsPro',
+    // 製品名・id に Insta・Gram・IG を入れない（Meta のブランドの決まり）
+    id: 'irodori', shelf: 'meta', sns: 'Instagram',
+    name: 'Irodori — Instagram の予約投稿ができる Web アプリ',
+    short: 'Irodori',
     env: '準備中',
-    bullets: ['いまの Instagram の仕様に合わせて作り直しています', '公開したら X とメルマガでお知らせします'],
+    bullets: ['いまは Meta の審査を待っています', '公開したら X とメルマガでお知らせします'],
     comingSoon: true,
     badges: [],
   },
@@ -133,7 +183,7 @@ const PRODUCTS = [
     bullets: ['キーワードで見つけた記事にいいね', '1 日の件数と間隔を設定（既定 1 日 300 件）', '端末 1 台で使うライセンス'],
     kind: 'buy', price: 3000, priceNote: '買い切り（税込）',
     free: null,
-    badges: ['新登場'],
+    badges: [],
     href: B('ameblo-like/'), cta: '製品ページを見る',
     win: true,
   },
@@ -149,16 +199,68 @@ const PRODUCTS = [
     href: B('note-bot/'), cta: '製品ページを見る',
     win: true,
   },
+  // ── メルカリ・シフト表・動画の棚（SNS 以外） ──
+  {
+    id: 'relist', shelf: 'other', sns: 'メルカリ',
+    name: 'メルカリ再出品 — 出品の出し直しを、打ち直さずに（Chrome 拡張）',
+    short: 'メルカリ再出品',
+    env: 'PC の Chrome（拡張機能）',
+    bullets: ['写真・商品名・説明・価格などを、新しい出品の画面にそのまま入れます', '「出品する」は、ご自身で押します', '個人の不用品向けです。事業者の方は使えません', 'メルカリの運営会社とは関係のないツールです'],
+    kind: 'buy', price: 3000, priceNote: '買い切り（税込）・PC 3 台まで',
+    free: '無料版: お試しは通算 3 回まで',
+    badges: ['新登場'],
+    href: B('relist/'), cta: '無料で試す', ctaHref: RELIST_STORE,
+    secondary: { label: '有料版を購入する', href: B('relist/') },
+  },
+  {
+    // href なし＝一覧のマスは棚のカードへ（カフェ版・夜勤版をボタンで選ぶ）。抽選はカフェ版だけ
+    id: 'shift', shelf: 'other', sns: 'シフト表',
+    name: 'シフト表作成 — 夜勤版とカフェ版の見本を、無料で触れます',
+    short: 'シフト表作成',
+    env: 'ブラウザ（見本のページ）',
+    bullets: [
+      'カフェ版と夜勤版の見本を、ブラウザでそのまま触れます',
+      { t: 'カフェ版: 抽選で 1 店舗に無料でプレゼント（登録は 12/31 まで）', until: NEW_YEAR },
+      '夜勤版: 希望の方が 1 名でもいれば、無料でお配りします',
+      '登録は、それぞれの見本のページのフォームから',
+    ],
+    kind: 'gift', price: 0, priceNote: '売り物ではありません（見本は無料）',
+    tag: '見本', priceText: '無料で触れる', tileLabel: '見本',
+    free: null,
+    badges: [{ t: 'カフェ版 抽選中', until: NEW_YEAR }],
+    cta: 'カフェ版の見本を触る', ctaHref: SHIFT_CAFE, ctaType: 'sample',
+    secondary: { label: '夜勤版の見本を触る', href: SHIFT_YAKIN, ctaType: 'sample' },
+  },
+  {
+    // 値段はココナラのページが正（1 件売れたら ¥12,000 の予定 → price と priceNote を直す）
+    id: 'shorts', shelf: 'other', sns: 'ショート動画',
+    name: 'AIショート動画スキル — ショート動画を AI に任せて量産する方法（Claude Code のスキル）',
+    short: 'AIショート動画スキル',
+    env: 'PC（Claude Code を使います）',
+    bullets: ['Claude Code のスキル一式・手順書・個別レクチャーのセット', '申し込みとお支払いは、ココナラのサービスページから'],
+    kind: 'buy', price: 10000, priceNote: '先着 1 名まで ¥10,000。そのあとは ¥12,000 の予定（最新はココナラのページで）',
+    tag: 'ココナラで販売',
+    free: null,
+    badges: [],
+    href: SHORTS_COCONALA, cta: 'ココナラで見る', ctaHref: SHORTS_COCONALA, ctaType: 'external',
+  },
 ];
 
 const SHELVES = [
-  { id: 'x', title: 'X（旧 Twitter）の棚', pop: '無料の XTP6 で始めて、本格的に回すなら強化版の XTP3。公式 API 派は XTP4。', wide: true, compare: true },
+  { id: 'x', title: 'X（旧 Twitter）の棚', pop: '無料の XTP6 で始めて、本格的に回すなら強化版の XTP3。公式 API 派は XTP4。CSV から予約をまとめて入れるなら Spike。', wide: true, compare: true },
   { id: 'text', title: 'Threads・Bluesky・Yay! の棚', pop: 'Threads は公式 API の月額、Bluesky と Yay! は買い切り ¥3,000。', wide: true },
-  { id: 'meta', title: 'Facebook・Instagram の棚', pop: 'Facebook は買い切り ¥3,000。Instagram は準備中。' },
+  { id: 'meta', title: 'Facebook・Instagram の棚', pop: 'Facebook は買い切り ¥3,000。Instagram の予約投稿 Irodori は準備中。' },
   { id: 'blog', title: 'ブログの棚（アメブロ・note）', pop: 'どちらも買い切り ¥3,000。読者さんとの交流を時短。' },
+  { id: 'other', title: 'メルカリ・シフト表・動画の棚', pop: 'SNS 以外の道具です。メルカリ再出品は買い切り ¥3,000。シフト表は見本を無料で触れます。AIショート動画スキルはココナラで販売中。', wide: true },
 ];
 
-const ON_SALE = PRODUCTS.filter((p) => !p.comingSoon);
+const SOON = PRODUCTS.filter((p) => p.comingSoon);                    // 準備中
+const LISTED = PRODUCTS.filter((p) => !p.comingSoon);                 // 準備中を除く（絞り込みの分母）
+const FREE = LISTED.filter((p) => p.kind === 'gift');                 // 無料で使える物（お試し版・診断・見本）
+const FOR_SALE = LISTED.filter((p) => p.kind !== 'gift');             // 販売中
+// 期限つきの札・行（{ t, until }）
+const alive = (x, now = Date.now()) => typeof x === 'string' || !x.until || now < Date.parse(x.until);
+const txt = (x) => (typeof x === 'string' ? x : x.t);
 const ext = (p) => (p.external ? { target: '_blank', rel: 'noopener' } : {});
 
 // ─── Logo ─────────────────────────────────────────────────────────────────
@@ -192,6 +294,7 @@ function TopNav() {
     { l: 'Threads・Bluesky・Yay!', href: '#shelf-text' },
     { l: 'Facebook・Instagram', href: '#shelf-meta' },
     { l: 'アメブロ・note', href: '#shelf-blog' },
+    { l: 'メルカリ・シフト表・動画', href: '#shelf-other' },
     { l: 'XTP3・4・6 比較表', href: B('xtp-compare/') },
     { l: 'よくある質問', href: '#faq' },
   ];
@@ -203,7 +306,7 @@ function TopNav() {
             <Logo size={28} />
             <div className="flex flex-col leading-none gap-0.5">
               <span className="text-[13px] sm:text-[18px] font-bold tracking-tight whitespace-nowrap">Youパパツールマーケット</span>
-              <span className="hidden sm:block text-[9px] text-gray-300 tracking-[0.18em] uppercase">SNS Tools · {ON_SALE.length} items</span>
+              <span className="hidden sm:block text-[9px] text-gray-300 tracking-[0.18em] uppercase">Tools · {FOR_SALE.length} items</span>
             </div>
           </a>
 
@@ -275,7 +378,7 @@ function HeroBanner() {
                 作った本人が販売・サポート
               </div>
               <h1 className="text-[24px] md:text-[34px] font-bold leading-[1.2]">SNS運用を、<span className="text-[#E8A87C]">仕組み</span>に任せる。</h1>
-              <p className="text-[13px] md:text-[14px] text-gray-200 mt-2">X・Threads・Bluesky・Yay!・Facebook・アメブロ・note の運用ツール <span className="font-bold text-white tabular-nums">{ON_SALE.length}</span> 種。</p>
+              <p className="text-[13px] md:text-[14px] text-gray-200 mt-2" style={{ wordBreak: 'auto-phrase' }}>X・Threads・Bluesky などの SNS 運用ツールと、メルカリ・シフト表の時短ツール。販売中 <span className="font-bold text-white tabular-nums">{FOR_SALE.length}</span> 種。</p>
             </div>
           </div>
         </div>
@@ -293,19 +396,21 @@ function ShortName({ s }) {
 }
 
 function ToolIndex() {
-  const label = (p) => p.comingSoon ? '準備中'
+  const label = (p) => p.tileLabel ? p.tileLabel
+    : p.comingSoon ? '準備中'
+    : p.kind === 'gift' ? '無料'
     : p.kind === 'free' ? '無料〜'
     : p.kind === 'monthly' ? '月¥' + p.price.toLocaleString('ja-JP')
     : '¥' + p.price.toLocaleString('ja-JP') + (p.id === 'xtp3' ? '〜' : '');
-  const color = (p) => p.comingSoon ? 'text-gray-400' : p.kind === 'free' ? 'text-[#1B7670]' : 'text-[#0F1111]';
+  const color = (p) => p.comingSoon ? 'text-gray-400' : p.kind === 'free' || p.kind === 'gift' ? 'text-[#1B7670]' : 'text-[#0F1111]';
   return (
     <section id="tools" className="mx-auto max-w-[1500px] px-3 mt-3 scroll-mt-4">
       <div className="bg-white rounded-sm shadow-sm p-4 md:p-6">
         <div className="flex items-baseline justify-between gap-2 mb-3 md:mb-4">
-          <h2 className="text-[18px] md:text-[22px] font-bold text-[#0F1111]">ツール一覧<span className="ml-2 text-[15px] text-gray-500 font-normal">{ON_SALE.length} 種＋準備中 1</span></h2>
+          <h2 className="text-[18px] md:text-[22px] font-bold text-[#0F1111]">ツール一覧<span className="ml-2 text-[15px] text-gray-500 font-normal">販売中 {FOR_SALE.length}・無料 {FREE.length}・準備中 {SOON.length}</span></h2>
         </div>
-        {/* スマホ＝アイコン＋名前＋価格の 2 列リスト、sm〜＝タイル（lg は 1 行 10 個） */}
-        <ul className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-2">
+        {/* スマホ＝アイコン＋名前＋価格の 2 列リスト、sm〜＝タイル（lg は 8 個 × 2 段） */}
+        <ul className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
           {PRODUCTS.map((p) => (
             <li key={p.id}>
               <a href={p.href || ('#p-' + p.id)} data-pid={p.id} data-cta="tile" className="flex sm:block items-center gap-2 h-full rounded-sm bg-[#FAF7F2] hover:bg-[#EFE9DD] p-1.5 sm:text-center transition-colors">
@@ -344,18 +449,20 @@ function PriceTag({ p }) {
     return (
       <div className="rounded-sm border border-dashed border-gray-300 bg-[#FAF7F2] px-3 py-2.5">
         <span className="inline-block text-[13px] font-bold tracking-[0.06em] text-gray-600 bg-gray-200 px-2 py-0.5 rounded-sm">準備中</span>
-        <div className="mt-1.5 text-[28px] font-medium text-gray-400 leading-none">—</div>
+        <div className="mt-1.5 text-[28px] font-medium text-gray-400 h-7 leading-none">—</div>
       </div>
     );
   }
-  const kindLabel = { free: '無料から', buy: '買い切り', monthly: '月額' }[p.kind];
-  const kindColor = { free: '#1B7670', buy: '#A8392A', monthly: '#2F6FD6' }[p.kind];
+  const kindLabel = p.tag || { free: '無料から', buy: '買い切り', monthly: '月額', gift: '無料' }[p.kind];
+  const kindColor = { free: '#1B7670', buy: '#A8392A', monthly: '#2F6FD6', gift: '#1B7670' }[p.kind];
   return (
     <div className="rounded-sm border border-[#E3DACB] bg-[#FFFBF3] pl-3 pr-2 py-2.5 border-l-4" style={{ borderLeftColor: kindColor }}>
       <span className="inline-block text-[13px] font-bold tracking-[0.06em] text-white px-2 py-0.5 rounded-sm" style={{ background: kindColor }}>{kindLabel}</span>
-      <div className="mt-1.5 leading-none">
-        {p.price === 0 ? (
-          <span className="text-[28px] font-medium text-[#0F1111] tabular-nums">¥0<span className="text-[15px] ml-0.5">〜</span></span>
+      <div className="mt-1.5 h-7 flex items-center leading-none">
+        {p.priceText ? (
+          <span className="text-[22px] font-medium text-[#0F1111]">{p.priceText}</span>
+        ) : p.price === 0 ? (
+          <span className="text-[28px] font-medium text-[#0F1111] tabular-nums">¥0{p.kind === 'free' && <span className="text-[15px] ml-0.5">〜</span>}</span>
         ) : (
           <span className="text-[28px] font-medium text-[#0F1111] tabular-nums">
             <span className="text-[16px] align-top mr-0.5">¥</span>{p.price.toLocaleString('ja-JP')}
@@ -389,6 +496,8 @@ function ShelfCard({ p }) {
     window.addEventListener('keydown', esc);
     return () => window.removeEventListener('keydown', esc);
   }, [info]);
+  const badges = p.badges.filter((b) => alive(b)).map(txt);
+  const bullets = p.bullets.filter((b) => alive(b)).map(txt);
   const rows = [
     ['使う場所', p.env],
     !p.comingSoon && ['料金', p.priceNote],
@@ -398,9 +507,9 @@ function ShelfCard({ p }) {
     <article id={'p-' + p.id} className="relative bg-white rounded-sm p-3 sm:p-4 hover:shadow-md transition-shadow flex flex-col h-full scroll-mt-24">
       <a href={p.href || undefined} {...ext(p)} data-pid={p.id} data-cta="card_image" className={"relative block mb-3 " + (p.comingSoon ? 'pointer-events-none' : '')} aria-label={p.name}>
         <div className="rounded-sm overflow-hidden aspect-[4/3] bg-[#FAF7F2]"><Thumb p={p} /></div>
-        {p.badges.length > 0 && (
+        {badges.length > 0 && (
           <span className="absolute top-2 left-2 flex flex-col items-start gap-1">
-            {p.badges.map((b, i) => <span key={b} className={(i === 0 ? 'bg-[#A8392A]' : 'bg-[#7A4A20]') + ' text-white text-[12px] font-bold px-2 py-0.5 rounded-sm'}>{b}</span>)}
+            {badges.map((b, i) => <span key={b} className={(i === 0 ? 'bg-[#A8392A]' : 'bg-[#7A4A20]') + ' text-white text-[12px] font-bold px-2 py-0.5 rounded-sm'}>{b}</span>)}
           </span>
         )}
         {p.comingSoon && <span className="absolute inset-0 flex items-center justify-center"><span className="bg-[#1F1B16]/80 text-white text-[14px] font-bold px-3 py-1 rounded-sm">準備中</span></span>}
@@ -408,8 +517,8 @@ function ShelfCard({ p }) {
       {/* 名前＋何をするかの 1 行。高さを固定 → 値札がどのカードでも同じ高さに来る */}
       <div className="flex items-start gap-2 mb-2.5">
         <div className="min-w-0 flex-1">
-          <div className="text-[18px] font-bold text-[#0F1111] leading-tight"><ShortName s={p.short} /></div>
-          <div className="text-[14px] text-gray-800 leading-[1.5] mt-1 line-clamp-2 h-[3em]">{tagline}</div>
+          <div className="text-[18px] lg:text-[17px] font-bold text-[#0F1111] leading-tight lg:min-h-[2.5em] xl:min-h-0"><ShortName s={p.short} /></div>
+          <div className="text-[14px] text-gray-800 leading-[1.5] mt-1 line-clamp-2 h-[3em]" style={{ wordBreak: 'auto-phrase' }}>{tagline}</div>
         </div>
         <InfoBtn onClick={() => setInfo(true)} label={p.short + ' の補足を見る'} open={info} />
       </div>
@@ -418,10 +527,10 @@ function ShelfCard({ p }) {
         {p.comingSoon ? (
           <span className="h-11 inline-flex items-center justify-center rounded-full bg-gray-100 border border-gray-200 text-gray-500 text-[15px]">近日公開</span>
         ) : (
-          <a href={p.ctaHref || p.href} {...ext(p)} data-pid={p.id} data-cta={p.ctaHref ? 'free' : 'product_page'} className="h-11 inline-flex items-center justify-center rounded-full bg-[#C2533C] hover:bg-[#A8432F] border border-[#A8432F] text-[#FBEDD9] text-[15px] font-bold transition-colors">{p.cta}</a>
+          <a href={p.ctaHref || p.href} {...ext(p)} data-pid={p.id} data-cta={p.ctaType || (p.ctaHref ? 'free' : 'product_page')} className="h-11 inline-flex items-center justify-center rounded-full bg-[#C2533C] hover:bg-[#A8432F] border border-[#A8432F] text-[#FBEDD9] text-[15px] font-bold transition-colors">{p.cta}</a>
         )}
         {p.secondary && (
-          <a href={p.secondary.href} data-pid={p.id} data-cta="paid" className="h-11 inline-flex items-center justify-center rounded-full bg-[#FBEDD9] hover:bg-[#F1DDB8] border border-[#3A2F25] text-[#1F1B16] text-[15px] font-medium transition-colors">{p.secondary.label}</a>
+          <a href={p.secondary.href} data-pid={p.id} data-cta={p.secondary.ctaType || 'paid'} className="h-11 inline-flex items-center justify-center rounded-full bg-[#FBEDD9] hover:bg-[#F1DDB8] border border-[#3A2F25] text-[#1F1B16] text-[15px] font-medium transition-colors">{p.secondary.label}</a>
         )}
       </div>
       {/* 補足（カードの内側に重ねる＝スマホの横スクロール棚でも切れない） */}
@@ -431,13 +540,13 @@ function ShelfCard({ p }) {
             <div className="text-[17px] font-bold text-[#0F1111] leading-tight">{p.short}</div>
             <button type="button" onClick={() => setInfo(false)} aria-label="閉じる" className="flex-shrink-0 w-8 h-8 -mt-1 -mr-1 rounded-full hover:bg-gray-100 text-[22px] leading-none text-gray-600">×</button>
           </div>
-          <dl className="text-[14px] leading-[1.6] space-y-2">
+          <dl className="text-[14px] leading-[1.6] space-y-2" style={{ wordBreak: 'auto-phrase' }}>
             {rows.map(([k, v]) => (
               <div key={k}><dt className="text-[12px] font-bold text-[#1B7670]">{k}</dt><dd className="text-gray-900">{v}</dd></div>
             ))}
             <div>
               <dt className="text-[12px] font-bold text-[#1B7670]">{p.comingSoon ? 'いまの状況' : 'できること'}</dt>
-              <dd><ul className="text-gray-900 space-y-0.5">{p.bullets.map((b) => <li key={b} className="flex gap-1.5"><span className="text-gray-400">•</span><span>{b}</span></li>)}</ul></dd>
+              <dd><ul className="text-gray-900 space-y-0.5">{bullets.map((b) => <li key={b} className="flex gap-1.5"><span className="text-gray-400">•</span><span>{b}</span></li>)}</ul></dd>
             </div>
           </dl>
         </div>
@@ -479,7 +588,7 @@ const FILTERS = {
   sns: ['X', 'Threads', 'Bluesky', 'Yay!', 'Facebook', 'アメブロ', 'note'].map((s) => ({ l: s, test: (p) => p.sns === s })),
   license: [
     { l: '買い切り', test: (p) => p.kind === 'buy' },
-    { l: '無料版あり', test: (p) => !!p.free },
+    { l: '無料で試せる', test: (p) => !!p.free || p.kind === 'gift' },
     { l: '月額', test: (p) => p.kind === 'monthly' || p.kind === 'free' },
   ],
   env: [
@@ -508,8 +617,8 @@ function ProductsSection({ active, toggle }) {
         <div className="min-w-0">
           <div className="bg-white rounded-sm px-4 py-3 mb-3 flex flex-wrap items-center justify-between gap-3">
             <div className="text-[15px] text-gray-700">
-              <span className="text-[18px] text-[#0F1111] font-bold">SNS 運用ツール</span>
-              <span className="ml-2 text-gray-500"><span className="tabular-nums">{shown}</span> / <span className="tabular-nums">{ON_SALE.length}</span> 件</span>
+              <span className="text-[18px] text-[#0F1111] font-bold">すべてのツール</span>
+              <span className="ml-2 text-gray-500"><span className="tabular-nums">{shown}</span> / <span className="tabular-nums">{LISTED.length}</span> 件</span>
               {active.length > 0 && <button type="button" onClick={() => toggle(null)} className="ml-3 text-[#1B7670] hover:underline">絞り込みを解除</button>}
             </div>
           </div>
@@ -536,7 +645,7 @@ function FilterGroup({ title, items, active, toggle }) {
       <ul className="space-y-1">
         {items.map((it) => {
           const on = active.includes(it);
-          const n = ON_SALE.filter(it.test).length;
+          const n = LISTED.filter(it.test).length;
           return (
             <li key={it.l}>
               <label className="flex items-center gap-2 cursor-pointer py-0.5">
@@ -698,12 +807,13 @@ function Steps() {
 // ─── FAQ ──────────────────────────────────────────────────────────────────
 
 const FAQS = [
-  { q: '買い切りと月額、どちらを選べばいい？', a: 'X なら、まず無料の XToolsPro6 で試すのがおすすめです。アカウントや投稿を増やしたくなったら、PC をつけっぱなしにできる方は買い切りの XToolsPro3（¥10,000〜・月額なし）、スマホだけで続けたい方は XToolsPro6 のベース（月 ¥3,000・年払いは月 ¥1,000）。X 以外のツール（Bluesky・Yay!・Facebook・アメブロ・note）は各 ¥3,000 の買い切りです。' },
+  { q: '買い切りと月額、どちらを選べばいい？', a: 'X なら、まず無料の XToolsPro6 で試すのがおすすめです。アカウントや投稿を増やしたくなったら、PC をつけっぱなしにできる方は買い切りの XToolsPro3（¥10,000〜・月額なし）、スマホだけで続けたい方は XToolsPro6 のベース（月 ¥3,000・年払いは月 ¥1,000）。X 以外のツール（Bluesky・Yay!・Facebook・アメブロ・note）とメルカリ再出品は各 ¥3,000 の買い切り、X の予約をまとめて入れる Spike は ¥10,000 の買い切りです。' },
   { q: 'XToolsPro6 から XToolsPro3 に乗り換えられる？', a: 'はい。XToolsPro6 は無料版のまま残せるので、XToolsPro3 を買ってからしばらく並べて使い、慣れたら移る形がおすすめです。投稿データの自動引き継ぎはないので、XToolsPro3 には投稿文を入れ直してください（一括で入れるならスプレッドシート取込のアドオンが便利です）。' },
   { q: 'アカウント凍結のリスクは？', a: 'どのツールも、間隔や 1 日の件数を安全側の既定値にしていますが、凍結しないことは保証できません。ご自身の運用ルールの範囲で件数と頻度を決めてください。XToolsPro4 と ThreadsToolsPro2 は各 SNS の公式 API で動きます。' },
-  { q: 'スマホで使える？', a: 'XToolsPro6・XToolsPro4・ThreadsToolsPro2 はスマホのブラウザで使えます（XToolsPro6 は最初の X アカウント登録だけ PC の Chrome）。BskyToolsPro2 はスプレッドシートなのでスマホからも書けます。XToolsPro3・FacebookToolsPro・AmebloToolsPro・noteToolsPro は Windows PC、YayToolsPro は PC の Chrome で使います。' },
-  { q: '支払い方法は？', a: '買い切り（XToolsPro3・各 ¥3,000 のツール）と、XToolsPro4・ThreadsToolsPro2 の月額は Stripe でクレジットカードなどに対応しています（買い切りは銀行振込も可）。XToolsPro6 の有料版はアプリ内で登録します。' },
+  { q: 'スマホで使える？', a: 'XToolsPro6・XToolsPro4・ThreadsToolsPro2 はスマホのブラウザで使えます（XToolsPro6 は最初の X アカウント登録だけ PC の Chrome）。BskyToolsPro2 はスプレッドシートなのでスマホからも書けます。XToolsPro3・FacebookToolsPro・AmebloToolsPro・noteToolsPro は Windows PC、YayToolsPro・Spike・メルカリ再出品は PC の Chrome で使います。' },
+  { q: '支払い方法は？', a: '買い切り（XToolsPro3・Spike・各 ¥3,000 のツール）と、XToolsPro4・ThreadsToolsPro2 の月額は Stripe でクレジットカードなどに対応しています（買い切りは銀行振込も可）。XToolsPro6 の有料版はアプリ内で登録します。AIショート動画スキルは、ココナラでのお支払いです。' },
   { q: '困ったときの連絡先は？', a: 'お問い合わせフォームからご連絡ください。開発者本人が返信します。購入後のセットアップは手順書にまとめています。' },
+  { q: 'シフト表は買える？', a: 'シフト表は、まだ売り物ではありません。夜勤版とカフェ版の見本を、無料で触れます。配布や抽選のお知らせは、それぞれの見本のページに書いてあります。' },
 ];
 
 function FAQ() {
@@ -784,6 +894,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(<App />);
 
 /*
 Version History
+- ver3.12 (2026-12-23): 7 つ足して 16 個に（Spike・Affilia・X運用かんたん診断・Irodori（Instagram の準備中の枠と入れ替え）・メルカリ再出品・シフト表作成・AIショート動画スキル）。棚「メルカリ・シフト表・動画」を新設・一覧のマスは 8 個 × 2 段・kind に gift（無料で使える物）・期限つきの札と行（until）・件数を 販売中／無料／準備中 に分けた・「SNS 運用ツール 9 種」の言い方と FAQ を直した（ゆうさん）
 - ver3.11 (2026-11-01): 計測用に data-pid・data-cta を付けた（一覧のマス・棚カードの画像とボタン 2 つ・比較表のボタン）。見た目は変更なし
 - ver3.0-mock2 (2026-10-31): 第 2 版。ゆうさん「情報量多い・最初にツールを並べる・XTP6→XTP3 は劣後」→ ヒーロー直下にツール一覧（10 マスの早見表）、4 枚タイル・棚のポップ・下部固定バー・浮きカードを削除、ヒーローを 1 文に、ステップアップ帯は棚の下で小さく、カードの箇条書きは 2 行・サムネは 4:3
 - ver3.0-mock (2026-10-31): v3 のモック。ver2.1 の Amazon 風の骨格と配色はそのまま、①ステップアップ帯（無料の XTP6 → 強化版 XTP3）②SNS 別の棚（9 製品＋Instagram 準備中・値札の高さをそろえる・スマホは棚ごとに横スクロール）③スマホの下部固定バー ④XTP6 の料金・上限を 27_XTP6 limits.ts に合わせる（無料 1 垢・1 日 10 件／ベース 月¥3,000・年払い月¥1,000・20 垢／プレミアム 100）。FAQ に「XTP6 から XTP3 に乗り換えられる？」
