@@ -9,6 +9,7 @@ import re
 import sys
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -38,8 +39,10 @@ def main() -> int:
     urls = set(re.findall(r"'(https://[^']+)'", jsx + foot))
     urls |= {base + p for p in re.findall(r"(?:B\(|M \+ )'([a-z0-9-]+/)'", jsx + foot)}
     ng = 0
-    for u in sorted(urls):
-        s = status(u)
+    todo = sorted(urls)
+    with ThreadPoolExecutor(8) as ex:
+        got = list(ex.map(status, todo))
+    for u, s in zip(todo, got):
         ng += s != 200
         print(("OK  " if s == 200 else "NG  ") + f"{s} {u}")
     for sku in ("spike_base", "relist_base"):

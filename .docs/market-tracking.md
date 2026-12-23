@@ -19,7 +19,7 @@
 | search | 検索した | search_term |
 
 - 全イベントに `ui_variant`。page_view にも（head の `gtag('config', …, { ui_variant, user_properties })`）
-- cta_type: `tile`（ツール一覧のマス）／`card_image`（棚カードの画像）／`free`（無料で始める）／`paid`（有料版を購入する）／`product_page`（製品ページを見る）／`compare`（比較表のボタン）／`sample`（シフト表の見本）／`external`（ココナラなど外の販売ページ）。付け先は components-amazon.jsx と scripts/mock_dark/shelf_card.jsx の `data-pid`・`data-cta`（文言から推測しない＝ボタンの文言を変えても壊れない）
+- cta_type: `tile`（ツール一覧のマス）／`card_image`（棚カードの画像）／`free`（無料で始める）／`paid`（有料版を購入する）／`product_page`（製品ページを見る）／`compare`（比較表のボタン）／`sample`（シフト表の見本）／`external`（ココナラなど外の販売ページ）／`waitlist`（Irodori の先行登録）。付け先は components-amazon.jsx と scripts/mock_dark/shelf_card.jsx の `data-pid`・`data-cta`（文言から推測しない＝ボタンの文言を変えても壊れない）
 - 送るのは本番ホストのトップ `/` だけ（vercel.app・localhost・mock-dark は送らない）。`?track=1` でテスト用に強制。`?notrack=1` でその端末を除外（`?notrack=0` で戻す・GA を丸ごと無効化）。`?_dbg=1` で DebugView
 
 ## GA4 管理画面の設定（人の作業・未完了のものは秘書の TODO）
@@ -48,7 +48,7 @@
 
 ---
 Version History
-- ver1.3 (2026-12-23): section に shelf-other、cta_type に sample・external を追加（トップに 7 つ足した）
+- ver1.3 (2026-12-23): section に shelf-other、cta_type に sample・external・waitlist を追加（トップに 7 つ足した）
 - ver1.2 (2026-11-14): 「購入ボタンと流入元」を追加（begin_checkout・/xtp3/ の GA4 タグ・売上通知メールの流入元）
 - ver1.1 (2026-11-03): GA4 管理画面の設定 6 項目と Clarity（z7lx4t6frq）を完了に
 - ver1.0 (2026-11-01): 新規（フェーズ 1 の計測仕様・管理画面の作業・基準値の見方）

@@ -25,6 +25,7 @@ const XTP4_FREE = 'https://xtoolspro4.vercel.app/sign-up';
 const SPIKE_STORE = 'https://chromewebstore.google.com/detail/jppbndbdebddhbchokbpipjpimjccdhf'; // 体験版（1 日 5 行）
 const RELIST_STORE = 'https://chromewebstore.google.com/detail/abldlgoickchbmpalalamfjmmpdlcdei'; // お試し（通算 3 回）
 const AFFILIA_NOTE = 'https://note.com/youpapalife/n/n9fa72ec234e2'; // お試し版の案内と申し込みフォーム（先着 30 名）
+const IRODORI_URL = 'https://irodori.youpapatools.com/?utm_source=market&utm_medium=hub';   // 上と下に先行登録の欄がある LP
 const XDIAG_URL = 'https://x-operation-diagnosis.web.app/?utm_source=market&utm_medium=hub';
 const SHIFT_CAFE = 'https://shift-cafe.pages.dev/?utm_source=market&utm_medium=hub';
 const SHIFT_YAKIN = 'https://shift-kumiawase.pages.dev/?utm_source=market&utm_medium=hub';
@@ -169,10 +170,14 @@ const PRODUCTS = [
     id: 'irodori', shelf: 'meta', sns: 'Instagram',
     name: 'Irodori — Instagram の予約投稿ができる Web アプリ',
     short: 'Irodori',
-    env: '準備中',
-    bullets: ['いまは Meta の審査を待っています', '公開したら X とメルマガでお知らせします'],
+    env: 'ブラウザ（スマホ可）',
+    bullets: ['写真と文章を入れて、出す時刻を決めるだけ', '写真と一言から、縦の動画も作れます', 'いまは Meta の審査待ち。使えるようになったら、先行登録の方へメールでお知らせします'],
     comingSoon: true,
-    badges: [],
+    priceNote: '無料プランと、月額 1,000 円（税込）のプラン',
+    priceText: '無料プランあり', tileLabel: '先行登録',
+    shot: 'thumbs/irodori-shots.webp',   // 棚のカードだけ、画面のスクショにする（一覧のマスはロゴ）
+    badges: ['先行登録 受付中'],
+    ctaHref: IRODORI_URL, cta: '先行登録する', ctaType: 'waitlist',
   },
   // ── ブログの棚 ──
   {
@@ -249,7 +254,7 @@ const PRODUCTS = [
 const SHELVES = [
   { id: 'x', title: 'X（旧 Twitter）の棚', pop: '無料の XTP6 で始めて、本格的に回すなら強化版の XTP3。公式 API 派は XTP4。CSV から予約をまとめて入れるなら Spike。', wide: true, compare: true },
   { id: 'text', title: 'Threads・Bluesky・Yay! の棚', pop: 'Threads は公式 API の月額、Bluesky と Yay! は買い切り ¥3,000。', wide: true },
-  { id: 'meta', title: 'Facebook・Instagram の棚', pop: 'Facebook は買い切り ¥3,000。Instagram の予約投稿 Irodori は準備中。' },
+  { id: 'meta', title: 'Facebook・Instagram の棚', pop: 'Facebook は買い切り ¥3,000。Instagram の予約投稿 Irodori は先行登録を受付中。' },
   { id: 'blog', title: 'ブログの棚（アメブロ・note）', pop: 'どちらも買い切り ¥3,000。読者さんとの交流を時短。' },
   { id: 'other', title: 'メルカリ・シフト表・動画の棚', pop: 'SNS 以外の道具です。メルカリ再出品は買い切り ¥3,000。シフト表は見本を無料で触れます。AIショート動画スキルはココナラで販売中。', wide: true },
 ];
@@ -402,7 +407,7 @@ function ToolIndex() {
     : p.kind === 'free' ? '無料〜'
     : p.kind === 'monthly' ? '月¥' + p.price.toLocaleString('ja-JP')
     : '¥' + p.price.toLocaleString('ja-JP') + (p.id === 'xtp3' ? '〜' : '');
-  const color = (p) => p.comingSoon ? 'text-gray-400' : p.kind === 'free' || p.kind === 'gift' ? 'text-[#1B7670]' : 'text-[#0F1111]';
+  const color = (p) => p.comingSoon && !p.ctaHref ? 'text-gray-400' : p.comingSoon || p.kind === 'free' || p.kind === 'gift' ? 'text-[#1B7670]' : 'text-[#0F1111]';
   return (
     <section id="tools" className="mx-auto max-w-[1500px] px-3 mt-3 scroll-mt-4">
       <div className="bg-white rounded-sm shadow-sm p-4 md:p-6">
@@ -440,12 +445,12 @@ function Thumb({ p, small }) {
       </div>
     );
   }
-  return <img src={B(`thumbs/${p.id}.webp`)} alt="" className={"w-full h-full object-cover block " + (p.comingSoon ? 'grayscale opacity-60' : '')} loading="lazy" />;
+  return <img src={B(!small && p.shot ? p.shot : `thumbs/${p.id}.webp`)} alt="" className={"w-full h-full object-cover block " + (p.comingSoon && !p.ctaHref ? 'grayscale opacity-60' : '')} loading="lazy" />;
 }
 
 // 値札: 札（無料から／買い切り／月額）と価格だけ。補足は (i) へ
 function PriceTag({ p }) {
-  if (p.comingSoon) {
+  if (p.comingSoon && !p.ctaHref) {
     return (
       <div className="rounded-sm border border-dashed border-gray-300 bg-[#FAF7F2] px-3 py-2.5">
         <span className="inline-block text-[13px] font-bold tracking-[0.06em] text-gray-600 bg-gray-200 px-2 py-0.5 rounded-sm">準備中</span>
@@ -453,8 +458,8 @@ function PriceTag({ p }) {
       </div>
     );
   }
-  const kindLabel = p.tag || { free: '無料から', buy: '買い切り', monthly: '月額', gift: '無料' }[p.kind];
-  const kindColor = { free: '#1B7670', buy: '#A8392A', monthly: '#2F6FD6', gift: '#1B7670' }[p.kind];
+  const kindLabel = p.comingSoon ? '準備中' : p.tag || { free: '無料から', buy: '買い切り', monthly: '月額', gift: '無料' }[p.kind];
+  const kindColor = p.comingSoon ? '#5F6368' : { free: '#1B7670', buy: '#A8392A', monthly: '#2F6FD6', gift: '#1B7670' }[p.kind];
   return (
     <div className="rounded-sm border border-[#E3DACB] bg-[#FFFBF3] pl-3 pr-2 py-2.5 border-l-4" style={{ borderLeftColor: kindColor }}>
       <span className="inline-block text-[13px] font-bold tracking-[0.06em] text-white px-2 py-0.5 rounded-sm" style={{ background: kindColor }}>{kindLabel}</span>
@@ -500,19 +505,19 @@ function ShelfCard({ p }) {
   const bullets = p.bullets.filter((b) => alive(b)).map(txt);
   const rows = [
     ['使う場所', p.env],
-    !p.comingSoon && ['料金', p.priceNote],
+    p.priceNote && ['料金', p.priceNote],
     p.free && ['無料版', p.free.replace(/^無料版[:：]\s*/, '')],
   ].filter(Boolean);
   return (
     <article id={'p-' + p.id} className="relative bg-white rounded-sm p-3 sm:p-4 hover:shadow-md transition-shadow flex flex-col h-full scroll-mt-24">
-      <a href={p.href || undefined} {...ext(p)} data-pid={p.id} data-cta="card_image" className={"relative block mb-3 " + (p.comingSoon ? 'pointer-events-none' : '')} aria-label={p.name}>
+      <a href={p.href || (p.shot && p.ctaHref) || undefined} {...ext(p)} data-pid={p.id} data-cta="card_image" className={"relative block mb-3 " + (p.comingSoon && !p.shot ? 'pointer-events-none' : '')} aria-label={p.name}>
         <div className="rounded-sm overflow-hidden aspect-[4/3] bg-[#FAF7F2]"><Thumb p={p} /></div>
         {badges.length > 0 && (
           <span className="absolute top-2 left-2 flex flex-col items-start gap-1">
             {badges.map((b, i) => <span key={b} className={(i === 0 ? 'bg-[#A8392A]' : 'bg-[#7A4A20]') + ' text-white text-[12px] font-bold px-2 py-0.5 rounded-sm'}>{b}</span>)}
           </span>
         )}
-        {p.comingSoon && <span className="absolute inset-0 flex items-center justify-center"><span className="bg-[#1F1B16]/80 text-white text-[14px] font-bold px-3 py-1 rounded-sm">準備中</span></span>}
+        {p.comingSoon && !p.ctaHref && <span className="absolute inset-0 flex items-center justify-center"><span className="bg-[#1F1B16]/80 text-white text-[14px] font-bold px-3 py-1 rounded-sm">準備中</span></span>}
       </a>
       {/* 名前＋何をするかの 1 行。高さを固定 → 値札がどのカードでも同じ高さに来る */}
       <div className="flex items-start gap-2 mb-2.5">
@@ -524,7 +529,7 @@ function ShelfCard({ p }) {
       </div>
       <PriceTag p={p} />
       <div className="mt-auto pt-3 flex flex-col gap-2">
-        {p.comingSoon ? (
+        {p.comingSoon && !p.ctaHref ? (
           <span className="h-11 inline-flex items-center justify-center rounded-full bg-gray-100 border border-gray-200 text-gray-500 text-[15px]">近日公開</span>
         ) : (
           <a href={p.ctaHref || p.href} {...ext(p)} data-pid={p.id} data-cta={p.ctaType || (p.ctaHref ? 'free' : 'product_page')} className="h-11 inline-flex items-center justify-center rounded-full bg-[#C2533C] hover:bg-[#A8432F] border border-[#A8432F] text-[#FBEDD9] text-[15px] font-bold transition-colors">{p.cta}</a>
@@ -545,7 +550,7 @@ function ShelfCard({ p }) {
               <div key={k}><dt className="text-[12px] font-bold text-[#1B7670]">{k}</dt><dd className="text-gray-900">{v}</dd></div>
             ))}
             <div>
-              <dt className="text-[12px] font-bold text-[#1B7670]">{p.comingSoon ? 'いまの状況' : 'できること'}</dt>
+              <dt className="text-[12px] font-bold text-[#1B7670]">{p.comingSoon && !p.ctaHref ? 'いまの状況' : 'できること'}</dt>
               <dd><ul className="text-gray-900 space-y-0.5">{bullets.map((b) => <li key={b} className="flex gap-1.5"><span className="text-gray-400">•</span><span>{b}</span></li>)}</ul></dd>
             </div>
           </dl>
@@ -894,7 +899,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(<App />);
 
 /*
 Version History
-- ver3.12 (2026-12-23): 7 つ足して 16 個に（Spike・Affilia・X運用かんたん診断・Irodori（Instagram の準備中の枠と入れ替え）・メルカリ再出品・シフト表作成・AIショート動画スキル）。棚「メルカリ・シフト表・動画」を新設・一覧のマスは 8 個 × 2 段・kind に gift（無料で使える物）・期限つきの札と行（until）・件数を 販売中／無料／準備中 に分けた・「SNS 運用ツール 9 種」の言い方と FAQ を直した（ゆうさん）
+- ver3.12 (2026-12-23): 7 つ足して 16 個に（Spike・Affilia・X運用かんたん診断・Irodori（Instagram の準備中の枠と入れ替え）・メルカリ再出品・シフト表作成・AIショート動画スキル）。棚「メルカリ・シフト表・動画」を新設・一覧のマスは 8 個 × 2 段・kind に gift（無料で使える物）・期限つきの札と行（until）・件数を 販売中／無料／準備中 に分けた・「SNS 運用ツール 9 種」の言い方と FAQ を直した（ゆうさん）。Irodori は準備中のまま、画面のスクショと「先行登録する」を付けた（ゆうさん「中身のスクショとかもありつつ、Waiting list いれておいて」）
 - ver3.11 (2026-11-01): 計測用に data-pid・data-cta を付けた（一覧のマス・棚カードの画像とボタン 2 つ・比較表のボタン）。見た目は変更なし
 - ver3.0-mock2 (2026-10-31): 第 2 版。ゆうさん「情報量多い・最初にツールを並べる・XTP6→XTP3 は劣後」→ ヒーロー直下にツール一覧（10 マスの早見表）、4 枚タイル・棚のポップ・下部固定バー・浮きカードを削除、ヒーローを 1 文に、ステップアップ帯は棚の下で小さく、カードの箇条書きは 2 行・サムネは 4:3
 - ver3.0-mock (2026-10-31): v3 のモック。ver2.1 の Amazon 風の骨格と配色はそのまま、①ステップアップ帯（無料の XTP6 → 強化版 XTP3）②SNS 別の棚（9 製品＋Instagram 準備中・値札の高さをそろえる・スマホは棚ごとに横スクロール）③スマホの下部固定バー ④XTP6 の料金・上限を 27_XTP6 limits.ts に合わせる（無料 1 垢・1 日 10 件／ベース 月¥3,000・年払い月¥1,000・20 垢／プレミアム 100）。FAQ に「XTP6 から XTP3 に乗り換えられる？」

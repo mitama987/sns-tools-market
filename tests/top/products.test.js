@@ -54,7 +54,11 @@ test('準備中以外はボタンと行き先がある', () => {
     assert.ok(p.ctaHref || p.href, p.id + ' の行き先');
     if (p.secondary) assert.ok(p.secondary.label && p.secondary.href, p.id + ' の 2 つ目のボタン');
   }
-  assert.ok(!by('irodori').href && !by('irodori').ctaHref, '準備中にリンクを付けない');
+  // Irodori は準備中のまま、先行登録だけ受け付ける（画面のスクショつき）
+  const i = by('irodori');
+  assert.ok(i.comingSoon && i.cta === '先行登録する' && i.ctaType === 'waitlist');
+  assert.ok(i.ctaHref.startsWith('https://irodori.youpapatools.com/'));
+  assert.ok(fs.statSync(path.join(ROOT, i.shot)).size < 200 * 1024, i.shot);
 });
 
 test('値段と行き先', () => {

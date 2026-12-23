@@ -24,7 +24,7 @@ EXPECT = {  # data-pid → 棚のカードのボタンの data-cta（上から�
     "spike": ["free", "paid"],
     "affilia": ["free"],
     "xdiag": ["free"],
-    "irodori": [],
+    "irodori": ["waitlist"],
     "relist": ["free", "paid"],
     "shift": ["sample", "sample"],
     "shorts": ["external"],
@@ -76,6 +76,7 @@ def main() -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--prefix", default="after")
     ap.add_argument("--shots-only", action="store_true")
+    ap.add_argument("--part", choices=["390", "768", "1024", "1280", "moves"], help="1 つだけ回す（5 つを同時に走らせると速い）。付けなければ全部")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -109,7 +110,7 @@ def main() -> int:
             page.wait_for_timeout(600)
             return page, errs
 
-        for w in (390, 768, 1024, 1280):
+        for w in [x for x in (390, 768, 1024, 1280) if a.part in (None, str(x))]:
             page, errs = open_page(w)
             page.screenshot(path=str(out / f"{a.prefix}_{w}.png"), full_page=True)
             if a.shots_only:
@@ -152,7 +153,7 @@ def main() -> int:
             page.screenshot(path=str(out / f"{a.prefix}_{w}_info.png"), full_page=True)
             page.close()
 
-        if not a.shots_only:
+        if not a.shots_only and a.part in (None, "moves"):
             page, _ = open_page(1280)
             page.click("header a[href='#shelf-other']")
             page.wait_for_timeout(1500)
