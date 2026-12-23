@@ -492,4 +492,5 @@ Chrome実機での再現・APIバイセクトにより、公開時検証の仕�
 - scripts/gen_thumbs.py ver2.0: gpt-image-2.6-flare・日本語の名前は Pillow で描く・--redraw。サムネ 7 枚（thumbs/*.webp・16〜22KB）
 - tests/top/（新規）: products.test.js 12 件・browser_check.py（390／768／1024／1280）・links_check.py（リンク 34 本と決済 2 つ）
 - ロゴの直し（ゆうさん「Affilia のロゴ違くない？」）: Affilia・Irodori・X運用かんたん診断・メルカリ再出品のサムネを、実物のマークで組み直した（scripts/compose_thumbs.py 新規・AI に描かせない）
+- Irodori: 準備中のまま、画面のスクショ（scripts/shoot_irodori.py・公開ずみの LP の見本画面）と「先行登録する」（data-cta=waitlist → irodori.youpapatools.com）を付けた。本番の先行登録は 12/23 に 1 件送って 0 → 1 件を確認
 - フッターの写し（XTP6 の MarketFooter.tsx と LandingPage.tsx の「9 items」・TTP2 の MarketParts.tsx）はそれぞれの次の配備で直す
