@@ -1,31 +1,52 @@
-"""Generate Market product thumbnails via OpenAI Images API (gpt-image-2).
+"""Generate Market product thumbnails via OpenAI Images API (gpt-image-2.6-flare).
 
 Unified design: soft pastel background (per-tool tint; XTP3/4/6 switched from dark navy on 2026-10-31) with faint dot grid, centered rounded-square
 app icon with per-tool brand gradient and white glyph, tool name in white sans
 beneath the icon. Matches the XTP4 LP hero treatment.
 
-Reads OPENAI_API_KEY from C:/Users/mitam/Desktop/work/1_own/10_ops/10_ClaudeCompany/.env
-at runtime. Does not persist the key elsewhere.
+Reads OPENAI_API_KEY from ../10_ClaudeCompany/.env at runtime. Does not persist the key elsewhere.
+1024px の PNG は thumbs/_src/（git にも本番にも入れない）、公開用は 640px の thumbs/<key>.webp。
+日本語の名前は字化けを避けるため、絵だけ作って Pillow で描く（spec の "draw"）。
 
 Usage (from project root):
-    uv run python scripts/gen_thumbs.py            # generate all
-    uv run python scripts/gen_thumbs.py xtp4       # generate one
+    uv run --no-project --with pillow python scripts/gen_thumbs.py spike affilia   # 名指しで作る（有料・1 枚 約 8 円）
+    uv run --no-project --with pillow python scripts/gen_thumbs.py --redraw shift  # 作った絵のまま、名前と WebP だけやり直す（0 円）
 """
 from __future__ import annotations
 
 import base64
 import json
 import sys
+import urllib.error
 import urllib.request
 from pathlib import Path
 
-ENV_PATH = Path("C:/Users/mitam/Desktop/work/1_own/10_ops/10_ClaudeCompany/.env")
-OUT_DIR = Path(__file__).resolve().parent.parent / "thumbs"
-MODEL = "gpt-image-2"
+ROOT = Path(__file__).resolve().parent.parent
+ENV_PATH = ROOT.parent / "10_ClaudeCompany" / ".env"
+OUT_DIR = ROOT / "thumbs"
+SRC_DIR = OUT_DIR / "_src"
+MODEL = "gpt-image-2.6-flare"
 SIZE = "1024x1024"
+FONT = Path("C:/Windows/Fonts/NotoSansJP-VF.ttf")
 
 
-def base_prompt(*, label: str, glyph: str, gradient: str, background: str, text_color: str) -> str:
+def base_prompt(*, label: str | None, glyph: str, gradient: str, background: str, text_color: str) -> str:
+    """label が None のときは字なし（名前はあとから Pillow で描く）。"""
+    if label is None:
+        text = (
+            "The icon's center sits slightly above the middle of the canvas (at about 43% from the top). "
+            "Leave the area beneath the icon as clean empty background. ABSOLUTELY NO TEXT anywhere: "
+            "no letters, no numbers, no Japanese characters, no captions, no brand logos, "
+        )
+    else:
+        text = (
+            f"Directly beneath the icon: the text '{label}' rendered in a clean "
+            f"modern {text_color} sans-serif typeface (Inter / SF Pro style), "
+            "medium weight, properly kerned, no decoration. The text MUST be "
+            f"spelled exactly '{label}' with no typos, no extra characters, no "
+            "alternate spellings. "
+            "No other text, no captions, no logos other than the glyph inside the icon, "
+        )
     return (
         "A clean square (1:1) product thumbnail in a unified app-icon style. "
         f"Background: {background} "
@@ -36,13 +57,8 @@ def base_prompt(*, label: str, glyph: str, gradient: str, background: str, text_
         "color, mild realistic glassy reflection. "
         f"Inside the icon: a bold pure-white stylized {glyph}, perfectly "
         "centered, generous padding. "
-        f"Directly beneath the icon: the text '{label}' rendered in a clean "
-        f"modern {text_color} sans-serif typeface (Inter / SF Pro style), "
-        "medium weight, properly kerned, no decoration. The text MUST be "
-        f"spelled exactly '{label}' with no typos, no extra characters, no "
-        "alternate spellings. "
-        "No other text, no captions, no logos other than the glyph inside the "
-        "icon, no watermark, no badges, no UI chrome around. High contrast, "
+        + text +
+        "no watermark, no badges, no UI chrome around. High contrast, "
         "premium app-store hero feel."
     )
 
@@ -151,6 +167,32 @@ VARIANTS: dict[str, dict[str, str]] = {
             "bottom-right) with a faint warm glow in the corners."
         ),
         "text_color": "warm dark brown (#3A2210)",
+    },
+    # ─── 2026-12-23 に足した物。affilia・irodori・xdiag・relist は決まったロゴがあるので compose_thumbs.py で組む ───
+    "spike": {
+        "label": "Spike",
+        "glyph": "zigzag peak line in vivid orange (#FFB020) instead of white: a flat short line, then one tall sharp mountain-like spike, then a flat short line, drawn as a single thick angular stroke",
+        "gradient": "from navy blue (#1E3A7B) at the top-left to deep navy (#14265A) at the bottom-right",
+        "background": "a soft pale navy-blue to cream gradient (#E3E9F7 at top-left to #FBF4E6 at bottom-right) with a faint blue glow in the corners.",
+        "text_color": "deep navy (#14265A)",
+    },
+    "shift": {
+        "label": None,
+        "draw": "シフト表作成",
+        "draw_color": "#14305E",
+        "glyph": "calendar page with two binder rings on top and a simple grid of rounded cells, a few cells filled solid",
+        "gradient": "from indigo blue (#2F55C8) at the top-left to light sky blue (#45B5E8) at the bottom-right",
+        "background": "a soft pale sky-blue gradient (#E8F6FF at top-left to #CFE8F7 at bottom-right) with a faint blue glow in the corners.",
+        "text_color": "deep indigo",
+    },
+    "shorts": {
+        "label": None,
+        "draw": "AIショート動画スキル",
+        "draw_color": "#3D1560",
+        "glyph": "tall vertical smartphone screen outline with a rounded play triangle in its center and one small sparkle at its upper right",
+        "gradient": "from purple (#8B3FE8) at the top-left to pink (#F0569B) at the bottom-right",
+        "background": "a soft pale lilac gradient (#F5ECFF at top-left to #EAD8F8 at bottom-right) with a faint purple glow in the corners.",
+        "text_color": "deep purple",
     },
 }
 
@@ -359,6 +401,7 @@ def generate(api_key: str, key: str, spec: dict[str, str]) -> Path:
         "model": MODEL,
         "prompt": prompt,
         "size": SIZE,
+        "quality": "high",
         "n": 1,
     }).encode()
     req = urllib.request.Request(
@@ -391,25 +434,51 @@ def generate(api_key: str, key: str, spec: dict[str, str]) -> Path:
     else:
         raise RuntimeError(f"[{key}] no b64_json/url: {json.dumps(item)[:500]}")
 
+    SRC_DIR.mkdir(parents=True, exist_ok=True)
+    src = SRC_DIR / f"{key}.png"
+    src.write_bytes(png)
+    print(f"[{key}] saved {src} ({len(png)} bytes)", file=sys.stderr)
+    return finish(key, spec)
+
+
+def finish(key: str, spec: dict[str, str]) -> Path:
+    """_src の PNG → （要るときは名前を描いて）640px の WebP。"""
+    from PIL import Image, ImageDraw, ImageFont
+
+    im = Image.open(SRC_DIR / f"{key}.png").convert("RGB")
+    if spec.get("draw"):
+        name = spec["draw"]
+        size = 88  # 1024px のとき。長い名前は横幅 86% に収まるまで小さくする
+        while True:
+            font = ImageFont.truetype(str(FONT), size)
+            font.set_variation_by_axes([600])
+            if font.getlength(name) <= im.width * 0.86:
+                break
+            size -= 2
+        ImageDraw.Draw(im).text((im.width / 2, im.height * 0.795), name, font=font, fill=spec["draw_color"], anchor="mm")
     out_dir = OUT_DIR / spec["out_subdir"] if spec.get("out_subdir") else OUT_DIR
     out_dir.mkdir(parents=True, exist_ok=True)
-    out = out_dir / f"{key}.png"
-    out.write_bytes(png)
-    print(f"[{key}] saved {out} ({len(png)} bytes)", file=sys.stderr)
+    out = out_dir / f"{key}.webp"
+    im.resize((640, 640), Image.LANCZOS).save(out, "WEBP", quality=88, method=6)
+    print(f"[{key}] saved {out} ({out.stat().st_size} bytes)", file=sys.stderr)
     return out
 
 
 def main(argv: list[str]) -> int:
-    api_key = load_api_key()
+    redraw = "--redraw" in argv
+    targets = [a for a in argv[1:] if a != "--redraw"]
     all_specs = {**VARIANTS, **EXTRAS}
-    targets = argv[1:] if len(argv) > 1 else list(VARIANTS.keys())
+    if not targets:  # 有料なので、名指しなしで全部は作らない
+        print(f"作る物を名指ししてください: {list(all_specs)}", file=sys.stderr)
+        return 2
+    api_key = "" if redraw else load_api_key()
     paths = []
     for key in targets:
         if key not in all_specs:
             print(f"unknown key: {key} (known: {list(all_specs)})", file=sys.stderr)
             return 2
         try:
-            paths.append(generate(api_key, key, all_specs[key]))
+            paths.append(finish(key, all_specs[key]) if redraw else generate(api_key, key, all_specs[key]))
         except Exception as ex:
             print(f"[{key}] FAILED: {ex}", file=sys.stderr)
             return 1
@@ -421,3 +490,7 @@ def main(argv: list[str]) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main(sys.argv))
+
+# Version History
+# - ver2.0 (2026-12-23): gpt-image-2.6-flare・high に。3 つ追加（spike・shift・shorts。ロゴのある物は compose_thumbs.py）。
+#   日本語の名前は Pillow で描く・640px の WebP まで作る・--redraw・.env は相対の場所・名指しなしでは作らない

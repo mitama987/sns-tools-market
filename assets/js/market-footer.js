@@ -1,6 +1,6 @@
 // マーケット共通フッター（2026-11-01 ver1.0・ゆうさん「マーケットと同じフッターを全部の LP に共通で」）
 // ★ フッターの中身はこのファイルだけで直す（トップ・xtp3/・xtp4/・xtp-compare/・ttp2/・単機能 LP 5 枚が読み込む）。
-//   XTP6（27_XTP6 の _landing/MarketFooter.tsx）と TTP2（40_ThreadsToolsPro2 の components/landing/MarketFooter.tsx）は
+//   XTP6（25_XTP6 の src/app/_landing/MarketFooter.tsx）と TTP2（30_ThreadsToolsPro2 の src/components/landing/MarketParts.tsx）は
 //   アプリなので同じ中身を別に持っている（外のスクリプトをアプリに読ませないため）。ツールを足したら 3 か所を直す。
 // 使い方: 置きたい場所に <div data-mk-footer></div> を置いて、このファイルを読み込む（無ければ body の最後に付ける）。
 //         React のトップは window.MarketFooter.html() を dangerouslySetInnerHTML で使う。
@@ -11,15 +11,19 @@
       ['XToolsPro6（無料〜）', 'https://xtp6.youpapatools.com/?utm_source=market&utm_medium=footer'],
       ['XToolsPro3（強化版・買い切り）', M + 'xtp3/'],
       ['XToolsPro4（公式 API）', M + 'xtp4/'],
+      ['Spike（予約をまとめて入れる）', M + 'spike/'],
+      ['X運用かんたん診断（無料）', 'https://x-operation-diagnosis.web.app/?utm_source=market&utm_medium=footer'],
       ['XTP3・4・6 比較表', M + 'xtp-compare/'],
     ] },
-    { title: 'ほかの SNS', items: [
+    { title: 'ほかの SNS・ツール', items: [
       ['ThreadsToolsPro2（Threads）', 'https://ttp2.youpapatools.com/'],
       ['BskyToolsPro2（Bluesky）', M + 'bluesky/'],
       ['YayToolsPro（Yay!）', M + 'yay/'],
       ['FacebookToolsPro', M + 'fb-like/'],
       ['AmebloToolsPro（アメブロ）', M + 'ameblo-like/'],
       ['noteToolsPro（note）', M + 'note-bot/'],
+      ['メルカリ再出品', M + 'relist/'],
+      ['AIショート動画スキル（ココナラ）', 'https://coconala.com/services/4346113'],
     ] },
     { title: '購入後', items: [
       ['手順書サイト', 'https://xtools-docs-auth.web.app/'],
@@ -64,7 +68,7 @@
     }).join('');
     return '<footer class="mkf" data-mkf="1"><div class="mkf-cols">' + cols + '</div><hr class="mkf-hr">' +
       '<div class="mkf-brand"><a class="mkf-logo" href="' + M + '">' + LOGO + '<span>Youパパツールマーケット</span></a>' +
-      '<div class="mkf-tag">個人開発の SNS 運用ツールを、作った本人が販売・サポートしています。</div></div>' +
+      '<div class="mkf-tag">個人開発のツールを、作った本人が販売・サポートしています。</div></div>' +
       '<div class="mkf-copy">© 2026 Youパパツールマーケット</div></footer>';
   }
   function injectCss() {
@@ -104,6 +108,7 @@
 
 /*
 Version History
+- ver1.4 (2026-12-23): Spike・X運用かんたん診断・メルカリ再出品・AIショート動画スキルを追加・「ほかの SNS・ツール」・一言から「SNS 運用」を外した。XTP6・TTP2 のアプリ内の写しは、それぞれの次の配備で直す
 - ver1.3 (2026-11-01): 「開発者・表記」にプライバシーポリシー（/privacy/）を追加（計測の告知）
 - ver1.2 (2026-11-01): data-mk-footer-wait（本体が描き終わるまで待つ）。XTP4 の LP で読み込み中にフッターだけが一瞬見えて上に戻るように見えた（ゆうさん）
 - ver1.1 (2026-11-01): TTP2 のリンクを新住所 ttp2.youpapatools.com に
