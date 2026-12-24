@@ -1,5 +1,8 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-25 プライバシーポリシーに公式LINE の 1 行（branch: `feature/privacy-line`・ゆうさん 12/24 OK）
+- `privacy/index.html` ver1.3: 公式LINE で記録する物（表示名・プロフィール画像・友だち追加の日時・メニューの操作）。受け口は 13_xtools-docs-auth の functions-line
+
 ## 2026-12-24 始める日を 1/1 に・「お年玉値引き」の札（branch: `feature/coupon-otoshidama`・ゆうさん 12/25 OK）
 - ゆうさん「1/1にスイッチいれたいな。お年玉　て感じで」。スイッチは off のまま（off・期間の外では、main と 1 画素も変わらない）
 - `assets/market-campaign.json`: 始まり 1/4 → 1/1（段・スロットとも）。段の終わりは 4 週間（28 日）の 1/28（木）23:59（ゆうさん 12/25 OK）
