@@ -38,11 +38,12 @@ SW = "**/assets/market-campaign.json*"
 
 T_GET = "クーポンスロットで ¥2,000 引き"
 T_CODE = "クーポンコードをお持ちの方"
-T_SUB = "¥30,000 以上のお買い物の値引きです。決済画面で自動で入ります"
+T_SUB = "¥30,000 以上のお買い物の値引きです。マーケットの購入ボタンから進むと、決済画面で自動で入ります（アプリの中からのご購入は対象外）"
 T_FULL_I = "この値引きとコードは、一緒には使えません。コードの方が大きい方は、こちらからお進みください（コードを入れる欄が出ます）"
 T_SET = "フル買切り＋バズ追撃セット"
 T_SUM = "フル買切り ¥30,000 ＋ バズ追撃パック ¥10,000 ＝ ¥40,000"
 T_ONE = "フル（いま ¥25,000）に ＋¥5,000 で、バズ追撃パックが付きます"
+T_WHAT = "バズ追撃パック：自分のポストが伸びたら、返信・引用・新しいポストを自動で投稿します"
 T_SET_BTN = "セットで買う"
 T_SET_I = "¥40,000 以上のお買い物の値引きです。決済画面で自動で入ります。マーケットの購入ボタンからのご購入が対象です"
 
@@ -191,7 +192,7 @@ def on_xtp3(page, L: str, end: float, held: float | None) -> None:
     full, pack, base = (flat(cards.nth(i).inner_text()) for i in (2, 3, 1))
     need("¥30,000（一括）" in full and flat(f"{t_end(end)} まで ¥5,000 引き → ¥25,000") in full, f"{L}: フルの値引き")
     need(flat(T_SUB) in full and flat(T_CODE) in full and flat(T_FULL_I) not in full, f"{L}: フルの下の 1 行・コードの道・(i) は閉じている")
-    want = [T_SET, T_SUM, f"{t_end(end)} まで ¥10,000 引き → ¥30,000", T_ONE, T_SET_BTN]
+    want = [T_SET, T_SUM, f"{t_end(end)} まで ¥10,000 引き → ¥30,000", T_ONE, T_WHAT, T_SET_BTN]
     need(all(flat(x) in pack for x in want), f"{L}: セットの文 {[x for x in want if flat(x) not in pack]}")
     at = [pack.find(flat(x)) for x in want[1:3]]
     need(0 <= at[0] < at[1] and "定価" not in pack and "安い" not in pack and "お得" not in pack, f"{L}: セットは内訳の足し算が先（定価・安いと書かない）")

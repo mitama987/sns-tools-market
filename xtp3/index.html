@@ -199,6 +199,7 @@
 .mc-wait [data-mc-hold]{visibility:hidden}
 .mc-off{margin:-14px 0 6px;font-size:14px;font-weight:700;line-height:1.5;color:var(--ink)}
 .mc-off b{margin-left:4px;font-size:26px;line-height:1.2;color:var(--accent-d)}
+.mc-sub,.set-what{word-break:auto-phrase;text-wrap:pretty}
 .mc-sub{margin:0 0 22px;font-size:12.5px;line-height:1.6;color:var(--ink-3)}
 .mc-under{margin:12px 0 0;font-size:13px;line-height:1.7;text-align:center;color:var(--ink-2)}
 .mc-under a{font-weight:700;text-decoration:underline;text-underline-offset:3px}
@@ -211,7 +212,8 @@
 .plan-set .set-sum{margin:0 0 14px;font-size:16px;font-weight:700;line-height:1.7;color:var(--ink)}
 .plan-set .mc-off{margin:0 0 10px}
 .plan-set .mc-off b{font-size:34px}
-.plan-set .set-one{margin:0 0 20px;font-size:14px;line-height:1.7;color:var(--ink-2)}
+.plan-set .set-one{margin:0 0 6px;font-size:14px;line-height:1.7;color:var(--ink-2)}
+.plan-set .set-what{margin:0 0 20px;font-size:13px;line-height:1.7;color:var(--ink-2)}
 .set-buy{display:flex;align-items:center;gap:4px}
 @media (min-width:961px){
   /* 3 枚のボタンの高さをそろえる（ボタンの下に 1〜2 行が付くカードと、付かないカードがある） */
@@ -495,7 +497,7 @@
         <p class="plan-name">フル買切り</p>
         <p class="plan-price serif">¥30,000<span>（一括）</span></p>
         <p class="mc-off" data-mc-show="bulk" hidden><span class="nw"><span data-mc="end"></span> まで</span> <span class="nw"><span data-mc="off:xtp3_full"></span> 引き → <b data-mc="price:xtp3_full"></b></span></p>
-        <p class="mc-sub" data-mc-show="bulk" hidden><span class="ib"><span data-mc="min:xtp3_full"></span> 以上のお買い物の値引きです。</span><span class="ib">決済画面で自動で入ります</span></p>
+        <p class="mc-sub" data-mc-show="bulk" hidden><span data-mc="min:xtp3_full"></span> 以上のお買い物の値引きです。マーケットの購入ボタンから進むと、決済画面で自動で入ります（アプリの中からのご購入は対象外）</p>
         <ul class="plan-feats">
           <li class="sup">導入サポート（ビデオ通話 60分）</li>
           <li><b>個別にそろえるより<br>¥5,000〜¥7,000 お得</b></li>
@@ -515,6 +517,7 @@
         <p class="set-sum"><span class="nw">フル買切り <span data-mc="list:xtp3_full"></span></span> <span class="nw">＋ バズ追撃パック <span data-mc="list:xtp3_addon_buzz"></span></span> <span class="nw">＝ <span data-mc="list:xtp3_full_buzz"></span></span></p>
         <p class="mc-off"><span class="nw"><span data-mc="end"></span> まで</span> <span class="nw"><span data-mc="off:xtp3_full_buzz"></span> 引き → <b data-mc="price:xtp3_full_buzz"></b></span></p>
         <p class="set-one"><span class="ib">フル（いま <span data-mc="price:xtp3_full"></span>）に</span> <span class="ib">＋<span data-mc="diff:xtp3_full_buzz:xtp3_full"></span> で、</span><span class="ib">バズ追撃パックが付きます</span></p>
+        <p class="set-what">バズ追撃パック：自分のポストが伸びたら、返信・引用・新しいポストを自動で投稿します</p>
         <div class="set-buy"><a href="https://stripe-webhook-r260221-01.web.app/api/buy/xtp3_full_buzz" class="btn btn-dark btn-block" target="_blank" rel="noopener">セットで買う</a><button type="button" class="mc-i" data-mc-info aria-expanded="false" aria-controls="mcSet" aria-label="セットの値引きの補足" title="セットの値引きの補足">i</button></div>
         <p class="mc-pop" id="mcSet" hidden><span data-mc="min:xtp3_full_buzz"></span> 以上のお買い物の値引きです。決済画面で自動で入ります。マーケットの購入ボタンからのご購入が対象です</p>
       </article>

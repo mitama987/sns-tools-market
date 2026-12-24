@@ -1,5 +1,9 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-24 セットの説明・値引きの対象の 1 行と、本物の紹介動画（branch: `feature/market-coupon`・main に入れていない）
+- `xtp3/index.html`: セットのカードに「バズ追撃パックが何か」の 1 行（`.set-what`）、フルの値引きの下の 1 行に「マーケットの購入ボタンから・アプリの中からは対象外」（文は Fable）
+- `assets/video/slot-intro.mp4`・`.jpg`: 仮の動画 → 本物（30.0 秒・1280x720・2,899,112 B。元は 20_XTP3 の `Promo2026-Slot30`）
+
 ## 2026-12-24 トップと販売ページにクーポン・期間の値引き・セットの表示（branch: `feature/market-coupon`・main に入れていない・ゆうさんの before/after の OK 待ち）
 - 計画の B3。スイッチは off のまま（off・期間の外・設定が読めないときは、main と 1 画素も変わらない）
 - `assets/js/coupon.js` ver1.1: 表示の出し入れ（`data-mc-show`・`data-mc`・(i)）・段の期間・額の表（`LIST`・`TIERS`・`SLOT_OFF`）・遅れて届いても画面をずらさない・GA4 `promo_link_click`
