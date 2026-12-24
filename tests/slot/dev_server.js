@@ -7,6 +7,7 @@
 
    スロット B（campaign=market）は 6 つ目に on／off／out（省くと assets/market-campaign.json のまま）。API とページの両方に同じスイッチを返す
        node tests/slot/dev_server.js 5610 rand 0 "" on  → 始まっている（きのう〜28 日後・ファイルの on と日付は見ない）
+         → http://127.0.0.1:5610/slot/（スロット B のページ。動画は 30 秒）
        … off → 一番上の on が false ／ out → on だが期間の外（きのう終わった）
      確認用の入口（本番には無い）: /__dev/use?code=SLOT-…（決済で使ったことにする）・/__dev/skip?ms=86400000（API の時計だけ進める） */
 'use strict';
@@ -90,13 +91,22 @@ http.createServer((req, res) => {
   if (!p.startsWith(ROOT)) { res.writeHead(403); res.end(); return; }
   if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html');
   if (!fs.existsSync(p)) { res.writeHead(404); res.end('not found'); return; }
-  res.writeHead(200, { 'Content-Type': TYPES[path.extname(p)] || 'application/octet-stream' });
+  const type = TYPES[path.extname(p)] || 'application/octet-stream', size = fs.statSync(p).size;
+  const m = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || ''); // 動画の途中から（本番の Vercel と同じく 206 で返す）
+  if (m && Number(m[1]) < size) {
+    const from = Number(m[1]), to = Math.min(size - 1, m[2] ? Number(m[2]) : size - 1);
+    res.writeHead(206, { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Content-Range': `bytes ${from}-${to}/${size}`, 'Content-Length': to - from + 1 });
+    fs.createReadStream(p, { start: from, end: to }).pipe(res);
+    return;
+  }
+  res.writeHead(200, { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Content-Length': size });
   fs.createReadStream(p).pipe(res);
-}).listen(PORT, '127.0.0.1', () => console.log('http://127.0.0.1:' + PORT + '/xtp3/slot/ (roll ' + (SEQ ? 'seq ' + SEQ.join(',') : FIX == null ? 'rand' : FIX)
+}).listen(PORT, '127.0.0.1', () => console.log('http://127.0.0.1:' + PORT + (CAMP ? '/slot/' : '/xtp3/slot/') + ' (roll ' + (SEQ ? 'seq ' + SEQ.join(',') : FIX == null ? 'rand' : FIX)
   + ', api delay ' + DELAY + 'ms' + (NOW ? ', now ' + process.argv[5] : '') + (CAMP ? ', campaign ' + CAMP : '') + ')'));
 
 /*
 Version History
+- ver1.3 (2026-12-24): 動画の途中から返せる（Range → 206）・起動の表示にスロット B のページ /slot/
 - ver1.2 (2026-12-24): スロット B（campaign=market・6 つ目の on／off／out・/__dev/use・/__dev/skip）
 - ver1.1 (2026-12-07): 見せる用の seq:<等の並び>（結果をくり返す・GET のたびに回数と在庫を戻す）
 - ver1.0 (2026-12-07): 新規

@@ -1,5 +1,13 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-24 クーポンスロットのページ `/slot/` と coupon.js（branch: `feature/market-coupon`・main に入れていない・ゆうさんの見本 OK 待ち）
+- 計画の B2。スイッチは off のまま・既存のページは変えていない（入口と販売ページの表示は B3）
+- `slot/index.html`（新・ver1.0）: 試作のスロットの面を 1 ページに。noindex・共通の帯とフッター。動画 → 回す → 札／お持ち／使ったあと／期限切れ／お休み中／つながらない／動画が読めない
+- `assets/js/coupon.js`（新・ver1.0）: スイッチを読む・コードを覚える・購入ボタンに `slot=` を足す
+- `assets/video/slot-intro.mp4`・`.jpg`（新）: 仮の 30 秒（「仮の動画」）。本物は同じ名前で差し替える
+- `tests/slot/browser_check.py`（新・ver1.0・部品 8 つ）・`tests/slot/dev_server.js` ver1.3（動画の途中から返す）
+- くわしくは `.docs/slot-design.md` の 7
+
 ## 2026-12-24 クーポンスロット B（キャンペーン market）の API（branch: `feature/market-coupon`・まだ main に入れていない）
 - 計画: 10_ClaudeCompany `.docs/market-coupon-plan.md` の B1。ページはまだ無い・スイッチは off・本番の Stripe と Upstash には触っていない
 - `assets/market-campaign.json`（新）: 入・切と期間（一番上の `on` は false）。`slot/config/market.json`（新）: かならず ¥2,000・1 日 1 回・IP 5 回・3 日後 23:59:59・¥10,000 以上

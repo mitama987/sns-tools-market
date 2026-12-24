@@ -51,6 +51,7 @@ XTP3 の LINE オプチャ向け「年末大感謝祭 クーポンスロット�
 
 ## 6. 確かめ方
 - `node --test tests/slot/slot.test.js`（偽の Redis と偽の Stripe・71 件＝年末 45＋スロット B 26）
+- `uv run --no-project --with playwright python tests/slot/browser_check.py --out <フォルダ>`（スロット B のページと coupon.js・実際の Chrome・8 つの部品を `--part` で同時に走らせられる・外への通信は全部止める）
 - `uv run --no-project --with lupa python tests/slot/lua_check.py`（本物の Lua・48 項目＝年末 34＋スロット B 14）
 - `node tests/slot/dev_server.js 5610 [0〜3|rand] [遅れ ms] [今の時刻]` → `http://127.0.0.1:5610/xtp3/slot/`（偽物だけ・Stripe には行かない）。スロット B は 6 つ目に `on`／`off`／`out`（例 `node tests/slot/dev_server.js 5610 rand 0 "" on`）。`/__dev/use?code=`（決済で使ったことにする）・`/__dev/skip?ms=`（API の時計だけ進める）
 
@@ -77,6 +78,24 @@ XTP3 の LINE オプチャ向け「年末大感謝祭 クーポンスロット�
 - 失敗 `{ok:false, error}`: 年末の物に加えて `holding` 409（`best` つき）・`too_early` 409（`waitMs` つき・見始めていない／1 時間たったら null）。`start` でも `closed`・`holding`・`limit`・`ip_limit` を返す（見る前に知らせる）。許可リストに無い `campaign` は `bad_request`
 - `try_again`（発行の失敗）は回数を戻し、動画の開始時刻は残す＝見直さずにもう一度回せる
 
+### ページ（`slot/index.html`・公開の住所は `/slot/`・noindex・2026-12-24）
+- 見た目は試作 `demo.html`（10_ClaudeCompany `outputs/99_ops/2026-12-24_market-cart-coupon/`・Fable の案）のスロットの面のまま。文の正本は計画の 4-4
+- 場面（`#slot[data-view]`）: `loading`／`locked`（見る前）／`watching`／`ready`（回せる）／`spinning`／`done`（今届いた札）／`held`（持っている札）／`next`（今日は使い終わり）／`ip`（回線の上限）／`closed`（お休み中。配った札は見せる）
+- 動画: `assets/video/slot-intro.mp4`（＋最初のコマ `slot-intro.jpg`）。**今は仮の 30 秒**。本物は同じ名前で 2 つとも差し替える（長さは 30 秒のまま。変えるなら `slot/config/market.json` の `videoSec` も）
+  - 先送り・早回しは戻す（標準の操作は出さない）・別タブにしたら止めて、戻ったら続きから・外から止められたら再生のボタンを出す
+  - 読めない／8 秒進まない → 「動画を読み込めませんでした」を出し、押してから `videoSec` 秒で回せる
+  - 「回す」が押せるのは、見終わっていて、`start` の `waitMs` もたったあと（サーバーの `too_early` に当たらないように）。見終わった印は 55 分覚える（読み直しても見直さない）
+- 回す: 返事を待つ間はリールを同じ速さで回し、返ったら先に coupon.js に覚えさせてから止める。絵柄はいつも 7 がそろう（全員 ¥2,000・絵柄に額は出さない）
+- つながらないとき: 開いたときは「見る」ボタンを残す（押すと `start` からやり直し）。覚えているクーポンがあれば札を出す
+- 音のボタンは動画と効果音で 1 つ。`prefers-reduced-motion` ではリールと紙吹雪なし。押せない間は `disabled` ではなく `aria-disabled`（キーボードの今いる場所を失わないため）。読み上げは `#live`
+- GA4: `slot_open`・`slot_video_start`・`slot_video_end`（最後まで見たときだけ・読めなくて待った人は数えない）・`slot_spin`（クーポンができたとき）。どれも `campaign: 'market'`。タグは本番ホストだけ読む
+
+### `assets/js/coupon.js`（今は `/slot/` だけが読む。トップと販売ページは B3）
+- `assets/market-campaign.json` を読み、クーポン（localStorage `mkt_slot`＝`{code, expiresAt}`・端末の番号 `mkt_slot_player`）を持っていれば、購入ボタン（`/api/buy/`）に `slot=<コード>` を足す。ref.js と同じく、読み込み時と押す直前
+- 足さない・外す: 期限切れ／使用済み／一番上の `on` が false／`promo=1`。設定が読めないときは足す（値引きを決めるのは 12 のサーバーなので害がない）
+- 足す先は `/api/buy/` の全部。`slot.skus` は `MarketCoupon.shows(sku)`＝「¥2,000 引きが入ります」を出すボタンの見分けだけに使う（札の文「¥10,000 以上のお買い物で…自動で入ります」と合わせるため。対象外の商品は 12 が無視する）
+- 使ったかの確かめは、持っている人が開いたときだけ `GET /api/slot`（1 回）。読めなければ生きている扱い
+
 ### 使ったかの確かめ
 - `GET` と `start` で、期限内のコードを持っている人だけ `GET /v1/promotion_codes/<id>` を 1 回。`active: false` か、使われた回数が上限なら best に `used`（Stripe の ID）を書き、次からは聞かない。読めなければ「生きている」扱い
 - Vercel の制限つきキー（Promotion Codes: Write）で読める（Stripe の公式の文）: 「書き込み権限には読み取り権限が含まれます」 https://docs.stripe.com/keys/restricted-api-keys ／`GET /v1/promotion_codes/{id}` の権限は `promotion_code_read` https://docs.stripe.com/keys/permissions-reference 。入っている鍵が本当にその権限かは未確認（鍵は見ていない）。違っていても「生きている」扱いになるだけで、発行は止まらない
@@ -93,6 +112,7 @@ XTP3 の LINE オプチャ向け「年末大感謝祭 クーポンスロット�
 
 ---
 Version History
+- ver1.3 (2026-12-24): 7 にページ（/slot/）と coupon.js・6 に browser_check
 - ver1.2 (2026-12-24): 7 スロット B（キャンペーン market）を追加・テストの件数
 - ver1.1 (2026-12-12): 12/14 まで延長・1 位 33.33%・在庫 1 位 10／2 位 9（在庫の鍵 stock:2）・通算 6 回目は 1 位（guarantee）・期限切れのコードは持っていない扱い・鍵の表に stock:2 と total・SPIN_LUA の並び・テストの件数
 - ver1.0 (2026-12-07): 新規

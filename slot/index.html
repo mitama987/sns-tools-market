@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>クーポンスロット｜Youパパツールマーケット</title>
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<!-- Google tag (gtag.js)（マーケット共通の測定 ID）: 本番ホストだけ読む・トップで ?notrack=1 にした端末は送らない -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZKGY7RFRGX');
+  (function () {
+    if (location.hostname !== 'market.youpapatools.com') return;
+    try { if (localStorage.getItem('mkt_notrack') === '1') { window['ga-disable-G-ZKGY7RFRGX'] = true; return; } } catch (e) {}
+    var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=G-ZKGY7RFRGX';
+    document.head.appendChild(s);
+  })();
+</script>
+<style>
+/* 色はマーケットのまま（walnut／persimmon／cream）。見た目の元は試作 demo.html（2026-12-24・Fable の案）のスロットの面 */
+:root{
+  --walnut:#1F1B16; --walnut2:#2D2620; --per:#C2533C; --per-d:#A8432F; --cream:#F2EDE3; --paper:#FBEDD9;
+  --ink:#0F1111; --teal:#1B7670; --line:#E3DACB; --acc:#E8A87C;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--cream)}
+body{font-family:"Amazon Ember","Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic",Meiryo,Arial,sans-serif;color:var(--ink);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+main h1,main p{margin:0}
+.nw{white-space:nowrap}
+.b{display:inline-block}
+.num{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid #7FB0FF;outline-offset:2px}
+[hidden]{display:none !important}
+
+/* マーケットへ戻る帯（ほかのページと同じ） */
+.mk-back{background:#1F1B16;font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;position:relative;z-index:50}
+.mk-back .mk-in{height:48px;padding:0 12px;display:flex;align-items:center;justify-content:flex-end}
+.mk-back a{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;padding:4px 6px;margin-right:-6px;border:1px solid transparent;border-radius:4px}
+.mk-back a:hover{border-color:rgba(255,255,255,.6)}
+.mk-back svg{width:26px;height:26px;flex-shrink:0;display:block}
+.mk-back .mk-t{display:flex;flex-direction:column;gap:3px;line-height:1}
+.mk-back .mk-name{font-size:16px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.mk-back .mk-sub{font-size:9px;color:#D1D5DB;letter-spacing:.18em;text-transform:uppercase;white-space:nowrap}
+
+.btn{height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:999px;font-size:15px;font-weight:700;padding:0 14px;transition:background .15s;border:1px solid transparent;white-space:nowrap}
+.btn.pri{background:var(--per);border-color:var(--per-d);color:var(--paper)}
+.btn.pri:hover{background:var(--per-d)}
+.btn.pri[aria-disabled="true"]{background:#d9d2c6;border-color:#d9d2c6;color:#5b5b5b;cursor:default}
+.btn.big{height:52px;font-size:16px;width:100%}
+.btn svg{flex:none}
+.ibtn{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--teal);background:none;color:var(--teal);font:700 14px/1 Georgia,serif;display:inline-flex;align-items:center;justify-content:center;position:relative;padding:0}
+.ibtn::after{content:"";position:absolute;inset:-8px}
+.ibtn:hover{background:#E6F2F1}
+.ibtn[aria-expanded="true"]{background:var(--teal);color:#fff}
+.ibtn.dark{border-color:rgba(255,255,255,.8);color:#fff}
+.ibtn.dark:hover{background:rgba(255,255,255,.1)}
+.ibtn.dark[aria-expanded="true"]{background:#fff;color:var(--walnut2);border-color:#fff}
+
+/* スロットの面（試作では重ねる面 → ここでは 1 枚のカード） */
+.page{padding:20px 12px 48px;min-height:calc(100vh - 48px)}
+.slot{width:min(460px,100%);margin:0 auto;background:var(--walnut);color:#fff;border-radius:8px;overflow:hidden}
+.pn-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #3A2F25;min-height:53px}
+.pn-h h1{font-size:18px;flex:1;min-width:0;line-height:1.5}
+.pop{background:#2D2620;color:#F2E3CC;font-size:13px;line-height:1.7;padding:10px 16px;border-bottom:1px solid #3A2F25}
+.pop ul{margin:0;padding-left:18px}
+.pop li,.tk-pop{word-break:auto-phrase;text-wrap:pretty}
+.pn-b{padding:12px 16px 16px}
+.s-lead{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;font-size:17px;font-weight:700;text-align:center}
+.s-chip{background:var(--acc);color:var(--walnut);font-size:13px;font-weight:700;padding:2px 10px;border-radius:2px}
+.s-big{font-size:30px;color:var(--acc);line-height:1}
+.s-steps{list-style:none;margin:12px 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;counter-reset:st;font-size:12px}
+.s-steps li{counter-increment:st;text-align:center;padding:5px 2px;border-radius:2px;background:#2D2620;color:#b9ab97;white-space:nowrap}
+.s-steps li::before{content:counter(st) " ";font-weight:700}
+.s-steps li.on{background:var(--acc);color:var(--walnut);font-weight:700}
+.s-steps li.past{color:#fff}
+.s-steps li.past::before{content:"✓ "}
+.stage{min-height:218px;display:flex;flex-direction:column;justify-content:center}
+.slot[data-view="closed"] .stage,.slot[data-view="next"] .stage{min-height:120px}
+.slot[data-view="ip"] .stage{display:none}
+.vid{position:relative;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#120F0C;border:1px solid #3A2F25}
+.vid video{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.vid-play{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:flex-start;padding:0 0 14px 10px;background:rgba(18,15,12,.45);z-index:1;border:0;width:100%}
+.vid-play span{width:44px;height:44px;border-radius:50%;background:var(--per);display:flex;align-items:center;justify-content:center}
+.vid-play:focus-visible{outline-offset:-4px}
+.vid.playing .vid-play{display:none}
+.vid-b{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.2);z-index:2}
+.vid-b i{display:block;height:100%;width:0;background:var(--per)}
+.vid-t{position:absolute;right:8px;bottom:9px;font-size:12px;z-index:2;color:#fff;text-shadow:0 0 3px #000}
+.mach{width:min(300px,100%);margin:0 auto;position:relative}
+.cab{border-radius:14px;padding:8px;background:var(--per);box-shadow:inset 0 0 0 2px var(--per-d)}
+.cab-in{background:#120F0C;border-radius:8px;padding:8px;position:relative}
+.bulbs{display:flex;justify-content:space-between;padding:0 4px 8px}
+.bulbs i{width:8px;height:8px;border-radius:50%;background:#5A4027}
+.mach[data-state="idle"] .bulbs i{animation:chase 1.6s infinite}
+.mach[data-state="spin"] .bulbs i{animation:chase .5s infinite}
+.mach[data-state="win"] .bulbs i{animation:blink .28s infinite}
+@keyframes chase{0%,60%,100%{background:#5A4027}20%{background:var(--acc)}}
+@keyframes blink{0%,100%{background:var(--acc)}50%{background:#5A4027}}
+.reels{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:5px;background:#000;border-radius:6px;--h:52px}
+.reel{position:relative;height:calc(var(--h) * 3);overflow:hidden;border-radius:4px;background:#FFFBF3}
+.reel::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(31,27,22,.6) 0%,rgba(31,27,22,0) 32%,rgba(31,27,22,0) 68%,rgba(31,27,22,.6) 100%)}
+.reel.hit{box-shadow:0 0 0 3px var(--acc)}
+.strip{position:absolute;left:0;right:0;top:0;will-change:transform}
+.strip.fast{filter:blur(1.2px)}
+.sym{height:var(--h);display:flex;align-items:center;justify-content:center;user-select:none;font-weight:800;line-height:1}
+.s-7{font-style:italic;font-size:44px;color:var(--per);-webkit-text-stroke:1.5px #5E1E12}
+.s-star{font-size:36px;color:#D99A1C;-webkit-text-stroke:1.5px #6B4300}
+.s-yen{font-size:36px;color:var(--teal);-webkit-text-stroke:1.5px #0B3B37}
+.s-dia{font-size:32px;color:#2F6FD6;-webkit-text-stroke:1.5px #102A55}
+.payline{position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:var(--per);opacity:.8;pointer-events:none;z-index:2}
+.stamp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:5}
+.stamp div{transform:scale(.3);opacity:0;text-align:center;background:rgba(18,15,12,.94);border:3px solid var(--acc);border-radius:12px;padding:10px 20px}
+.stamp.on div{animation:stampIn .45s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes stampIn{to{transform:scale(1);opacity:1}}
+.stamp .rank{display:block;font-weight:700;font-size:14px;color:var(--acc);letter-spacing:.12em}
+.stamp .off{display:block;font-weight:800;font-size:34px;line-height:1.1;color:#fff;white-space:nowrap}
+.stamp .off small{font-size:15px;margin-left:4px}
+.s-msg{margin-top:10px;text-align:center;font-size:14px;color:#fff;text-wrap:balance}
+.s-msg:empty{display:none}
+.s-act{margin-top:12px;text-align:center}
+.s-sub{margin-top:8px;font-size:13px;color:#E9DCC6;text-wrap:balance}
+.s-row{display:flex;justify-content:flex-end;align-items:center;margin-top:10px}
+.s-snd{border:0;background:none;color:#b9ab97;font-size:12px;text-decoration:underline;text-underline-offset:3px;min-height:36px;padding:0 4px}
+.tk{border-radius:8px;overflow:hidden;background:#FFFBF3;color:var(--ink);text-align:center}
+.tk-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:10px 16px;background:var(--acc);color:var(--walnut)}
+.tk-h span{font-size:14px;font-weight:700}
+.tk-h b{font-size:26px;line-height:1}
+.tk-b{padding:12px 14px 2px;font-size:14px;font-weight:700;text-wrap:balance}
+.tk-e{padding:0 14px 10px;font-size:12px;color:#565959}
+.tk-c{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;padding:10px 12px 12px;border-top:1px dashed var(--line);font-size:14px}
+.tk-c b{user-select:all;letter-spacing:.02em}
+.tk-copy{height:32px;min-width:72px;border-radius:999px;border:1px solid #3A2F25;background:var(--paper);color:var(--walnut);font-size:13px;padding:0 12px;position:relative}
+.tk-copy::after{content:"";position:absolute;inset:-6px 0}
+.tk-copy:hover{background:#F1DDB8}
+@media(max-width:400px){.tk-c{flex-wrap:nowrap;gap:6px;padding:10px 8px 12px;font-size:13px}.tk-copy{width:70px;min-width:0;padding:0;font-size:12px;flex:none}}
+.tk-pop{border-top:1px solid var(--line);background:#FFF6E6;color:#5A3B1A;font-size:13px;line-height:1.7;padding:10px 16px;text-align:left}
+.tk :focus-visible,.tk:focus-visible{outline-color:#2F6FD6}
+.tk:focus-visible{outline-color:#7FB0FF}
+.s-res{text-align:center;font-size:14px;margin-bottom:10px;text-wrap:balance}
+.s-next{margin-top:12px;text-align:center;font-size:14px;color:#E9DCC6}
+.s-next:first-child{margin-top:0}
+.s-next b{color:#fff}
+.s-gone{margin-bottom:10px;text-align:center;font-size:12px;color:#b9ab97}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:185}
+
+@media (prefers-reduced-motion: reduce){
+  .bulbs i{animation:none !important;background:var(--acc) !important}
+  .stamp.on div{animation:none;transform:none;opacity:1}
+  .btn{transition:none}
+}
+</style>
+</head>
+<body>
+<!-- マーケットへ戻る帯（xtp-compare・xtp3 などと同じ） -->
+<div class="mk-back"><div class="mk-in"><a href="../" title="Youパパツールマーケット（ほかのツール）"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="1.5" y="1.5" width="19" height="19" rx="4" fill="#C2533C"/><path d="M6 15V7l3 5 3-5v8" fill="none" stroke="#FBEDD9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15.5" cy="15" r="1.2" fill="#FBEDD9"/></svg><span class="mk-t"><span class="mk-name">Youパパツールマーケット</span><span class="mk-sub">Tools · 12 items</span></span></a></div></div>
+
+<main class="page">
+  <section class="slot" id="slot" data-view="loading" aria-labelledby="slotT" aria-busy="true">
+    <div class="pn-h">
+      <h1 id="slotT">クーポンスロット</h1>
+      <button type="button" class="ibtn dark" id="ruleBtn" aria-expanded="false" aria-controls="slotRule" aria-label="スロットの決まり" title="スロットの決まり">i</button>
+    </div>
+    <div class="pop" id="slotRule" hidden></div>
+    <div class="pn-b">
+      <p class="s-lead" id="slotLead"></p>
+      <ol class="s-steps" id="slotSteps"><li>動画を見る</li><li>回す</li><li>クーポンが届く</li></ol>
+      <div class="stage">
+        <div class="vid" id="vid" hidden>
+          <!-- 動画と最初のコマは assets/video/ の同じ名前のファイルを差し替える（今は仮の物） -->
+          <video id="v" src="../assets/video/slot-intro.mp4" poster="../assets/video/slot-intro.jpg" preload="metadata" playsinline disablepictureinpicture disableremoteplayback tabindex="-1" aria-label="紹介動画"></video>
+          <button type="button" class="vid-play" id="vplay" aria-label="紹介動画を見る"><span><svg width="26" height="26" viewBox="0 0 24 24" fill="#FBEDD9" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button>
+          <div class="vid-b" aria-hidden="true"><i id="vidBar"></i></div>
+          <span class="vid-t num" id="vidTime" aria-hidden="true"></span>
+        </div>
+        <div id="machW" hidden>
+          <div class="mach" id="mach" data-state="idle">
+            <div class="cab"><div class="cab-in">
+              <div class="bulbs" id="bulbs" aria-hidden="true"></div>
+              <div class="reels" id="reels" aria-hidden="true">
+                <div class="reel"><div class="strip"></div></div>
+                <div class="reel"><div class="strip"></div></div>
+                <div class="reel"><div class="strip"></div></div>
+                <div class="payline"></div>
+              </div>
+              <div class="stamp" id="stamp" aria-hidden="true"><div><span class="rank">はずれなし</span><span class="off num"></span></div></div>
+            </div></div>
+          </div>
+        </div>
+        <div id="slotDone" hidden></div>
+      </div>
+      <p class="s-msg" id="msg"></p>
+      <div class="s-act" id="slotAct">
+        <p class="s-gone" id="gone" hidden></p>
+        <button type="button" class="btn pri big" id="go" hidden></button>
+        <p class="s-sub" id="sub" hidden><span class="b">最後まで見ると、</span><span class="b">スロットを 1 回まわせます</span></p>
+        <a class="btn pri big" id="toShop" href="../#products" hidden>ツールを見る</a>
+      </div>
+      <div class="s-row" id="sndRow" hidden><button type="button" class="s-snd" id="snd" aria-pressed="true">音：オン</button></div>
+      <p class="sr" id="live" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+  <noscript><p>このページは JavaScript を使います。ブラウザの設定で JavaScript をオンにしてください。</p></noscript>
+</main>
+<div data-mk-footer></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script src="../assets/js/coupon.js?v=20261224"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const MC = window.MarketCoupon;
+  const root = $('slot'), video = $('v'), go = $('go');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const LOGO = '<svg width="38" height="38" viewBox="0 0 22 22" aria-hidden="true"><rect x="1.5" y="1.5" width="19" height="19" rx="4" fill="#C2533C"/><path d="M6 15V7l3 5 3-5v8" fill="none" stroke="#FBEDD9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15.5" cy="15" r="1.2" fill="#FBEDD9"/></svg>';
+  const IC_PLAY = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+
+  /* ── 文（正本は 10_ClaudeCompany .docs/market-coupon-plan.md の 4-4）。配列は折り返してよい固まり ── */
+  const TXT = {
+    net: ['うまくつながりませんでした。', '少し待って、', 'もう一度お試しください'],
+    fail: ['クーポンを作れませんでした。', '回数は減っていません。', 'もう一度お試しください'],
+    early: ['動画を最後まで見ると回せます'],
+    ip: ['今日は、', 'この回線からの回数が', '上限になりました。', '明日また回せます'],
+    closed: ['クーポンスロットは、', 'いまお休み中です'],
+    novideo: (s) => ['動画を読み込めませんでした。', `${s} 秒たつと回せます`],
+  };
+  const phr = (a) => a.map((s) => `<span class="b">${s}</span>`).join('');
+  const yen = (n) => '¥' + Number(n).toLocaleString('ja-JP');
+  const jst = (ms) => new Date(ms + 9 * 3600e3);
+  const md = (ms) => { const d = jst(ms); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
+  const until = (ms) => { const d = jst(ms), p = (n) => String(n).padStart(2, '0'); return `${md(ms)} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`; };
+  const track = (name) => { try { gtag('event', name, { campaign: 'market' }); } catch (e) { /* 計測は本体の邪魔をしない */ } };
+
+  /* ── 状態 ──
+     view: loading／locked（見る前）／watching／ready（回せる）／spinning／done（今届いた札）／held（持っている札）／next（今日は使い終わり）／ip／closed */
+  let view = 'loading', best = null, gone = null, nextAt = 0, cool = 0, loadedAt = 0;
+  const F = { amountOff: 2000, minAmount: 10000, videoSec: 30 };   // API が返した値で上書きする（slot/config/market.json と同じ）
+  const player = MC.player();
+  const RKEY = 'mkt_slot_ready';   // 見終わった印（読み直しても見直さずに済むように。サーバーの記録と同じ 1 時間）
+  const ready = {
+    get: () => { try { return Number(localStorage.getItem(RKEY)) > Date.now(); } catch (e) { return false; } },
+    set: (ms) => { try { if (ms) localStorage.setItem(RKEY, String(ms)); else localStorage.removeItem(RKEY); } catch (e) { /* 保存できない端末 */ } },
+  };
+
+  async function api(method, body) {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 12000);
+    try {
+      const r = await fetch('/api/slot' + (method === 'GET' ? `?campaign=market&player=${encodeURIComponent(player)}` : ''), {
+        method, cache: 'no-store', signal: ctl.signal,
+        headers: body ? { 'Content-Type': 'application/json' } : undefined,
+        body: body ? JSON.stringify(Object.assign({ campaign: 'market', player }, body)) : undefined,
+      });
+      const j = await r.json();
+      return j && typeof j === 'object' ? j : { ok: false, error: 'network' };
+    } catch (e) {
+      return { ok: false, error: 'network' };
+    } finally { clearTimeout(t); }
+  }
+
+  function setMsg(parts) { $('msg').innerHTML = parts ? phr(parts) : ''; if (parts) say(parts.join('')); }
+  function say(s) { $('live').textContent = s; }
+  function setView(v) { view = v; render(); }
+
+  function ticketHTML() {
+    const auto = !MC.campaign() || MC.isOn();   // 全部を止めている間は、購入ボタンに自動で入らない
+    return `<div class="tk" id="ticket" tabindex="-1" role="group" aria-label="クーポン">
+      <div class="tk-h"><span>クーポン</span><b class="num">${yen(F.amountOff)} 引き</b></div>
+      <p class="tk-b">${phr([`${yen(F.minAmount)} 以上のお買い物で使えます。`].concat(auto ? ['このブラウザで購入ボタンを押すと、', '自動で入ります'] : []))}</p>
+      <p class="tk-e num">${until(best.expiresAt)} まで</p>
+      <div class="tk-c"><span class="nw">コード: <b class="num" id="code">${best.code}</b></span>
+        <button type="button" class="tk-copy" id="copy">コピー</button>
+        <button type="button" class="ibtn" id="codeBtn" aria-expanded="false" aria-controls="codeInfo" aria-label="コードの補足" title="コードの補足">i</button></div>
+      <p class="tk-pop" id="codeInfo" hidden>別の端末や、アプリの中の購入画面では、決済画面の「プロモーションコード」にこのコードを入れてください</p>
+    </div>`;
+  }
+
+  function render() {
+    const v = view, off = v === 'closed', step = v === 'locked' || v === 'watching' ? 0 : v === 'ready' || v === 'spinning' ? 1 : 2;
+    root.dataset.view = v;
+    root.setAttribute('aria-busy', v === 'loading');
+    $('slotLead').innerHTML = `<span class="s-chip">はずれなし</span><span class="b">かならず <b class="s-big num">${yen(F.amountOff)}</b> 引き</span>`;
+    $('slotLead').hidden = off || v === 'loading';
+    $('slotSteps').hidden = off || v === 'loading' || v === 'ip';   // 回していない人に「✓ 回す」と出さない
+    $('ruleBtn').hidden = off;
+    if (off) toggle($('ruleBtn'), $('slotRule'), false);
+    [...$('slotSteps').children].forEach((li, i) => {
+      li.classList.toggle('on', i === step); li.classList.toggle('past', i < step);
+      if (i === step) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+    });
+    $('vid').hidden = v !== 'locked' && v !== 'watching';
+    $('vid').classList.toggle('playing', v === 'watching' && W.running());
+    $('machW').hidden = step !== 1 || v === 'loading';
+    $('slotDone').hidden = step !== 2 || v === 'loading' || v === 'ip';
+    if (step === 2) {
+      let h = '';
+      if (off) h = `<p class="s-res">${phr(TXT.closed)}</p>`;
+      if (v === 'held') h = '<p class="s-res">クーポンをお持ちです</p>';
+      if (best && (off || v === 'held' || v === 'done')) h += ticketHTML();
+      if (v === 'held') h += `<p class="s-next">${phr(['使うか、期限が切れると、', 'また回せます'])}</p>`;
+      if (v === 'next') h = `<p class="s-next">次に回せるのは <b class="nw">${md(nextAt)} の 0 時</b>からです</p>`;
+      if ($('slotDone').innerHTML !== h) $('slotDone').innerHTML = h;
+    }
+    const isGone = v === 'locked' && gone && gone.reason === 'expired';
+    $('gone').hidden = !isGone;
+    if (isGone) $('gone').innerHTML = phr([`前のクーポン（${yen(F.amountOff)} 引き）は、`, `${md(gone.expiresAt)} で期限が切れました`]);
+    $('sub').hidden = v !== 'locked';
+    $('toShop').hidden = step !== 2 || v === 'loading';
+    go.hidden = step === 2 || v === 'loading';
+    renderGo();
+    $('sndRow').hidden = go.hidden;
+    if (v === 'locked' || v === 'watching') W.paint();
+    if (v === 'ready') { $('mach').dataset.state = 'idle'; pos.forEach((p, i) => place(i, p)); }
+  }
+  function renderGo() {
+    if (go.hidden) return;
+    const left = view === 'watching' ? W.left() : Math.max(0, cool - performance.now()) / 1000;
+    const h = view === 'locked' ? `${IC_PLAY}紹介動画を見る（${F.videoSec} 秒）`
+      : view === 'spinning' ? '回転中…'
+        : view === 'watching' || left > 0 ? `<span class="num">あと ${Math.max(1, Math.ceil(left))} 秒で回せます</span>` : 'スロットを回す';
+    if (go.dataset.h !== h) { go.dataset.h = h; go.innerHTML = h; }
+    /* disabled にすると、キーボードの今いる場所が消える → aria-disabled にして、押しても何もしない */
+    if (view === 'watching' || view === 'spinning' || left > 0) go.setAttribute('aria-disabled', 'true'); else go.removeAttribute('aria-disabled');
+  }
+
+  /* ── API の返りを画面へ ── */
+  function facts(j) {
+    ['amountOff', 'minAmount', 'videoSec'].forEach((k) => { if (Number(j[k]) > 0) F[k] = Number(j[k]); });
+    if (Number(j.nextAt) > 0) nextAt = Number(j.nextAt);
+  }
+  function hold(b) { best = b; gone = null; MC.save(b); ready.set(0); }
+  async function load() {
+    const [j] = await Promise.all([api('GET'), MC.ready]);
+    loadedAt = Date.now();
+    if (!j.ok) {
+      best = MC.get();               // つながらなくても、覚えているクーポンは見せる
+      setView(best ? 'held' : 'locked');
+      if (!best) setMsg(TXT.net);
+      return;
+    }
+    facts(j);
+    gone = j.gone || null;
+    if (j.best) hold(j.best); else { best = null; MC.clear(); }
+    if (j.closed) setView('closed');
+    else if (best) setView('held');
+    else if (!(j.left > 0)) setView('next');
+    else setView(ready.get() ? 'ready' : 'locked');
+  }
+  /** 回せない・始められないとき（start と spin で同じ） */
+  function refuse(j) {
+    if (j.error === 'holding' && j.best) { hold(j.best); setMsg(null); setView('held'); focusTicket(); return; }
+    if (j.error === 'closed' || j.error === 'limit') { ready.set(0); setMsg(null); load(); return; }
+    if (j.error === 'ip_limit') { ready.set(0); setView('ip'); setMsg(TXT.ip); return; }
+    if (j.error === 'too_early') {
+      if (j.waitMs > 0) { cool = performance.now() + j.waitMs; coolTick(); } else { ready.set(0); setView('locked'); }
+      setMsg(TXT.early); return;
+    }
+    setMsg(j.error === 'try_again' ? TXT.fail : TXT.net);
+  }
+  function coolTick() {
+    renderGo();
+    if (cool > performance.now()) setTimeout(coolTick, 200); else if (view === 'ready') setMsg(null);
+  }
+
+  /* ── 動画（先送りさせない・見ていない間は止める・読めないときは秒を待つ） ── */
+  const STALL = 8000;   // 再生中のはずなのに、これだけ進まなければ「読めない」とみなす（ms）
+  const W = (() => {
+    let run = 0, timer = 0, seen = 0, ended = false, wall = 0, okAt = 0, startedAt = 0, moved = 0;
+    const now = () => performance.now();
+    const dur = () => (video.duration > 0 && isFinite(video.duration) ? video.duration : F.videoSec);
+    /** 残り（秒）。okAt＝サーバーが回してよいと言う時刻（start の返りから） */
+    function left() {
+      const server = okAt ? (okAt - now()) / 1000 : 0;
+      if (wall) return Math.max(server, (wall - now()) / 1000);
+      return ended ? server : dur() - seen;
+    }
+    function paint() {
+      const total = wall || view !== 'watching' ? F.videoSec : dur(), t = view !== 'watching' ? 0 : wall ? Math.min(total, total - left()) : Math.min(total, seen);
+      const f = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+      $('vidBar').style.width = `${(Math.max(0, t) / total * 100).toFixed(1)}%`;
+      $('vidTime').textContent = `${f(Math.max(0, t))} / ${f(Math.round(total))}`;
+    }
+    function stop() { run++; clearInterval(timer); timer = 0; video.pause(); }
+    function fallback() {
+      if (view !== 'watching' || wall || ended) return;
+      wall = startedAt + F.videoSec * 1000;
+      video.pause(); setMsg(TXT.novideo(F.videoSec)); render();
+    }
+    function play() {
+      video.muted = !sound;
+      const p = video.play();
+      if (p && p.catch) p.catch((e) => { if (e && e.name === 'NotSupportedError') fallback(); else if (view === 'watching') render(); });
+    }
+    function tick() {
+      if (view !== 'watching') return;
+      if (!document.hidden && !video.paused && !wall && now() - moved > STALL) fallback();
+      if ((wall || ended) && okAt && left() <= 0) {
+        const full = !wall;
+        stop(); ready.set(Date.now() + 55 * 60000);
+        setMsg(null); setView('ready'); say('スロットを回す'); SFX.ready();
+        if (full) track('slot_video_end');
+        return;
+      }
+      paint(); renderGo();
+    }
+    async function begin() {
+      if (view !== 'locked') return;
+      const me = ++run;
+      seen = 0; ended = false; wall = 0; okAt = 0; startedAt = moved = now();
+      setMsg(null); view = 'watching';
+      if (video.error) video.load();
+      else { try { video.currentTime = 0; } catch (e) { /* まだ読めていない */ } }
+      play(); render();                      // 押した直後に再生を始める（待ってからだと、音つきの再生を断る端末がある）
+      timer = setInterval(tick, 200);
+      const j = await api('POST', { action: 'start' });
+      if (me !== run) return;
+      if (!j.ok) { stop(); setView('locked'); refuse(j); return; }
+      if (Number(j.videoSec) > 0) F.videoSec = Number(j.videoSec);
+      okAt = now() + (Number(j.waitMs) || 0);
+      track('slot_video_start');
+    }
+    const resume = () => { if (view === 'locked') begin(); else if (view === 'watching' && !wall && !ended) { moved = now(); play(); } };
+    video.addEventListener('timeupdate', () => { if (!video.seeking && video.currentTime > seen) { if (video.currentTime - seen < 2) { seen = video.currentTime; moved = now(); } else video.currentTime = seen; } });
+    video.addEventListener('seeking', () => { if (video.currentTime > seen + 0.5) video.currentTime = seen; });
+    video.addEventListener('ratechange', () => { if (video.playbackRate !== 1) video.playbackRate = 1; });
+    video.addEventListener('ended', () => { if (view === 'watching' && seen > dur() - 1.5) { ended = true; tick(); } });
+    video.addEventListener('error', fallback);
+    video.addEventListener('play', () => { if (view !== 'watching') video.pause(); else { moved = now(); render(); } });
+    video.addEventListener('pause', () => { if (view === 'watching') render(); });
+    document.addEventListener('visibilitychange', () => {
+      if (view !== 'watching' || wall || ended) return;
+      if (document.hidden) video.pause(); else resume();
+    });
+    return { begin, resume, left, paint, running: () => !!wall || ended || !video.paused };
+  })();
+
+  /* ── 音（動画と効果音で 1 つのボタン） ── */
+  const SKEY = 'mkt_slot_sound';
+  let sound = true, ac = null;
+  try { sound = localStorage.getItem(SKEY) !== '0'; } catch (e) { /* 保存できない端末 */ }
+  function setSound(on) {
+    sound = on; video.muted = !on;
+    try { localStorage.setItem(SKEY, on ? '1' : '0'); } catch (e) { /* 保存できない端末 */ }
+    $('snd').setAttribute('aria-pressed', on); $('snd').textContent = `音：${on ? 'オン' : 'オフ'}`;
+  }
+  function tone(freq, dur, when = 0, type = 'square', vol = 0.05) {
+    if (!sound) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + when;
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.05);
+    } catch (e) { /* 音が出せない端末 */ }
+  }
+  const SFX = {
+    start: () => tone(140, 0.12, 0, 'square', 0.05),
+    stop: () => tone(180, 0.07, 0, 'square', 0.07),
+    ready: () => { tone(660, 0.12, 0, 'triangle', 0.06); tone(880, 0.2, 0.1, 'triangle', 0.06); },
+    win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.45, 0.08 + i * 0.09, 'triangle', 0.08)),
+  };
+
+  /* ── リール（全員が同じ ¥2,000。絵柄に額は出さない） ── */
+  const SYMS = ['7', 'star', 'yen', 'dia', 'm'];
+  const ORD = [SYMS, ['star', '7', 'm', 'yen', 'dia'], ['yen', 'dia', '7', 'm', 'star']];
+  const PER = SYMS.length, LOOPS = 30;
+  const symHTML = (s) => s === '7' ? '<div class="sym s-7">7</div>' : s === 'star' ? '<div class="sym s-star">★</div>' : s === 'yen' ? '<div class="sym s-yen">¥</div>' : s === 'dia' ? '<div class="sym s-dia">◆</div>' : `<div class="sym">${LOGO}</div>`;
+  const strips = [...document.querySelectorAll('#reels .strip')], reelEls = [...document.querySelectorAll('#reels .reel')];
+  strips.forEach((el, i) => { let h = ''; for (let k = 0; k < LOOPS; k++) h += ORD[i].map(symHTML).join(''); el.innerHTML = h; });
+  const H = () => parseFloat(getComputedStyle($('reels')).getPropertyValue('--h')) || 52;
+  const pos = [0, 1, 2].map((i) => PER * 2 + i);
+  const place = (i, idx) => { strips[i].style.transform = `translateY(${-(idx - 1) * H()}px)`; };
+  for (let i = 0; i < 12; i++) { const b = document.createElement('i'); b.style.animationDelay = `${(i % 6) * 0.09}s`; $('bulbs').appendChild(b); }
+
+  /** 返事を待つ間、同じ速さで回し続ける。返り値を呼ぶと止まる（pos はその時の位置） */
+  function freeSpin() {
+    if (reduce) return () => {};
+    let on = true, last = performance.now();
+    strips.forEach((s) => s.classList.add('fast'));
+    (function frame(t) {
+      if (!on) return;
+      const d = Math.min(50, Math.max(0, t - last)) * 0.03; last = t;     // 1 秒に 30 絵柄
+      pos.forEach((p, i) => { pos[i] = PER * 2 + (p + d) % PER; place(i, pos[i]); });
+      requestAnimationFrame(frame);
+    })(last);
+    return () => { on = false; };
+  }
+  function restReels() { pos.forEach((p, i) => { pos[i] = PER * 2 + Math.round(p) % PER; strips[i].classList.remove('fast'); place(i, pos[i]); }); }
+  function spinReel(i, sym, dur) {
+    return new Promise((resolve) => {
+      const target = ORD[i].indexOf(sym), start = pos[i];
+      const minEnd = Math.ceil(start) + PER * (Math.max(6, Math.round(dur / 180)) + i);
+      let end = minEnd - (minEnd % PER) + target; if (end < minEnd) end += PER;
+      const done = () => { pos[i] = end % PER + PER * 2; place(i, pos[i]); strips[i].classList.remove('fast'); SFX.stop(); resolve(); };
+      if (reduce || !dur) return done();
+      const h = H(), t0 = performance.now();
+      strips[i].classList.add('fast');
+      (function frame(now) {
+        const t = Math.min(1, Math.max(0, now - t0) / dur);
+        const e = t < 1 ? 1 - Math.pow(1 - t, 3.2) : 1;
+        const bounce = t > 0.9 ? Math.sin((t - 0.9) / 0.1 * Math.PI) * 0.18 : 0;
+        strips[i].style.transform = `translateY(${-(start + (end - start) * e + bounce - 1) * h}px)`;
+        if (t > 0.82) strips[i].classList.remove('fast');
+        if (t < 1) requestAnimationFrame(frame); else done();
+      })(t0);
+    });
+  }
+
+  async function spin() {
+    if (view !== 'ready' || cool > performance.now()) return;
+    const mach = $('mach'), stamp = $('stamp'), mine = document.activeElement === go;
+    setMsg(null); setView('spinning'); say('回転中…');
+    reelEls.forEach((r) => r.classList.remove('hit')); stamp.classList.remove('on');
+    mach.dataset.state = 'spin'; SFX.start();
+    const halt = freeSpin();
+    const j = await api('POST', { action: 'spin' });
+    halt();
+    if (!j.ok || !j.best) { restReels(); setView('ready'); refuse(j); return; }
+    facts(j); hold(j.best); track('slot_spin');   // 先に覚える（回っている途中で閉じても、クーポンは残る）
+    await Promise.all([spinReel(0, '7', 1100), spinReel(1, '7', 1600), spinReel(2, '7', 2200)]);
+    mach.dataset.state = 'win'; reelEls.forEach((r) => r.classList.add('hit'));
+    stamp.querySelector('.off').innerHTML = `${yen(F.amountOff)}<small>引き</small>`;
+    stamp.classList.add('on');
+    SFX.win(); if (!reduce) burst(90);
+    await wait(1900);
+    stamp.classList.remove('on'); reelEls.forEach((r) => r.classList.remove('hit'));
+    setView('done');
+    say(`クーポン ${yen(F.amountOff)} 引き ${until(best.expiresAt)} まで`);
+    if (mine) focusTicket();
+  }
+  function focusTicket() { const t = $('ticket'); if (t) t.focus({ preventScroll: true }); }
+
+  /* 紙吹雪 */
+  const cv = $('fx'), cx = cv.getContext('2d'); let parts = [], raf = 0;
+  const size = () => { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px'; };
+  addEventListener('resize', () => { if (raf) size(); if (view === 'ready') pos.forEach((p, i) => place(i, p)); });
+  function burst(n) {
+    size();
+    const r = $('reels').getBoundingClientRect(), k = devicePixelRatio, cols = ['#E8A87C', '#C2533C', '#FBEDD9', '#1B7670'];
+    for (let i = 0; i < n; i++) parts.push({ x: (r.left + r.width / 2) * k, y: (r.top + r.height / 2) * k, vx: (Math.random() - 0.5) * 22 * k, vy: (-Math.random() * 18 - 5) * k, g: 0.5 * k, s: (4 + Math.random() * 5) * k, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, c: cols[i % cols.length], life: 0 });
+    if (!raf) raf = requestAnimationFrame(stepFx);
+  }
+  function stepFx() {
+    cx.clearRect(0, 0, cv.width, cv.height);
+    parts = parts.filter((p) => p.life < 220 && p.y < cv.height + 40);
+    for (const p of parts) {
+      p.life++; p.vy += p.g; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot); cx.fillStyle = p.c; cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); cx.restore();
+    }
+    raf = parts.length ? requestAnimationFrame(stepFx) : 0;
+  }
+
+  /* ── 押したとき ── */
+  function toggle(btn, box, on) { box.hidden = !on; btn.setAttribute('aria-expanded', on); }
+  $('slotRule').innerHTML = '<ul>' + [
+    '回せるのは 1 日 1 回です（0 時に戻ります）',
+    `クーポンは、${yen(F.minAmount)} 以上のお買い物 1 回に使えます`,
+    '期限は、回した日の 3 日後の 23:59 です',
+    '持てるクーポンは 1 枚です。使うか、期限が切れると、また回せます',
+    'ほかの値引き・クーポンコードとは一緒に使えません。大きい方が自動で入ります',
+  ].map((s) => `<li>${s.replace(/¥?[\d,:]+ (?:日後|日|回|枚|時|以上)/g, '<span class="nw">$&</span>')}</li>`).join('') + '</ul>';
+  $('ruleBtn').addEventListener('click', () => toggle($('ruleBtn'), $('slotRule'), $('slotRule').hidden));
+  go.addEventListener('click', () => { if (view === 'locked') W.begin(); else if (view === 'ready') spin(); });
+  $('vplay').addEventListener('click', () => { const first = view === 'locked'; W.resume(); if (first) go.focus({ preventScroll: true }); });
+  $('snd').addEventListener('click', () => { setSound(!sound); if (sound && view !== 'watching') tone(880, 0.08); });
+  $('slotDone').addEventListener('click', async (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.id === 'codeBtn') toggle(b, $('codeInfo'), $('codeInfo').hidden);
+    if (b.id !== 'copy') return;
+    try {
+      await navigator.clipboard.writeText(best.code);
+      b.textContent = '✓ コピー'; setTimeout(() => { b.textContent = 'コピー'; }, 2000);
+    } catch (err) {               // コピーを断る端末では、コードを選んだ状態にする
+      const r = document.createRange(), s = getSelection(); r.selectNodeContents($('code')); s.removeAllRanges(); s.addRange(r);
+    }
+  });
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    [['codeBtn', 'codeInfo'], ['ruleBtn', 'slotRule']].some(([b, x]) => { if (!$(x) || $(x).hidden) return false; toggle($(b), $(x), false); $(b).focus(); return true; });
+  });
+  /* 別のタブで買って戻ってきた・日付が変わった → 状態を読み直す（1 分に 1 回まで） */
+  const again = () => { if (['held', 'done', 'next', 'closed', 'ip'].includes(view) && Date.now() - loadedAt > 60000) { loadedAt = Date.now(); setMsg(null); load(); } };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
+  addEventListener('pageshow', (e) => { if (e.persisted) { loadedAt = 0; again(); } });
+
+  setSound(sound);
+  render();
+  load().then(() => track('slot_open'));
+})();
+</script>
+<script src="../assets/js/market-footer.js?v=20261101d"></script>
+<script src="../assets/js/ref.js?v=20261114"></script>
+</body>
+</html>
+<!--
+Version History
+- ver1.0 (2026-12-24): 新規。クーポンスロット B（campaign=market・かならず ¥2,000 引き）のページ。見た目は試作 demo.html のスロットの面のまま（カートの言葉・A 抽選・試作の帯は外した）。動画は仮の物（assets/video/slot-intro.mp4・.jpg を同じ名前で差し替える）。noindex・入口はまだ無い（B3）
+-->

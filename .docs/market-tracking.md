@@ -43,11 +43,13 @@
 ## 購入ボタンと流入元（2026-11-14〜・全ページ）
 - `assets/js/ref.js` ver1.1 が購入ボタン（`/api/buy/`）のクリックで `begin_checkout`（sku・items・source_medium）を送る。トップ以外のページ（各 LP・比較ページ）でも送る
 - `/xtp3/` にも GA4 タグを入れた（11/13 までは無く、この LP の閲覧は GA4 に出ていなかった）
+- `/slot/`（クーポンスロット・2026-12-24〜・入口はまだ無い）は `slot_open`・`slot_video_start`・`slot_video_end`・`slot_spin`（どれも `campaign: 'market'`）を送る。中身は `.docs/slot-design.md` の 7
 - 売上 1 件ごとの流入元は GA4 ではなく売上通知メール（[StripeSale] の「■流入元」「■最初に見たページ」「■初回訪問日」「■端末」「■入口」）とマスターの備考（`src:… lp:…`）で見る。
   GA4 は合計の傾向、メールは 1 件ずつ、と使い分ける
 
 ---
 Version History
+- ver1.4 (2026-12-24): `/slot/` のイベント 4 つ
 - ver1.3 (2026-12-23): section に shelf-other、cta_type に sample・external・waitlist を追加（トップに 7 つ足した）
 - ver1.2 (2026-11-14): 「購入ボタンと流入元」を追加（begin_checkout・/xtp3/ の GA4 タグ・売上通知メールの流入元）
 - ver1.1 (2026-11-03): GA4 管理画面の設定 6 項目と Clarity（z7lx4t6frq）を完了に
