@@ -1,0 +1,15 @@
+{
+  "campaign": "market",
+  "title": "クーポンスロット",
+  "switch": "slot",
+  "dailySpins": 1,
+  "ipDailySpins": 5,
+  "videoSec": 30,
+  "codePrefix": "SLOT",
+  "codeLength": 8,
+  "codeDays": 3,
+  "minAmount": 10000,
+  "prizes": [
+    { "rank": 1, "prob": 1, "stock": null, "amountOff": 2000, "coupon": "MARKET_SLOT_2000", "name": "クーポンスロット ¥2,000引き" }
+  ]
+}

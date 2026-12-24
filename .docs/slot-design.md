@@ -1,4 +1,6 @@
-# クーポンスロット（年末大感謝祭）のサーバー側
+# クーポンスロットのサーバー側（年末大感謝祭・スロット B）
+
+1〜6 は年末（キャンペーン `nenmatsu`・2026-12-14 に終了）。スロット B（キャンペーン `market`・かならず ¥2,000 引き）は 7。API と土台は同じで、`campaign` で選ぶ（書かなければ年末）。
 
 XTP3 の LINE オプチャ向け「年末大感謝祭 クーポンスロット」。ページ `xtp3/slot/index.html` が `/api/slot` を呼ぶ。抽選はサーバーだけ。
 
@@ -48,11 +50,49 @@ XTP3 の LINE オプチャ向け「年末大感謝祭 クーポンスロット�
 3. Preview で 1 回当てて、Stripe のダッシュボードにコードができ、フル買切りの決済で値引きされるのを確かめる
 
 ## 6. 確かめ方
-- `node --test tests/slot/slot.test.js`（偽の Redis と偽の Stripe・45 件）
-- `uv run --no-project --with lupa python tests/slot/lua_check.py`（本物の Lua・34 項目）
-- `node tests/slot/dev_server.js 5610 [0〜3|rand] [遅れ ms] [今の時刻]` → `http://127.0.0.1:5610/xtp3/slot/`（偽物だけ・Stripe には行かない）
+- `node --test tests/slot/slot.test.js`（偽の Redis と偽の Stripe・71 件＝年末 45＋スロット B 26）
+- `uv run --no-project --with lupa python tests/slot/lua_check.py`（本物の Lua・48 項目＝年末 34＋スロット B 14）
+- `node tests/slot/dev_server.js 5610 [0〜3|rand] [遅れ ms] [今の時刻]` → `http://127.0.0.1:5610/xtp3/slot/`（偽物だけ・Stripe には行かない）。スロット B は 6 つ目に `on`／`off`／`out`（例 `node tests/slot/dev_server.js 5610 rand 0 "" on`）。`/__dev/use?code=`（決済で使ったことにする）・`/__dev/skip?ms=`（API の時計だけ進める）
+
+## 7. スロット B（キャンペーン `market`・2026-12-24）
+計画の正本は 10_ClaudeCompany `.docs/market-coupon-plan.md`（3-3〜3-6・4-4）。
+
+### 決まり（`slot/config/market.json`）
+- 抽選なし。全員が同じ ¥2,000（賞は「100%・在庫なし」の 1 つだけ。ほかの形は設定ごと読めない扱い＝景品表示法で「値引き」と言える形を守る）
+- 1 人 1 日 1 回（日本時間 0 時に戻る）・1 IP 1 日 5 回・30 秒の動画を見てから・期限内のコードを持っている間は回せない
+- コード `SLOT-<8 文字>`・1 回限り・¥10,000 以上（`restrictions: {minimum_amount, minimum_amount_currency: "jpy"}`・通貨も必須）・期限は回した日（日本時間）の 3 日後 23:59:59
+- クーポン `MARKET_SLOT_2000`（商品の限定なし）
+
+### 入・切（`assets/market-campaign.json`）
+- 一番上の `on` と `slot.on` の両方が true で、`slot.start`〜`slot.end`（null は期限なし）の間だけ `start`・`spin` が通る。ほかは `closed`（Redis も Stripe も呼ばない）。日時がおかしいときも `closed`
+- ファイルが読めない・形が違う → `server_error`（配備の間違いに気づけるように。コードは作らない）
+- 切っても、配ったコードは GET で見える（Stripe の上でも期限まで生きている）
+- ページと 12_stripe-webhook も同じファイルを読む。関数には `vercel.json` の `includeFiles` で同梱（`/assets/` は配る・`/slot/config/` は配らない）
+
+### API
+- `GET /api/slot?campaign=market&player=<uuid v4>` → `{ok, closed, start, end:null可, daily:1, left:0|1, stock:{}, best:null|{rank:1, code, expiresAt(ms)}, gone:null|{reason:"used"|"expired", expiresAt(ms)}, nextAt(ms・次の 0 時), amountOff:2000, minAmount:10000, videoSec:30}`
+  - `best` は期限内で未使用のコードだけ（年末と違い、切れたら null）。`gone` は前のコードがなぜ無いか（期限のあと 7 日まで）
+- `POST {campaign:"market", action:"start", player}`（再生を始めたとき・見直すと数え直し）→ `{ok, videoSec, waitMs:27000}`
+- `POST {campaign:"market", action:"spin", player}` → `{ok, rank:1, left:0, stock:{}, best, replaced:null, kept:false, nextAt, amountOff, minAmount}`
+- 失敗 `{ok:false, error}`: 年末の物に加えて `holding` 409（`best` つき）・`too_early` 409（`waitMs` つき・見始めていない／1 時間たったら null）。`start` でも `closed`・`holding`・`limit`・`ip_limit` を返す（見る前に知らせる）。許可リストに無い `campaign` は `bad_request`
+- `try_again`（発行の失敗）は回数を戻し、動画の開始時刻は残す＝見直さずにもう一度回せる
+
+### 使ったかの確かめ
+- `GET` と `start` で、期限内のコードを持っている人だけ `GET /v1/promotion_codes/<id>` を 1 回。`active: false` か、使われた回数が上限なら best に `used`（Stripe の ID）を書き、次からは聞かない。読めなければ「生きている」扱い
+- Vercel の制限つきキー（Promotion Codes: Write）で読める（Stripe の公式の文）: 「書き込み権限には読み取り権限が含まれます」 https://docs.stripe.com/keys/restricted-api-keys ／`GET /v1/promotion_codes/{id}` の権限は `promotion_code_read` https://docs.stripe.com/keys/permissions-reference 。入っている鍵が本当にその権限かは未確認（鍵は見ていない）。違っていても「生きている」扱いになるだけで、発行は止まらない
+
+### 保存（年末と同じ DB・鍵は `slot:market:…`）
+- `spins`・`ipspins`・`best`・`lock` は年末と同じ形（`best` は期限＋7 日で消える）。`stock`・`total`・`orphans` は使わない
+- `slot:market:start:<player>`: 動画を見始めた時刻（1 時間。発行できたら消す）
+- `slot:market:days`: HASH 日本の日付 → 発行できた数（消えない。週ごとに回した数を見る用。`spins` は 2 日で消えるため）
+- 判定と加算は `SURE_LUA` の 1 回の EVAL（busy → holding → limit → ip_limit → too_early → win）。戻しは `REFUND_LUA` を共用。並びを変えたら `slot.js`・`fakes.js`・`lua_check.py` をそろえる
+
+### 始める前にやること
+- `node scripts/slot/stripe-setup.js --campaign market --dry-run` → `--dry-run` なし（本番は `--live`）
+- 通し E2E 用のコード: `node scripts/slot/stripe-setup.js --e2e-code`（テストモードのキーだけ。本番キーは `--live` でも拒否）
 
 ---
 Version History
+- ver1.2 (2026-12-24): 7 スロット B（キャンペーン market）を追加・テストの件数
 - ver1.1 (2026-12-12): 12/14 まで延長・1 位 33.33%・在庫 1 位 10／2 位 9（在庫の鍵 stock:2）・通算 6 回目は 1 位（guarantee）・期限切れのコードは持っていない扱い・鍵の表に stock:2 と total・SPIN_LUA の並び・テストの件数
 - ver1.0 (2026-12-07): 新規

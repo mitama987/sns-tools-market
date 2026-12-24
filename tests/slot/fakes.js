@@ -1,7 +1,7 @@
 /* スロット API のテストと手元の確認用の偽物 2 つ（依存なし）
    FakeRedis : Upstash の REST の代わり。コマンドは 1 つずつ順に実行し、EVAL は api/_lib/slot.js の SPIN_LUA / REFUND_LUA と
                1 行ずつ対応する JS 版で動かす（途中で await しない＝本物の EVAL と同じく割り込まれない）。本物の Lua は lua_check.py
-   FakeStripe: Stripe の REST の代わり（fetch の形）。/v1/promotion_codes の作成と active=false の更新だけ。fail で失敗させる */
+   FakeStripe: Stripe の REST の代わり（fetch の形）。/v1/promotion_codes の作成・読み取り・active=false の更新だけ。fail で失敗させる・redeem で使ったことにする */
 'use strict';
 const S = require('../../api/_lib/slot.js');
 
@@ -20,6 +20,8 @@ class FakeRedis {
         d.set(a[0], a[1]);
         const px = a.indexOf('PX');
         if (px > 1) this.ttl.set(a[0], Number(a[px + 1]) / 1000);
+        const ex = a.indexOf('EX');
+        if (ex > 1) this.ttl.set(a[0], Number(a[ex + 1]));
         return 'OK';
       }
       case 'EXISTS': return d.has(a[0]) ? 1 : 0;
@@ -76,6 +78,27 @@ class FakeRedis {
     }
     return [status, rank, used, r('HGETALL', K[2]), r('HGETALL', K[3])];
   }
+  // SURE_LUA（スロット B）の JS 版
+  _sure(K, A) {
+    const r = (...x) => this.call(...x);
+    const num = (v) => Number(v == null ? 0 : v) || 0;
+    const now = Number(A[4]);
+    if (r('EXISTS', K[3]) === 1) return ['busy'];
+    const promo = r('HGET', K[2], 'promo');
+    if (promo != null && num(r('HGET', K[2], 'expiresAt')) > now && r('HGET', K[2], 'used') !== promo) return ['holding', r('HGETALL', K[2])];
+    if (num(r('GET', K[0])) >= Number(A[0])) return ['limit'];
+    if (num(r('GET', K[1])) >= Number(A[1])) return ['ip_limit'];
+    const started = num(r('GET', K[4]));
+    if (started === 0) return ['too_early', -1];
+    const wait = started + Number(A[5]) - now;
+    if (wait > 0) return ['too_early', wait];
+    const used = r('INCR', K[0]);
+    r('EXPIRE', K[0], A[2]);
+    r('INCR', K[1]);
+    r('EXPIRE', K[1], A[2]);
+    r('SET', K[3], '1', 'PX', A[3]);
+    return ['win', used];
+  }
   // REFUND_LUA の JS 版
   _refund(K, A) {
     const r = (...x) => this.call(...x);
@@ -93,9 +116,10 @@ class FakeRedis {
     if (this.failNext > 0) { this.failNext--; throw new Error('fake redis down'); }
   }
   async eval(script, keys, argv) {
-    this.calls.push(['EVAL', script === S.SPIN_LUA ? 'spin' : script === S.REFUND_LUA ? 'refund' : '?']);
+    this.calls.push(['EVAL', script === S.SPIN_LUA ? 'spin' : script === S.SURE_LUA ? 'sure' : script === S.REFUND_LUA ? 'refund' : '?']);
     await this._tick();
     if (script === S.SPIN_LUA) return this._spin(keys, argv.map(String));
+    if (script === S.SURE_LUA) return this._sure(keys, argv.map(String));
     if (script === S.REFUND_LUA) return this._refund(keys, argv.map(String));
     throw new Error('fake: unknown script');
   }
@@ -109,9 +133,9 @@ class FakeRedis {
 /** Stripe の REST の代わり。stripe.fetch を S.stripeRest(鍵, stripe.fetch) に渡す */
 class FakeStripe {
   constructor() {
-    this.codes = new Map(); // id → {id, code, coupon, active, max_redemptions, expires_at, metadata}
+    this.codes = new Map(); // id → {id, code, coupon, active, max_redemptions, times_redeemed, expires_at, restrictions, metadata}
     this.requests = [];     // {method, path, form, auth, version}
-    this.fail = null;       // null | 'create' | 'update' | 'all'
+    this.fail = null;       // null | 'create' | 'read' | 'update' | 'all'
     this.delay = 0;
     this.seq = 0;
     this.fetch = this.fetch.bind(this);
@@ -130,13 +154,20 @@ class FakeStripe {
       const pc = {
         id, object: 'promotion_code', code: form.code, active: true,
         promotion: { type: form['promotion[type]'], coupon: form['promotion[coupon]'] },
-        max_redemptions: Number(form.max_redemptions), expires_at: Number(form.expires_at),
+        max_redemptions: Number(form.max_redemptions), times_redeemed: 0, expires_at: Number(form.expires_at),
+        restrictions: { minimum_amount: Number(form['restrictions[minimum_amount]']) || null,
+          minimum_amount_currency: form['restrictions[minimum_amount_currency]'] || null },
         metadata: { campaign: form['metadata[campaign]'], rank: form['metadata[rank]'], player: form['metadata[player]'] },
       };
       this.codes.set(id, pc);
       return reply(200, pc);
     }
     const m = /^\/v1\/promotion_codes\/([^/]+)$/.exec(u.pathname);
+    if (init.method === 'GET' && m) {
+      if (this.fail === 'read' || this.fail === 'all') return err();
+      const pc = this.codes.get(m[1]);
+      return pc ? reply(200, pc) : reply(404, { error: { type: 'invalid_request_error', code: 'resource_missing' } });
+    }
     if (init.method === 'POST' && m) {
       if (this.fail === 'update' || this.fail === 'all') return err();
       const pc = this.codes.get(m[1]);
@@ -146,6 +177,14 @@ class FakeStripe {
     }
     return reply(404, { error: { type: 'invalid_request_error', message: 'fake: not handled' } });
   }
+  /** 決済で使われた: 回数が上限に届いたら active=false。無いコードは false */
+  redeem(code) {
+    const pc = [...this.codes.values()].find((c) => c.code === code);
+    if (!pc) return false;
+    pc.times_redeemed += 1;
+    if (pc.times_redeemed >= pc.max_redemptions) pc.active = false;
+    return true;
+  }
   activeCodes() { return [...this.codes.values()].filter((c) => c.active); }
 }
 
@@ -153,6 +192,7 @@ module.exports = { FakeRedis, FakeStripe };
 
 /*
 Version History
+- ver1.2 (2026-12-24): スロット B: SURE_LUA の JS 版・SET の EX・Stripe のプロモーションコードの読み取りと最低金額・redeem（使ったことにする）
 - ver1.1 (2026-12-12): SPIN_LUA／REFUND_LUA ver1.1 に追従（通算の回数 KEYS[6]・今の時刻・guarantee・在庫の組は ARGV[11..]・期限切れの best は持っていない扱い・戻しで通算も 1 戻す）
 - ver1.0 (2026-12-07): 新規（slot.test.js と dev_server.js で使う）
 */

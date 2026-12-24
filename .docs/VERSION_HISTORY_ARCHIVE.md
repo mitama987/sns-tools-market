@@ -1,5 +1,14 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-24 クーポンスロット B（キャンペーン market）の API（branch: `feature/market-coupon`・まだ main に入れていない）
+- 計画: 10_ClaudeCompany `.docs/market-coupon-plan.md` の B1。ページはまだ無い・スイッチは off・本番の Stripe と Upstash には触っていない
+- `assets/market-campaign.json`（新）: 入・切と期間（一番上の `on` は false）。`slot/config/market.json`（新）: かならず ¥2,000・1 日 1 回・IP 5 回・3 日後 23:59:59・¥10,000 以上
+- `api/slot.js` ver1.1: `campaign` で選ぶ（許可リスト・書かなければ年末のまま）。`api/_lib/slot.js` ver1.2: `makeSureService`（start → spin・holding・使ったかの確かめ）・`SURE_LUA`・スイッチの読み取り。コードを作って保存する所は `issueCode` に分けて年末と共用（年末の返りの形は同じ）
+- `vercel.json`: `api/slot.js` の `includeFiles` を `{slot/config/**,assets/market-campaign.json}` に（`@vercel/build-utils` の glob で 3 ファイルが当たるのを確かめた）
+- `scripts/slot/stripe-setup.js` ver1.1: `--campaign market`・`--e2e-code`（テストモードだけ）。実際の Stripe には走らせていない（偽の Stripe のテストだけ）
+- テスト: `slot.test.js` 45 → 71・`lua_check.py` 34 → 48・ほかの node テスト 50 はそのまま。`dev_server.js` ver1.2（on／off／out・/__dev/use・/__dev/skip）
+- くわしくは `.docs/slot-design.md` の 7
+
 ## 2026-12-23 戻る帯の件数をトップとそろえた・7 つ追加を本番へ（7 つ追加の merge は e3bfd73・帯は 2b5e283）
 - `feature/top-add-7-tools` を main に入れて本番へ（ゆうさん OK。Spike のサムネは今の絵のまま）。本番で browser_check 5 分割・links_check すべて OK
 - LP・手順書・投票ページの戻る帯（21 ファイル）の「SNS Tools · 9 items」→「Tools · 12 items」（トップのヘッダーと同じ字）。販売中の数が変わったら、この帯も一緒に直す

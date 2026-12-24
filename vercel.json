@@ -6,7 +6,7 @@
       "maxDuration": 10
     },
     "api/slot.js": {
-      "includeFiles": "slot/config/**",
+      "includeFiles": "{slot/config/**,assets/market-campaign.json}",
       "maxDuration": 10
     }
   },
