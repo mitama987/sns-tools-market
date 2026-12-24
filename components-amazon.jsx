@@ -287,15 +287,27 @@ const MC = window.MarketCoupon;
 let campaignReady = false;   // 描く前に設定が決まったか。間に合わなければ、この回は出さない（あとから足すと画面がずれる）
 
 // 段の値引きの 1 行（段の期間だけ・期間が終わったら消える）。額と日付は coupon.js の text() から
+// 2027/1 の段の値引きの呼び名は「お年玉値引き」（ポチ袋の絵はここ 1 か所だけ）。別の名前で段の値引きをするときは、絵と呼び名を外す
 function BulkStrip() {
   const t = MC.text;
   return (
     <a href={B('/xtp3/#plans')} data-mc-strip className="block bg-[#3A3128] hover:bg-[#4A4035] text-white text-[13px] leading-snug transition-colors">
       <span className="block mx-auto max-w-[1500px] px-5 py-2">
-        <span className="inline-block mr-3 font-bold text-[#E8A87C]">{t('endday')} まで</span>
-        <span className="inline-block">{t('min:xtp3_full')} 以上で {t('off:xtp3_full')} 引き・</span>
-        <span className="inline-block mr-3">{t('min:xtp3_full_buzz')} 以上で {t('off:xtp3_full_buzz')} 引き</span>
-        <span className="inline-block underline underline-offset-2">対象を見る</span>
+        <span className="block sm:inline-block sm:mr-3 whitespace-nowrap font-bold">
+          <svg width="13" height="16" viewBox="0 0 14 18" aria-hidden="true" className="inline-block mr-1.5 align-[-3px]">
+            <rect x="1" y="1" width="12" height="16" rx="1.5" fill="#FBEDD9"/>
+            <path d="M1 10h12" stroke="#C2533C" strokeWidth="1.6"/>
+            <circle cx="7" cy="10" r="2.3" fill="#FBEDD9" stroke="#C2533C" strokeWidth="1.4"/>
+            <path d="M5.6 8.2 4.2 5.6M8.4 8.2l1.4-2.6" fill="none" stroke="#C2533C" strokeWidth="1.2" strokeLinecap="round"/>
+          </svg>
+          <span className="mr-2 text-[#FBEDD9]">お年玉値引き</span>
+          <span className="text-[#E8A87C]">{t('endday')} まで</span>
+        </span>
+        <span className="inline-block whitespace-nowrap">{t('min:xtp3_full')} 以上で {t('off:xtp3_full')} 引き・</span>
+        <span className="inline-block whitespace-nowrap">
+          <span className="mr-3">{t('min:xtp3_full_buzz')} 以上で {t('off:xtp3_full_buzz')} 引き</span>
+          <span className="underline underline-offset-2">対象を見る</span>
+        </span>
       </span>
     </a>
   );
@@ -317,7 +329,7 @@ function TopNav() {
     document.getElementById('products').scrollIntoView({ behavior: 'smooth' });
   };
   const sub = [
-    ...(slot ? [{ l: 'クーポンスロット', href: B('/slot/'), hot: true }] : []),
+    ...(slot ? [{ l: 'クーポンスロット', href: B('/slot/'), hot: true, tag: bulk ? 'お年玉' : '' }] : []),
     { l: 'X', href: '#shelf-x' },
     { l: 'Threads・Bluesky・Yay!', href: '#shelf-text' },
     { l: 'Facebook・Instagram', href: '#shelf-meta' },
@@ -382,7 +394,7 @@ function TopNav() {
             すべてのツール
           </a>
           {sub.map((s) => (
-            <a key={s.l} href={s.href} className={"px-3 py-1.5 rounded border border-transparent hover:border-white/60 transition-colors " + (s.hot ? 'text-[#E8A87C] font-medium' : '')}>{s.l}</a>
+            <a key={s.l} href={s.href} className={"px-3 py-1.5 rounded border border-transparent hover:border-white/60 transition-colors " + (s.hot ? 'text-[#E8A87C] font-medium' : '')}>{s.tag ? <span className="inline-block mr-1.5 px-1.5 rounded-sm bg-[#FBEDD9] text-[#A8432F] text-[11px] font-bold leading-[18px] align-[1px]">{s.tag}</span> : null}{s.l}</a>
           ))}
           <span className="flex-1"></span>
           <a href={NOTE} target="_blank" rel="noopener" className="px-3 py-1.5 rounded border border-transparent hover:border-white/60 transition-colors hidden lg:block">開発者の note</a>
@@ -945,6 +957,7 @@ else start(false);
 
 /*
 Version History
+- ver3.14 (2026-12-24): 段の値引きの 1 行に「お年玉値引き」とポチ袋・下の帯の「クーポンスロット」に「お年玉」の札（どちらも段の期間だけ。別の名前で値引きをするときは「お年玉」で検索して外す）
 - ver3.13 (2026-12-24): 下の帯に「クーポンスロット」・そのすぐ下に段の値引きの 1 行（どちらも assets/market-campaign.json の期間だけ・ふだんは出ない）。「/#products」などへ直に来たとき、その場所まで動く（描くのが後なので、一番上に残っていた）
 - ver3.12 (2026-12-23): 7 つ足して 16 個に（Spike・Affilia・X運用かんたん診断・Irodori（Instagram の準備中の枠と入れ替え）・メルカリ再出品・シフト表作成・AIショート動画スキル）。棚「メルカリ・シフト表・動画」を新設・一覧のマスは 8 個 × 2 段・kind に gift（無料で使える物）・期限つきの札と行（until）・件数を 販売中／無料／準備中 に分けた・「SNS 運用ツール 9 種」の言い方と FAQ を直した（ゆうさん）。Irodori は準備中のまま、画面のスクショと「先行登録する」を付けた（ゆうさん「中身のスクショとかもありつつ、Waiting list いれておいて」）
 - ver3.11 (2026-11-01): 計測用に data-pid・data-cta を付けた（一覧のマス・棚カードの画像とボタン 2 つ・比較表のボタン）。見た目は変更なし
