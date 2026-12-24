@@ -1,8 +1,8 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
-## 2026-12-24 始める日を 1/1 に・「お年玉値引き」の札（branch: `feature/coupon-otoshidama`・見本の OK 待ち）
+## 2026-12-24 始める日を 1/1 に・「お年玉値引き」の札（branch: `feature/coupon-otoshidama`・ゆうさん 12/25 OK）
 - ゆうさん「1/1にスイッチいれたいな。お年玉　て感じで」。スイッチは off のまま（off・期間の外では、main と 1 画素も変わらない）
-- `assets/market-campaign.json`: 始まり 1/4 → 1/1（段・スロットとも）。段の終わりは 4 週間（28 日）の 1/28（木）23:59（仮。1/31 にするかはゆうさんの返事待ち）
+- `assets/market-campaign.json`: 始まり 1/4 → 1/1（段・スロットとも）。段の終わりは 4 週間（28 日）の 1/28（木）23:59（ゆうさん 12/25 OK）
 - `components-amazon.jsx` ver3.14・`index.html` ver3.16・`xtp3/index.html` ver3.10・`slot/index.html` ver1.1: 「お年玉値引き」「お年玉」の札 5 か所とポチ袋 1 つ。今ある額・条件・期限の文は変えていない。段の期間が終わると自動で消える
 - テスト: coupon の画面 5 部品・slot の画面 8 部品・node 84・off の画素の比べ（360／390／1280）すべて OK
 
