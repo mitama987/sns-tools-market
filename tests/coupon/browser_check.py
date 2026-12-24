@@ -36,6 +36,7 @@ JST = timezone(timedelta(hours=9))
 CODE = "SLOT-ABCD2345"
 SW = "**/assets/market-campaign.json*"
 
+T_OTO = "お年玉値引き"   # 2027/1 の段の値引きの呼び名（段の期間だけ出る）
 T_GET = "クーポンスロットで ¥2,000 引き"
 T_CODE = "クーポンコードをお持ちの方"
 T_SUB = "¥30,000 以上のお買い物の値引きです。マーケットの購入ボタンから進むと、決済画面で自動で入ります（アプリの中からのご購入は対象外）"
@@ -64,7 +65,7 @@ def t_held(ms: float) -> str:
 
 
 def t_strip(ms: float) -> str:
-    return f"{t_day(ms)} まで ¥30,000 以上で ¥5,000 引き・¥40,000 以上で ¥10,000 引き 対象を見る"
+    return f"{T_OTO} {t_day(ms)} まで ¥30,000 以上で ¥5,000 引き・¥40,000 以上で ¥10,000 引き 対象を見る"
 
 
 # キャンペーンで出した物（隠していた物・上の帯）だけを見る。切れている字・最後の行が 1〜2 文字だけの所
@@ -166,7 +167,7 @@ def check(page, label: str) -> None:
 def quiet(page, label: str, *, errs: bool = True) -> None:
     """今の画面のまま（キャンペーンの物が 1 つも出ていない）"""
     t = body(page)
-    words = ["クーポンスロット", "引き→", "¥25,000）", "以上のお買い物", T_SET, T_SET_BTN, "以上で"]
+    words = ["お年玉", "クーポンスロット", "引き→", "¥25,000）", "以上のお買い物", T_SET, T_SET_BTN, "以上で"]
     found = [x for x in words if flat(x) in t]
     d = page.evaluate(LAYOUT)
     links = page.evaluate(LINKS)
@@ -180,6 +181,7 @@ def quiet(page, label: str, *, errs: bool = True) -> None:
 def on_top(page, L: str, end: float) -> None:
     nav = page.locator("header a", has_text="クーポンスロット")
     need(nav.count() == 1 and nav.get_attribute("href") == "/slot/", f"{L}: 下の帯に「クーポンスロット」→ /slot/")
+    need(nav.count() == 1 and flat(nav.inner_text()) == "お年玉クーポンスロット", f"{L}: 下の帯の札「お年玉」")
     strip = page.locator("[data-mc-strip]")
     need(strip.count() == 1 and flat(strip.inner_text()) == flat(t_strip(end)), f"{L}: 帯の下の 1 行 {strip.count() and strip.inner_text()!r}")
     need(strip.count() == 1 and strip.get_attribute("href") == "/xtp3/#plans", f"{L}: 1 行 → /xtp3/#plans")
@@ -190,9 +192,9 @@ def on_xtp3(page, L: str, end: float, held: float | None) -> None:
     cards = page.locator("#plans .plan")
     need([flat(x) for x in page.locator("#plans .plan-name").all_inner_texts()] == ["無料版", "買い切り＋アドオン", "フル買切り", T_SET], f"{L}: プラン 4 つ")
     full, pack, base = (flat(cards.nth(i).inner_text()) for i in (2, 3, 1))
-    need("¥30,000（一括）" in full and flat(f"{t_end(end)} まで ¥5,000 引き → ¥25,000") in full, f"{L}: フルの値引き")
+    need("¥30,000（一括）" in full and flat(f"{T_OTO} {t_end(end)} まで ¥5,000 引き → ¥25,000") in full, f"{L}: フルの値引き")
     need(flat(T_SUB) in full and flat(T_CODE) in full and flat(T_FULL_I) not in full, f"{L}: フルの下の 1 行・コードの道・(i) は閉じている")
-    want = [T_SET, T_SUM, f"{t_end(end)} まで ¥10,000 引き → ¥30,000", T_ONE, T_WHAT, T_SET_BTN]
+    want = [T_SET, T_SUM, f"{T_OTO} {t_end(end)} まで ¥10,000 引き → ¥30,000", T_ONE, T_WHAT, T_SET_BTN]
     need(all(flat(x) in pack for x in want), f"{L}: セットの文 {[x for x in want if flat(x) not in pack]}")
     at = [pack.find(flat(x)) for x in want[1:3]]
     need(0 <= at[0] < at[1] and "定価" not in pack and "安い" not in pack and "お得" not in pack, f"{L}: セットは内訳の足し算が先（定価・安いと書かない）")
@@ -360,6 +362,7 @@ def part_moves(kit: Kit) -> None:
                 t = body(page)
                 got = ("¥5,000引き" in t, "クーポンスロット" in t)
                 need(got == (bulk and name != "spike", slot), f"{label}: {name} {got}")
+                need(("お年玉" in t) == (bulk and name != "spike"), f"{label}: {name} お年玉は段の期間だけ")
                 if name == "xtp3":
                     need((flat(T_SET) in t) == bulk, f"{label}: セットのカード")
                 page.context.close()
@@ -390,7 +393,7 @@ def part_moves(kit: Kit) -> None:
             page.clock.run_for(70000)
             page.wait_for_timeout(200)
             t = body(page)
-            need("¥5,000引き" not in t and flat(T_SET) not in t and "クーポンスロット" in t, f"開いている間に終わった: {name} の段とセットが消える（スロットは残る）")
+            need("¥5,000引き" not in t and "お年玉" not in t and flat(T_SET) not in t and "クーポンスロット" in t, f"開いている間に終わった: {name} の段とセットが消える（スロットは残る）")
             S.clean(page, f"開いている間に終わった {name}")
             page.context.close()
 

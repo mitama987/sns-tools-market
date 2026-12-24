@@ -229,7 +229,7 @@ def flow(kit: Kit, w: int) -> None:
         L = str(w)
         need(wait_view(page, "locked") == "locked", f"{L}: 最初は「動画を見る」")
         need(page.get_attribute('meta[name="robots"]', "content").startswith("noindex"), f"{L}: noindex")
-        need(page.inner_text("h1") == "クーポンスロット", f"{L}: 題")
+        need(flat(page.inner_text("h1")) == "お年玉クーポンスロット", f"{L}: 題（段の期間は「お年玉」の札つき）")
         t = text(page)
         need("はずれなし" in t and flat(T_LEAD) in t, f"{L}: 頭の 1 行")
         need([flat(x) for x in page.locator("#slotSteps li").all_inner_texts()] == ["動画を見る", "回す", "クーポンが届く"], f"{L}: 3 つの段")

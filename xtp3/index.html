@@ -199,6 +199,7 @@
 .mc-wait [data-mc-hold]{visibility:hidden}
 .mc-off{margin:-14px 0 6px;font-size:14px;font-weight:700;line-height:1.5;color:var(--ink)}
 .mc-off b{margin-left:4px;font-size:26px;line-height:1.2;color:var(--accent-d)}
+.mc-oto{display:inline-block;margin-right:6px;padding:1px 8px;border-radius:2px;background:var(--accent-d);color:#fff;font-size:12px;font-weight:700;line-height:1.6;letter-spacing:.04em;white-space:nowrap;vertical-align:2px}
 .mc-sub,.set-what{word-break:auto-phrase;text-wrap:pretty}
 .mc-sub{margin:0 0 22px;font-size:12.5px;line-height:1.6;color:var(--ink-3)}
 .mc-under{margin:12px 0 0;font-size:13px;line-height:1.7;text-align:center;color:var(--ink-2)}
@@ -496,7 +497,7 @@
       <article class="plan">
         <p class="plan-name">フル買切り</p>
         <p class="plan-price serif">¥30,000<span>（一括）</span></p>
-        <p class="mc-off" data-mc-show="bulk" hidden><span class="nw"><span data-mc="end"></span> まで</span> <span class="nw"><span data-mc="off:xtp3_full"></span> 引き → <b data-mc="price:xtp3_full"></b></span></p>
+        <p class="mc-off" data-mc-show="bulk" hidden><span class="mc-oto">お年玉値引き</span> <span class="nw"><span data-mc="end"></span> まで</span> <span class="nw"><span data-mc="off:xtp3_full"></span> 引き → <b data-mc="price:xtp3_full"></b></span></p>
         <p class="mc-sub" data-mc-show="bulk" hidden><span data-mc="min:xtp3_full"></span> 以上のお買い物の値引きです。マーケットの購入ボタンから進むと、決済画面で自動で入ります（アプリの中からのご購入は対象外）</p>
         <ul class="plan-feats">
           <li class="sup">導入サポート（ビデオ通話 60分）</li>
@@ -515,7 +516,7 @@
       <article class="plan plan-set" data-mc-show="bulk" hidden>
         <p class="plan-name">フル買切り＋バズ追撃セット</p>
         <p class="set-sum"><span class="nw">フル買切り <span data-mc="list:xtp3_full"></span></span> <span class="nw">＋ バズ追撃パック <span data-mc="list:xtp3_addon_buzz"></span></span> <span class="nw">＝ <span data-mc="list:xtp3_full_buzz"></span></span></p>
-        <p class="mc-off"><span class="nw"><span data-mc="end"></span> まで</span> <span class="nw"><span data-mc="off:xtp3_full_buzz"></span> 引き → <b data-mc="price:xtp3_full_buzz"></b></span></p>
+        <p class="mc-off"><span class="mc-oto">お年玉値引き</span> <span class="nw"><span data-mc="end"></span> まで</span> <span class="nw"><span data-mc="off:xtp3_full_buzz"></span> 引き → <b data-mc="price:xtp3_full_buzz"></b></span></p>
         <p class="set-one"><span class="ib">フル（いま <span data-mc="price:xtp3_full"></span>）に</span> <span class="ib">＋<span data-mc="diff:xtp3_full_buzz:xtp3_full"></span> で、</span><span class="ib">バズ追撃パックが付きます</span></p>
         <p class="set-what">バズ追撃パック：自分のポストが伸びたら、返信・引用・新しいポストを自動で投稿します</p>
         <div class="set-buy"><a href="https://stripe-webhook-r260221-01.web.app/api/buy/xtp3_full_buzz" class="btn btn-dark btn-block" target="_blank" rel="noopener">セットで買う</a><button type="button" class="mc-i" data-mc-info aria-expanded="false" aria-controls="mcSet" aria-label="セットの値引きの補足" title="セットの値引きの補足">i</button></div>
@@ -887,6 +888,7 @@
 
 <!--
 Version History
+- ver3.10 (2026-12-24): フルとセットの値引きの行に「お年玉値引き」の札（.mc-oto・段の期間だけ）
 - ver3.9 (2026-12-24): クーポン・期間の値引き・セットのカードの出し入れ（../assets/js/coupon.js）。フルのカード（値引き・クーポンコードの道）・ベースのボタンの下（クーポンスロット）・セットのカード・最後の CTA。スイッチは ../assets/market-campaign.json（off の間は見た目の変更なし）。料金プランに id="plans"
 - ver3.8 (2026-12-23): マーケットへ戻る帯の小さい字を、トップのヘッダーと同じ「Tools · 12 items」に
 - ver3.7 (2026-12-22): プラン比較のランダム投稿の行: 買い切り＋アドオンの列を「○」→「AI 生成パックで ○」（ランダム投稿は AI 生成パックの機能のため）

@@ -68,6 +68,8 @@ main h1,main p{margin:0}
 .slot{width:min(460px,100%);margin:0 auto;background:var(--walnut);color:#fff;border-radius:8px;overflow:hidden}
 .pn-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #3A2F25;min-height:53px}
 .pn-h h1{font-size:18px;flex:1;min-width:0;line-height:1.5}
+.oto{display:inline-block;margin-right:8px;padding:0 7px;border-radius:2px;background:var(--paper);color:var(--per-d);font-size:12px;line-height:20px;letter-spacing:.04em;white-space:nowrap;vertical-align:2px}
+.slot[data-view="closed"] .oto{display:none}
 .pop{background:#2D2620;color:#F2E3CC;font-size:13px;line-height:1.7;padding:10px 16px;border-bottom:1px solid #3A2F25}
 .pop ul{margin:0;padding-left:18px}
 .pop li,.tk-pop{word-break:auto-phrase;text-wrap:pretty}
@@ -164,7 +166,7 @@ main h1,main p{margin:0}
 <main class="page">
   <section class="slot" id="slot" data-view="loading" aria-labelledby="slotT" aria-busy="true">
     <div class="pn-h">
-      <h1 id="slotT">クーポンスロット</h1>
+      <h1 id="slotT"><span class="oto" data-mc-show="bulk" hidden>お年玉</span>クーポンスロット</h1>
       <button type="button" class="ibtn dark" id="ruleBtn" aria-expanded="false" aria-controls="slotRule" aria-label="スロットの決まり" title="スロットの決まり">i</button>
     </div>
     <div class="pop" id="slotRule" hidden></div>
@@ -603,5 +605,6 @@ main h1,main p{margin:0}
 </html>
 <!--
 Version History
+- ver1.1 (2026-12-24): 題に「お年玉」の札（段の期間だけ。お休み中は出さない）
 - ver1.0 (2026-12-24): 新規。クーポンスロット B（campaign=market・かならず ¥2,000 引き）のページ。見た目は試作 demo.html のスロットの面のまま（カートの言葉・A 抽選・試作の帯は外した）。動画は仮の物（assets/video/slot-intro.mp4・.jpg を同じ名前で差し替える）。noindex・入口はまだ無い（B3）
 -->
