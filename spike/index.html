@@ -29,6 +29,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/lp.css?v=20261031">
+<!-- クーポン: 設定を読む・表示の出し入れ・購入ボタンに slot= を付ける。head で読むのは、描く前に決めて画面をずらさないため（data-hold） -->
+<script src="../assets/js/coupon.js?v=20261224b" data-hold></script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Spike","url":"https://market.youpapatools.com/spike/","image":"https://market.youpapatools.com/spike/img/og.jpg?v=092","applicationCategory":"BusinessApplication","operatingSystem":"Google Chrome","description":"Chrome 拡張「Spike」— CSV の行を、いまログインしている X のアカウントの「予約投稿」に、上から順に入れます。買い切り 10,000 円・PC 3 台まで・キーなしの体験版は 1 日 5 行まで。","offers":{"@type":"Offer","price":"10000","priceCurrency":"JPY","url":"https://market.youpapatools.com/spike/"},"publisher":{"@type":"Person","name":"Youパパ"}}
 </script>
@@ -89,6 +91,12 @@
 
   .more { margin: 0; padding-left: 1.2em; }
   .more li { margin: 6px 0; }
+
+  /* ===== クーポン・期間の値引き（2026-12-24・出し入れは ../assets/js/coupon.js。ふだんは hidden のまま＝見た目に出ない） ===== */
+  [data-mc-show][hidden]{display:none!important}
+  .mc-wait [data-mc-hold]{visibility:hidden}
+  .mc-slot{margin:12px 0 0!important;font-size:14px;line-height:1.7}
+  .mc-slot a{color:#E8A87C;font-weight:700;text-underline-offset:3px}
 </style>
 </head>
 <body id="top">
@@ -97,7 +105,7 @@
   <a class="back" href="../#tools">← ツール一覧</a>
 </div></header>
 
-<div class="hero"><div class="wrap">
+<div class="hero"><div class="wrap" data-mc-hold>
   <div>
     <div class="kicker"><img src="img/icon-128.png" alt="" width="28" height="28">Chrome 拡張「Spike」</div>
     <h1 class="bal"><span class="ph">1 週間ぶんの</span><span class="ph">予約投稿を、</span><span class="ph">CSV から</span><span class="ph">まとめて。</span></h1>
@@ -114,6 +122,8 @@
       <a class="btn" href="https://stripe-webhook-r260221-01.web.app/api/buy/spike_base">購入する</a>
       <a class="btn sub" href="https://chromewebstore.google.com/detail/jppbndbdebddhbchokbpipjpimjccdhf">まず無料の体験版</a>
     </div>
+    <p class="mc-slot on-sale" data-mc-show="slot-get:spike_base" hidden><a href="../slot/">クーポンスロットで <span class="nw"><span data-mc="slotoff"></span> 引き</span></a></p>
+    <p class="mc-slot on-sale" data-mc-show="slot-in:spike_base" hidden><span class="ph">クーポンスロットの</span> <span class="ph"><span data-mc="slotoff"></span> 引きが入ります</span><span class="nw">（<span data-mc="until"></span> まで）</span>　<a href="https://stripe-webhook-r260221-01.web.app/api/buy/spike_base?promo=1" class="nw">別のコードを使う</a></p>
 
     <div class="safe">X の公式の物ではありません ／ 作った本人が販売・サポート</div>
   </div>
@@ -267,4 +277,5 @@ Version History
   買ってから使うまでの 4 手目に［ライセンスキーを入れる］。絵を 0.9.2 に: hero-panel.webp（.docs/store/panel/light-1-preview.png の y=104〜972・下 70px を白へぼかす）・
   shot-01／shot-03.webp（.docs/store/shots/01・03.png を WebP に）・og.jpg（.docs/spike-lp/og.html を make_spike_og.py で撮り直し）。古い絵が残らないよう src と og:image に ?v=092。alt を新しい画面に。
   レイアウト・見出し・値段・色は変えていない
+- ver1.4 (2026-12-24): 主の購入ボタンの下に、クーポンスロットの 1 行（持っていない人＝/slot/ へ・持っている人＝入る額と期限）。出し入れは ../assets/js/coupon.js・スイッチは ../assets/market-campaign.json（off の間は見た目の変更なし）
 -->

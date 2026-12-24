@@ -1,5 +1,35 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-24 セットの説明・値引きの対象の 1 行と、本物の紹介動画（branch: `feature/market-coupon`・main に入れていない）
+- `xtp3/index.html`: セットのカードに「バズ追撃パックが何か」の 1 行（`.set-what`）、フルの値引きの下の 1 行に「マーケットの購入ボタンから・アプリの中からは対象外」（文は Fable）
+- `assets/video/slot-intro.mp4`・`.jpg`: 仮の動画 → 本物（30.0 秒・1280x720・2,899,112 B。元は 20_XTP3 の `Promo2026-Slot30`）
+
+## 2026-12-24 トップと販売ページにクーポン・期間の値引き・セットの表示（branch: `feature/market-coupon`・main に入れていない・ゆうさんの before/after の OK 待ち）
+- 計画の B3。スイッチは off のまま（off・期間の外・設定が読めないときは、main と 1 画素も変わらない）
+- `assets/js/coupon.js` ver1.1: 表示の出し入れ（`data-mc-show`・`data-mc`・(i)）・段の期間・額の表（`LIST`・`TIERS`・`SLOT_OFF`）・遅れて届いても画面をずらさない・GA4 `promo_link_click`
+- `xtp3/index.html` ver3.9: フルのカード（値引き・クーポンコードの道）・ベースのボタンの下・セットのカード・最後の CTA・`#plans`
+- `spike/index.html` ver1.4: 主の購入ボタンの下の 1 行
+- `components-amazon.jsx` ver3.13・`index.html` ver3.15: 下の帯の「クーポンスロット」・段の 1 行。「/#products」などへ直に来たときに、その場所まで動く（スイッチに関係なく効く）
+- `tests/coupon/browser_check.py`・`same_check.py`（新）・`tests/slot/browser_check.py` ver1.1・`tests/slot/dev_server.js` ver1.4（on の期限はファイルの日付・demo）
+- くわしくは `.docs/slot-design.md` の 7
+
+## 2026-12-24 クーポンスロットのページ `/slot/` と coupon.js（branch: `feature/market-coupon`・main に入れていない・ゆうさんの見本 OK 待ち）
+- 計画の B2。スイッチは off のまま・既存のページは変えていない（入口と販売ページの表示は B3）
+- `slot/index.html`（新・ver1.0）: 試作のスロットの面を 1 ページに。noindex・共通の帯とフッター。動画 → 回す → 札／お持ち／使ったあと／期限切れ／お休み中／つながらない／動画が読めない
+- `assets/js/coupon.js`（新・ver1.0）: スイッチを読む・コードを覚える・購入ボタンに `slot=` を足す
+- `assets/video/slot-intro.mp4`・`.jpg`（新）: 仮の 30 秒（「仮の動画」）。本物は同じ名前で差し替える
+- `tests/slot/browser_check.py`（新・ver1.0・部品 8 つ）・`tests/slot/dev_server.js` ver1.3（動画の途中から返す）
+- くわしくは `.docs/slot-design.md` の 7
+
+## 2026-12-24 クーポンスロット B（キャンペーン market）の API（branch: `feature/market-coupon`・まだ main に入れていない）
+- 計画: 10_ClaudeCompany `.docs/market-coupon-plan.md` の B1。ページはまだ無い・スイッチは off・本番の Stripe と Upstash には触っていない
+- `assets/market-campaign.json`（新）: 入・切と期間（一番上の `on` は false）。`slot/config/market.json`（新）: かならず ¥2,000・1 日 1 回・IP 5 回・3 日後 23:59:59・¥10,000 以上
+- `api/slot.js` ver1.1: `campaign` で選ぶ（許可リスト・書かなければ年末のまま）。`api/_lib/slot.js` ver1.2: `makeSureService`（start → spin・holding・使ったかの確かめ）・`SURE_LUA`・スイッチの読み取り。コードを作って保存する所は `issueCode` に分けて年末と共用（年末の返りの形は同じ）
+- `vercel.json`: `api/slot.js` の `includeFiles` を `{slot/config/**,assets/market-campaign.json}` に（`@vercel/build-utils` の glob で 3 ファイルが当たるのを確かめた）
+- `scripts/slot/stripe-setup.js` ver1.1: `--campaign market`・`--e2e-code`（テストモードだけ）。実際の Stripe には走らせていない（偽の Stripe のテストだけ）
+- テスト: `slot.test.js` 45 → 71・`lua_check.py` 34 → 48・ほかの node テスト 50 はそのまま。`dev_server.js` ver1.2（on／off／out・/__dev/use・/__dev/skip）
+- くわしくは `.docs/slot-design.md` の 7
+
 ## 2026-12-23 戻る帯の件数をトップとそろえた・7 つ追加を本番へ（7 つ追加の merge は e3bfd73・帯は 2b5e283）
 - `feature/top-add-7-tools` を main に入れて本番へ（ゆうさん OK。Spike のサムネは今の絵のまま）。本番で browser_check 5 分割・links_check すべて OK
 - LP・手順書・投票ページの戻る帯（21 ファイル）の「SNS Tools · 9 items」→「Tools · 12 items」（トップのヘッダーと同じ字）。販売中の数が変わったら、この帯も一緒に直す

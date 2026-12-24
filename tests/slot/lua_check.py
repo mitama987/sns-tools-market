@@ -1,4 +1,4 @@
-"""Run the real Lua scripts of api/_lib/slot.js (SPIN_LUA / REFUND_LUA) in a Lua VM against a tiny in-memory Redis.
+"""Run the real Lua scripts of api/_lib/slot.js (SPIN_LUA / SURE_LUA / REFUND_LUA) in a Lua VM against a tiny in-memory Redis.
 
 Run (from the repo root):  uv run --no-project --with lupa python tests/slot/lua_check.py
 node --test covers the rules with a JS copy of the scripts (tests/slot/fakes.js); this file checks that the Lua text itself
@@ -13,7 +13,7 @@ from lupa import LuaRuntime
 
 ROOT = Path(__file__).resolve().parents[2]
 src = subprocess.run(
-    ['node', '-e', "const S=require('./api/_lib/slot.js');process.stdout.write(JSON.stringify({s:S.SPIN_LUA,r:S.REFUND_LUA}))"],
+    ['node', '-e', "const S=require('./api/_lib/slot.js');process.stdout.write(JSON.stringify({s:S.SPIN_LUA,u:S.SURE_LUA,r:S.REFUND_LUA}))"],
     cwd=ROOT, capture_output=True, text=True, check=True).stdout
 SCRIPTS = json.loads(src)
 
@@ -281,10 +281,78 @@ r = spin(s, K('e', stock='stock:2'), 1, stock=['1', '10', '2', '9'])
 check('new stock key starts at 10 -> 9', r[:2] == ['win', 1] and stock_of(r) == {'1': '9', '2': '9'}, r)
 check('old stock key untouched', s.d['slot:test:stock'] == {'1': '2', '2': '9'}, s.d['slot:test:stock'])
 
+# ---- slot B (campaign market): SURE_LUA ----
+def SK(player, ip='1.2.3.4', day='2027-01-04'):
+    """SURE_LUA KEYS: spins, ipspins, best, lock, start"""
+    b = 'slot:market:'
+    return [b + 'spins:%s:%s' % (day, player), b + 'ipspins:%s:%s' % (day, ip), b + 'best:' + player, b + 'lock:' + player, b + 'start:' + player]
+
+
+def sure(s, keys, now=NOW, daily=1, ipdaily=5):
+    # ARGV: daily, ip daily, count TTL, lock ms, now ms, ms from start until a spin is allowed
+    return run(s, SCRIPTS['u'], keys, [daily, ipdaily, 172800, 20000, now, 27000])
+
+
+def held(expires, used=None):
+    h = {'rank': '1', 'code': 'SLOT-AAAAAAAA', 'promo': 'promo_m', 'expiresAt': str(expires)}
+    if used:
+        h['used'] = used
+    return h
+
+
+# 15) the video: no start -> -1, 1 ms early -> 1, exactly 27 s -> win; nothing counted before the win
+s = Store()
+r = sure(s, SK('a'))
+check('sure: no start -> too_early -1', r == ['too_early', -1], r)
+s.d[SK('a')[4]] = str(NOW)
+r = sure(s, SK('a'), now=NOW + 26999)
+check('sure: 26.999 s -> too_early, 1 ms left', r == ['too_early', 1], r)
+check('sure: too_early counts nothing, no lock', list(s.d) == [SK('a')[4]], s.d)
+r = sure(s, SK('a'), now=NOW + 27000)
+check('sure: 27 s -> win, used 1', r == ['win', 1], r)
+check('sure: counts with TTL 2 days, lock PX 20000', s.d[SK('a')[0]] == '1' and s.d[SK('a')[1]] == '1' and s.ttl[SK('a')[0]] == 172800
+      and s.ttl[SK('a')[1]] == 172800 and s.d[SK('a')[3]] == '1' and s.ttl[SK('a')[3]] == 20, (s.d, s.ttl))
+r = sure(s, SK('a'), now=NOW + 27001)
+check('sure: locked -> busy, count stays 1', r == ['busy'] and s.d[SK('a')[0]] == '1', r)
+
+# 16) refund with the shared REFUND_LUA (the stock / total keys do not exist)
+b = 'slot:market:'
+r = run(s, SCRIPTS['r'], [SK('a')[0], SK('a')[1], b + 'stock', SK('a')[3], b + 'total:a'], [1])
+check('sure: refund -> counts 0, lock gone, no stock / total keys made', r == [0, []] and s.d[SK('a')[1]] == '0' and SK('a')[3] not in s.d
+      and b + 'stock' not in s.d and b + 'total:a' not in s.d, (r, s.d))
+r = sure(s, SK('a'), now=NOW + 28000)
+check('sure: after a refund the same video still counts -> win', r == ['win', 1], r)
+
+# 17) holding / used / expired, daily limit, ip limit
+s = Store()
+s.d[SK('a')[4]] = str(NOW - 60000)
+s.d[SK('a')[2]] = held(NOW + 1)
+s.d[SK('a')[0]] = '1'
+r = sure(s, SK('a'))
+check('sure: live code -> holding (before limit), returns the code', r[0] == 'holding' and dict(zip(r[1][::2], r[1][1::2]))['code'] == 'SLOT-AAAAAAAA', r)
+s.d[SK('a')[2]] = held(NOW + 1, used='promo_m')
+r = sure(s, SK('a'))
+check('sure: used code, same day -> limit', r == ['limit'], r)
+r = sure(s, SK('a', day='2027-01-05'))
+check('sure: used code, next day -> win', r == ['win', 1], r)
+s = Store()
+s.d[SK('b')[4]] = str(NOW - 60000)
+s.d[SK('b')[2]] = held(NOW + 1, used='promo_older')
+check('sure: the used mark of an older code does not count', sure(s, SK('b'))[0] == 'holding')
+s.d[SK('b')[2]] = held(NOW)
+r = sure(s, SK('b'))
+check('sure: expiresAt == now -> not held -> win', r == ['win', 1], r)
+s = Store()
+s.d[SK('c')[1]] = '5'
+s.d[SK('c')[4]] = str(NOW - 60000)
+r = sure(s, SK('c'))
+check('sure: ip 5 -> ip_limit, own count untouched', r == ['ip_limit'] and SK('c')[0] not in s.d, r)
+
 print('\n%d failed' % len(fails) if fails else '\nall ok')
 sys.exit(1 if fails else 0)
 
 # Version History
+# ver1.2 (2026-12-24): スロット B の SURE_LUA（動画の時間・持っている間・使った印・期限・1 日 1 回・IP 5 回）と、REFUND_LUA を在庫なしで使う場合を足した
 # ver1.1 (2026-12-12): KEYS に通算（total）・ARGV に今の時刻・通算の寿命・guarantee を足した並びに追従。6 回目の 1 位・在庫切れで 2 位・
 #                     limit／ip_limit／busy は数えない・期限切れの best は持っていない扱い・通算の戻し・在庫の新しい鍵（stock:2）を足した
 # ver1.0 (2026-12-07): 新規。SPIN_LUA / REFUND_LUA の本物の Lua を lupa で動かして確かめる
