@@ -1,5 +1,14 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-24 トップと販売ページにクーポン・期間の値引き・セットの表示（branch: `feature/market-coupon`・main に入れていない・ゆうさんの before/after の OK 待ち）
+- 計画の B3。スイッチは off のまま（off・期間の外・設定が読めないときは、main と 1 画素も変わらない）
+- `assets/js/coupon.js` ver1.1: 表示の出し入れ（`data-mc-show`・`data-mc`・(i)）・段の期間・額の表（`LIST`・`TIERS`・`SLOT_OFF`）・遅れて届いても画面をずらさない・GA4 `promo_link_click`
+- `xtp3/index.html` ver3.9: フルのカード（値引き・クーポンコードの道）・ベースのボタンの下・セットのカード・最後の CTA・`#plans`
+- `spike/index.html` ver1.4: 主の購入ボタンの下の 1 行
+- `components-amazon.jsx` ver3.13・`index.html` ver3.15: 下の帯の「クーポンスロット」・段の 1 行。「/#products」などへ直に来たときに、その場所まで動く（スイッチに関係なく効く）
+- `tests/coupon/browser_check.py`・`same_check.py`（新）・`tests/slot/browser_check.py` ver1.1・`tests/slot/dev_server.js` ver1.4（on の期限はファイルの日付・demo）
+- くわしくは `.docs/slot-design.md` の 7
+
 ## 2026-12-24 クーポンスロットのページ `/slot/` と coupon.js（branch: `feature/market-coupon`・main に入れていない・ゆうさんの見本 OK 待ち）
 - 計画の B2。スイッチは off のまま・既存のページは変えていない（入口と販売ページの表示は B3）
 - `slot/index.html`（新・ver1.0）: 試作のスロットの面を 1 ページに。noindex・共通の帯とフッター。動画 → 回す → 札／お持ち／使ったあと／期限切れ／お休み中／つながらない／動画が読めない

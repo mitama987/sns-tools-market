@@ -9,7 +9,7 @@
     novideo         動画が読めない → 30 秒待てば回せる（長さは API の videoSec）
     trouble         お休み中・期間の外・つながらない・発行の失敗・回線の上限・早すぎる
     keys            キーボードだけ＋prefers-reduced-motion・読み上げの文
-    coupon          購入ボタンに slot= が付く・期限切れ／使用済み／off では付かない（/xtp3/・/spike/ に、その場で読み込ませる）
+    coupon          購入ボタンに slot= が付く・期限切れ／使用済み／off では付かない（/xtp3/・/spike/。表示の方は tests/coupon/browser_check.py）
 サーバーは tests/slot/dev_server.js（空いているポート）。外への通信は全部止める。ブラウザは PC の Chrome（playwright install はしない）。
 """
 from __future__ import annotations
@@ -559,8 +559,8 @@ def slots_of(page) -> dict:
 
 
 def part_coupon(kit: Kit) -> None:
-    for f in ("index.html", "xtp3/index.html", "spike/index.html", "components-amazon.jsx"):
-        need("coupon.js" not in (ROOT / f).read_text(encoding="utf-8"), f"coupon.js: まだ {f} に読み込ませていない（B3）")
+    vers = {f: re.findall(r"coupon\.js\?v=(\w+)", (ROOT / f).read_text(encoding="utf-8")) for f in ("index.html", "xtp3/index.html", "spike/index.html", "slot/index.html")}
+    need(all(len(v) == 1 for v in vers.values()) and len({v[0] for v in vers.values()}) == 1, f"coupon.js: 4 ページが同じ版を 1 回ずつ読む {vers}")
     with server("on") as url:
         page = kit.page(1280, url)
         page.goto(url + "/slot/", wait_until="networkidle")
@@ -573,14 +573,13 @@ def part_coupon(kit: Kit) -> None:
 
         def load(path: str) -> None:
             page.goto(url + path, wait_until="domcontentloaded")
-            page.add_script_tag(url=url + "/assets/js/coupon.js")
             page.evaluate("window.MarketCoupon.ready")
             page.wait_for_timeout(300)
 
         for path in ("/xtp3/", "/spike/"):
             load(path)
             s = slots_of(page)
-            need(bool(s) and all(v == code for v in s.values()), f"coupon.js: {path} の購入ボタンに slot= が付く {s}")
+            need(bool(s) and all(v == (None if k.endswith("?promo") else code) for k, v in s.items()), f"coupon.js: {path} の購入ボタンに slot= が付く（promo=1 の道には付けない） {s}")
             href = page.get_attribute(BUY, "href")
             need("a_src=" in href and "slot=" in href, f"coupon.js: {path} ref.js の印も残る")
         need(page.evaluate("[MarketCoupon.shows('spike_base'), MarketCoupon.shows('xtp3_full')]") == [True, False], "coupon.js: 「¥2,000 引きが入ります」を出すのは slot.skus だけ")
@@ -601,7 +600,7 @@ def part_coupon(kit: Kit) -> None:
         page.goto(url + "/slot/", wait_until="networkidle")
         wait_view(page, "held")
         load("/spike/")
-        need(all(slots_of(page).values()), "coupon.js: （札を取り戻すと付く）")
+        need(all(v for k, v in slots_of(page).items() if not k.endswith("?promo")), "coupon.js: （札を取り戻すと付く）")
         dev(url, "use?code=" + code)
         load("/spike/")
         need(not any(slots_of(page).values()) and page.evaluate("MarketCoupon.get()") is None, "coupon.js: 使用済みは付けない")
@@ -615,9 +614,10 @@ def part_coupon(kit: Kit) -> None:
         page = kit.page(1280, url)
         page.goto(url + "/spike/", wait_until="domcontentloaded")
         page.evaluate("localStorage.mkt_slot = JSON.stringify({ code: 'SLOT-ABCD2345', expiresAt: Date.now() + 86400000 })")
+        page.evaluate("window.MarketCoupon.ready")
         calls: list[str] = []
         page.on("request", lambda r: calls.append(r.url) if "/api/slot" in r.url else None)
-        page.add_script_tag(url=url + "/assets/js/coupon.js")
+        page.reload(wait_until="domcontentloaded")
         page.evaluate("window.MarketCoupon.ready")
         page.wait_for_timeout(300)
         need(not any(slots_of(page).values()) and not calls, "coupon.js: スイッチが off なら付けない・API も呼ばない")
@@ -649,4 +649,5 @@ if __name__ == "__main__":
     raise SystemExit(main())
 
 # Version History
+# - ver1.1 (2026-12-24): coupon.js はページが自分で読む（差し込むのをやめた）・4 ページの版がそろっているか
 # - ver1.0 (2026-12-24): 新規（スロット B のページと coupon.js）

@@ -26,6 +26,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 
 <link rel="stylesheet" href="assets/css/style.css">
+<!-- クーポン: 設定を読む・表示の出し入れ・購入ボタンに slot= を付ける。head で読むのは、描く前に決めて画面をずらさないため（data-hold） -->
+<script src="../assets/js/coupon.js?v=20261224b" data-hold></script>
 
 <!-- Google tag (gtag.js)（2026-11-14〜・マーケット共通の測定 ID。トップで ?notrack=1 にした端末は送らない） -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZKGY7RFRGX"></script>
@@ -191,6 +193,37 @@
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important}
 }
+
+/* ===== クーポン・期間の値引き（2026-12-24・出し入れは ../assets/js/coupon.js。ふだんは hidden のまま＝見た目に出ない） ===== */
+[data-mc-show][hidden]{display:none!important}
+.mc-wait [data-mc-hold]{visibility:hidden}
+.mc-off{margin:-14px 0 6px;font-size:14px;font-weight:700;line-height:1.5;color:var(--ink)}
+.mc-off b{margin-left:4px;font-size:26px;line-height:1.2;color:var(--accent-d)}
+.mc-sub{margin:0 0 22px;font-size:12.5px;line-height:1.6;color:var(--ink-3)}
+.mc-under{margin:12px 0 0;font-size:13px;line-height:1.7;text-align:center;color:var(--ink-2)}
+.mc-under a{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.mc-i{flex:none;position:relative;width:24px;height:24px;margin-left:6px;padding:0;border:1.5px solid var(--deep);border-radius:50%;background:none;color:var(--deep);font:700 13px/1 Georgia,serif;vertical-align:middle;cursor:pointer}
+.mc-i::after{content:"";position:absolute;inset:-10px}
+.mc-i:hover{background:var(--paper-2)}
+.mc-i[aria-expanded="true"]{background:var(--deep);color:#fff}
+.mc-pop{margin:10px 0 0;padding:10px 12px;border-radius:var(--r-s);background:var(--paper-2);font-size:12.5px;line-height:1.7;color:var(--ink-2);text-align:left;word-break:auto-phrase;text-wrap:pretty}
+.plan-set{grid-column:1/-1}
+.plan-set .set-sum{margin:0 0 14px;font-size:16px;font-weight:700;line-height:1.7;color:var(--ink)}
+.plan-set .mc-off{margin:0 0 10px}
+.plan-set .mc-off b{font-size:34px}
+.plan-set .set-one{margin:0 0 20px;font-size:14px;line-height:1.7;color:var(--ink-2)}
+.set-buy{display:flex;align-items:center;gap:4px}
+@media (min-width:961px){
+  /* 3 枚のボタンの高さをそろえる（ボタンの下に 1〜2 行が付くカードと、付かないカードがある） */
+  .mc-under{min-height:44px}
+  .plan-grid:has(.mc-under:not([hidden])) .plan:not(.plan-set):not(:has(.mc-under:not([hidden]))) .btn{margin-bottom:56px}
+  .plan-set{display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:40px;align-items:center}
+  .plan-set .set-sum,.plan-set .set-one{margin-bottom:0}
+  .plan-set .mc-off{grid-column:2;grid-row:1/3;margin-bottom:12px}
+  .plan-set .set-buy{grid-column:2;grid-row:3}
+  .plan-set .mc-pop{grid-column:1/-1}
+}
+.final-cta .btn{flex-wrap:wrap;row-gap:0}
 </style>
 </head>
 <body>
@@ -422,7 +455,7 @@
     <h2 class="serif center">あなたに合う、<br class="sp-only">買い切りプランを。</h2>
     <p class="center muted">有料プランには、ビデオ通話の導入サポートが付きます。<br class="br-pc">月額・サブスクは一切ありません。一度買えば、ずっと使えます。</p>
 
-    <div class="plan-grid">
+    <div class="plan-grid" id="plans" data-mc-hold>
       <article class="plan">
         <p class="plan-name">無料版</p>
         <p class="plan-price serif">¥0<span>/ 永続</span></p>
@@ -454,11 +487,15 @@
           <li>永続ライセンス</li>
         </ul>
         <a href="https://stripe-webhook-r260221-01.web.app/api/buy/xtp3_base" class="btn btn-primary btn-block" target="_blank" rel="noopener">このプランを購入</a>
+        <p class="mc-under" data-mc-show="slot-get:xtp3_base" hidden><a href="../slot/">クーポンスロットで <span class="nw"><span data-mc="slotoff"></span> 引き</span></a></p>
+        <p class="mc-under" data-mc-show="slot-in:xtp3_base" hidden><span class="ib">クーポンスロットの</span> <span class="ib"><span data-mc="slotoff"></span> 引きが入ります</span><span class="nw">（<span data-mc="until"></span> まで）</span>　<a href="https://stripe-webhook-r260221-01.web.app/api/buy/xtp3_base?promo=1" target="_blank" rel="noopener" class="nw">別のコードを使う</a></p>
       </article>
 
       <article class="plan">
         <p class="plan-name">フル買切り</p>
         <p class="plan-price serif">¥30,000<span>（一括）</span></p>
+        <p class="mc-off" data-mc-show="bulk" hidden><span class="nw"><span data-mc="end"></span> まで</span> <span class="nw"><span data-mc="off:xtp3_full"></span> 引き → <b data-mc="price:xtp3_full"></b></span></p>
+        <p class="mc-sub" data-mc-show="bulk" hidden><span class="ib"><span data-mc="min:xtp3_full"></span> 以上のお買い物の値引きです。</span><span class="ib">決済画面で自動で入ります</span></p>
         <ul class="plan-feats">
           <li class="sup">導入サポート（ビデオ通話 60分）</li>
           <li><b>個別にそろえるより<br>¥5,000〜¥7,000 お得</b></li>
@@ -468,9 +505,21 @@
           <li>永続ライセンス</li>
         </ul>
         <a href="https://stripe-webhook-r260221-01.web.app/api/buy/xtp3_full" class="btn btn-dark btn-block" target="_blank" rel="noopener">フル装備で買う</a>
+        <div class="mc-under" data-mc-show="bulk" hidden><a href="https://stripe-webhook-r260221-01.web.app/api/buy/xtp3_full?promo=1" target="_blank" rel="noopener">クーポンコードをお持ちの方</a><button type="button" class="mc-i" data-mc-info aria-expanded="false" aria-controls="mcFull" aria-label="クーポンコードの補足" title="クーポンコードの補足">i</button>
+          <p class="mc-pop" id="mcFull" hidden>この値引きとコードは、一緒には使えません。コードの方が大きい方は、こちらからお進みください（コードを入れる欄が出ます）</p></div>
+      </article>
+
+      <!-- セット（段の値引きの期間だけ）。「定価 → 値引き後」だけを見せない・内訳の足し算を先に書く・「別々に買うより安い」と書かない（計画 3-11） -->
+      <article class="plan plan-set" data-mc-show="bulk" hidden>
+        <p class="plan-name">フル買切り＋バズ追撃セット</p>
+        <p class="set-sum"><span class="nw">フル買切り <span data-mc="list:xtp3_full"></span></span> <span class="nw">＋ バズ追撃パック <span data-mc="list:xtp3_addon_buzz"></span></span> <span class="nw">＝ <span data-mc="list:xtp3_full_buzz"></span></span></p>
+        <p class="mc-off"><span class="nw"><span data-mc="end"></span> まで</span> <span class="nw"><span data-mc="off:xtp3_full_buzz"></span> 引き → <b data-mc="price:xtp3_full_buzz"></b></span></p>
+        <p class="set-one"><span class="ib">フル（いま <span data-mc="price:xtp3_full"></span>）に</span> <span class="ib">＋<span data-mc="diff:xtp3_full_buzz:xtp3_full"></span> で、</span><span class="ib">バズ追撃パックが付きます</span></p>
+        <div class="set-buy"><a href="https://stripe-webhook-r260221-01.web.app/api/buy/xtp3_full_buzz" class="btn btn-dark btn-block" target="_blank" rel="noopener">セットで買う</a><button type="button" class="mc-i" data-mc-info aria-expanded="false" aria-controls="mcSet" aria-label="セットの値引きの補足" title="セットの値引きの補足">i</button></div>
+        <p class="mc-pop" id="mcSet" hidden><span data-mc="min:xtp3_full_buzz"></span> 以上のお買い物の値引きです。決済画面で自動で入ります。マーケットの購入ボタンからのご購入が対象です</p>
       </article>
     </div>
-    <p class="center muted pay-methods">お支払い: クレジットカード（<b>分割払い可</b>・日本発行のクレジットカード）／ <b>銀行振込</b> ／ Apple Pay ／ Google Pay。<br class="br-pc">決済は Stripe の安全な画面で行われ、カード情報は当方に保存されません。銀行振込は入金確認後にご利用いただけます。</p>
+    <p class="center muted pay-methods" data-mc-hold>お支払い: クレジットカード（<b>分割払い可</b>・日本発行のクレジットカード）／ <b>銀行振込</b> ／ Apple Pay ／ Google Pay。<br class="br-pc">決済は Stripe の安全な画面で行われ、カード情報は当方に保存されません。銀行振込は入金確認後にご利用いただけます。</p>
   </div>
 </section>
 
@@ -814,7 +863,7 @@
     <p class="muted">毎日の手動投稿から解放され、エンゲージメントは伸び、複数アカウントは安全に。<br class="br-pc">今日から、X運用の "やらされ感" を終わらせませんか。</p>
     <div class="final-cta">
       <a href="https://stripe-webhook-r260221-01.web.app/api/buy/xtp3_base" class="btn btn-primary btn-lg" target="_blank" rel="noopener">¥10,000から始める</a>
-      <a href="https://stripe-webhook-r260221-01.web.app/api/buy/xtp3_full" class="btn btn-dark btn-lg" target="_blank" rel="noopener">フル装備で買う ¥30,000</a>
+      <a href="https://stripe-webhook-r260221-01.web.app/api/buy/xtp3_full" class="btn btn-dark btn-lg" target="_blank" rel="noopener">フル装備で買う ¥30,000<span class="nw" data-mc-show="bulk" hidden>（<span data-mc="endday"></span> まで <span data-mc="price:xtp3_full"></span>）</span></a>
     </div>
     <p class="final-sup">どちらのプランにも、ビデオ通話の導入サポートが付きます。</p>
     <p class="final-note">無料版で試してから決めたい方は <a href="https://note.com/youpapalife/n/n2b0ec123439d" target="_blank" rel="noopener">¥0 で始める →</a></p>
@@ -835,6 +884,7 @@
 
 <!--
 Version History
+- ver3.9 (2026-12-24): クーポン・期間の値引き・セットのカードの出し入れ（../assets/js/coupon.js）。フルのカード（値引き・クーポンコードの道）・ベースのボタンの下（クーポンスロット）・セットのカード・最後の CTA。スイッチは ../assets/market-campaign.json（off の間は見た目の変更なし）。料金プランに id="plans"
 - ver3.8 (2026-12-23): マーケットへ戻る帯の小さい字を、トップのヘッダーと同じ「Tools · 12 items」に
 - ver3.7 (2026-12-22): プラン比較のランダム投稿の行: 買い切り＋アドオンの列を「○」→「AI 生成パックで ○」（ランダム投稿は AI 生成パックの機能のため）
 - ver3.6 (2026-12-20): 「AI 連携パック」（#ai-link）のクーポンの期限を 2026年12月31日に訂正（「（2027年1月31日まで）」→「（2026年12月31日まで）」・ほかの文は変えていない・ゆうさん OK）

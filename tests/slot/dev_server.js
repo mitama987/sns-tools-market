@@ -6,9 +6,11 @@
        node tests/slot/dev_server.js 5610 seq:0,3,2,1   → 見せる用: 結果をこの順にくり返す・ページを読み直すと回数と在庫が戻る
 
    スロット B（campaign=market）は 6 つ目に on／off／out（省くと assets/market-campaign.json のまま）。API とページの両方に同じスイッチを返す
-       node tests/slot/dev_server.js 5610 rand 0 "" on  → 始まっている（きのう〜28 日後・ファイルの on と日付は見ない）
+       node tests/slot/dev_server.js 5610 rand 0 "" on  → 始まっている（きのうから・段の終わりはファイルの日付。過ぎていれば 28 日後）
          → http://127.0.0.1:5610/slot/（スロット B のページ。動画は 30 秒）
        … off → 一番上の on が false ／ out → on だが期間の外（きのう終わった）
+       … on demo → 見本を人に見せる用: 購入ボタンは本番の決済に行かず「見本です」の画面に・計測のタグを外す
+         → http://127.0.0.1:5610/ ・ /xtp3/#plans ・ /spike/
      確認用の入口（本番には無い）: /__dev/use?code=SLOT-…（決済で使ったことにする）・/__dev/skip?ms=86400000（API の時計だけ進める） */
 'use strict';
 const http = require('node:http');
@@ -25,6 +27,7 @@ const FIX = !SEQ && process.argv[3] && process.argv[3] !== 'rand' ? Number(proce
 const DELAY = Number(process.argv[4]) || 0;
 const NOW = process.argv[5] ? Date.parse(process.argv[5]) : null;
 const CAMP = process.argv[6] || '';
+const DEMO = process.argv[7] === 'demo';
 const DAY = 86400000;
 let skipped = 0;
 const clock = () => (NOW || Date.now()) + skipped;
@@ -44,7 +47,9 @@ function campaignJson() {
   const iso = (days) => new Date((NOW || Date.now()) + days * DAY + 9 * 3600000).toISOString().slice(0, 10);
   j.on = CAMP !== 'off';
   const start = iso(CAMP === 'out' ? -30 : -1) + 'T00:00:00+09:00';
-  const end = iso(CAMP === 'out' ? -1 : 28) + 'T23:59:59+09:00';
+  // on: 段の終わりはファイルの日付のまま（見本の「1/31（日）23:59 まで」を本物と同じにする）。もう過ぎていれば 28 日後
+  const fileEnd = Date.parse(j.bulk.end) > (NOW || Date.now()) ? j.bulk.end : null;
+  const end = CAMP === 'out' ? iso(-1) + 'T23:59:59+09:00' : fileEnd || iso(28) + 'T23:59:59+09:00';
   Object.assign(j.bulk, { on: true, start, end });
   Object.assign(j.slot, { on: true, start, end: CAMP === 'out' ? end : null });
   return j;
@@ -86,11 +91,22 @@ http.createServer((req, res) => {
     });
     return;
   }
+  if (DEMO && u.pathname.startsWith('/api/buy/')) {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end('<meta name="viewport" content="width=device-width"><p style="font:16px/1.8 sans-serif;margin:40px">見本です。本番では、ここで決済画面が開きます<br>' + u.pathname.replace(/[^a-z0-9_/]/g, '').slice(9)
+      + (u.searchParams.get('promo') ? '（コードを入れる欄が出る方）' : '') + (u.searchParams.get('slot') ? '（クーポンスロットのコードつき）' : '') + '</p>');
+    return;
+  }
   if (u.pathname.startsWith('/slot/config/')) { res.writeHead(302, { Location: '/' }); res.end(); return; } // 本番と同じく配らない
   let p = path.normalize(path.join(ROOT, decodeURIComponent(u.pathname)));
   if (!p.startsWith(ROOT)) { res.writeHead(403); res.end(); return; }
   if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html');
   if (!fs.existsSync(p)) { res.writeHead(404); res.end('not found'); return; }
+  if (DEMO && p.endsWith('.html')) {
+    res.writeHead(200, { 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-store' });
+    res.end(fs.readFileSync(p, 'utf8').replace(/https:\/\/stripe-webhook-[^/"]+(?=\/api\/buy\/)/g, '').replace(/<script[^>]*googletagmanager[^>]*><\/script>/g, ''));
+    return;
+  }
   const type = TYPES[path.extname(p)] || 'application/octet-stream', size = fs.statSync(p).size;
   const m = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || ''); // 動画の途中から（本番の Vercel と同じく 206 で返す）
   if (m && Number(m[1]) < size) {
@@ -106,6 +122,7 @@ http.createServer((req, res) => {
 
 /*
 Version History
+- ver1.4 (2026-12-24): on のとき、段の終わりはファイルの日付のまま（トップ・/xtp3/・/spike/ の見本用）・7 つ目に demo（見本: 購入ボタンを本番につながない）
 - ver1.3 (2026-12-24): 動画の途中から返せる（Range → 206）・起動の表示にスロット B のページ /slot/
 - ver1.2 (2026-12-24): スロット B（campaign=market・6 つ目の on／off／out・/__dev/use・/__dev/skip）
 - ver1.1 (2026-12-07): 見せる用の seq:<等の並び>（結果をくり返す・GET のたびに回数と在庫を戻す）

@@ -51,9 +51,12 @@ XTP3 の LINE オプチャ向け「年末大感謝祭 クーポンスロット�
 
 ## 6. 確かめ方
 - `node --test tests/slot/slot.test.js`（偽の Redis と偽の Stripe・71 件＝年末 45＋スロット B 26）
+- `uv run --no-project --with playwright python tests/coupon/browser_check.py --out <フォルダ>`（トップ・/xtp3/・/spike/ の表示。`--part 360／390／1280／moves／shift`）
+- `git archive main | tar -x -C <フォルダ>` → `uv run --no-project --with playwright --with pillow python tests/coupon/same_check.py --base <そのフォルダ> --out <フォルダ>`（スイッチ off・期間の外・設定が読めない とき、main と 1 画素も変わらないか。`--width` で分けられる）
 - `uv run --no-project --with playwright python tests/slot/browser_check.py --out <フォルダ>`（スロット B のページと coupon.js・実際の Chrome・8 つの部品を `--part` で同時に走らせられる・外への通信は全部止める）
 - `uv run --no-project --with lupa python tests/slot/lua_check.py`（本物の Lua・48 項目＝年末 34＋スロット B 14）
 - `node tests/slot/dev_server.js 5610 [0〜3|rand] [遅れ ms] [今の時刻]` → `http://127.0.0.1:5610/xtp3/slot/`（偽物だけ・Stripe には行かない）。スロット B は 6 つ目に `on`／`off`／`out`（例 `node tests/slot/dev_server.js 5610 rand 0 "" on`）。`/__dev/use?code=`（決済で使ったことにする）・`/__dev/skip?ms=`（API の時計だけ進める）
+- 見本を人に見せるとき: `node tests/slot/dev_server.js 5610 rand 0 "" on demo`（購入ボタンは本番の決済に行かない・計測のタグを外す）→ `/`・`/xtp3/#plans`・`/spike/`・`/slot/`
 
 ## 7. スロット B（キャンペーン `market`・2026-12-24）
 計画の正本は 10_ClaudeCompany `.docs/market-coupon-plan.md`（3-3〜3-6・4-4）。
@@ -90,11 +93,20 @@ XTP3 の LINE オプチャ向け「年末大感謝祭 クーポンスロット�
 - 音のボタンは動画と効果音で 1 つ。`prefers-reduced-motion` ではリールと紙吹雪なし。押せない間は `disabled` ではなく `aria-disabled`（キーボードの今いる場所を失わないため）。読み上げは `#live`
 - GA4: `slot_open`・`slot_video_start`・`slot_video_end`（最後まで見たときだけ・読めなくて待った人は数えない）・`slot_spin`（クーポンができたとき）。どれも `campaign: 'market'`。タグは本番ホストだけ読む
 
-### `assets/js/coupon.js`（今は `/slot/` だけが読む。トップと販売ページは B3）
+### `assets/js/coupon.js`（`/slot/`・トップ・`/xtp3/`・`/spike/` が読む。直したら 4 ページの `?v=` をそろえる）
 - `assets/market-campaign.json` を読み、クーポン（localStorage `mkt_slot`＝`{code, expiresAt}`・端末の番号 `mkt_slot_player`）を持っていれば、購入ボタン（`/api/buy/`）に `slot=<コード>` を足す。ref.js と同じく、読み込み時と押す直前
 - 足さない・外す: 期限切れ／使用済み／一番上の `on` が false／`promo=1`。設定が読めないときは足す（値引きを決めるのは 12 のサーバーなので害がない）
 - 足す先は `/api/buy/` の全部。`slot.skus` は `MarketCoupon.shows(sku)`＝「¥2,000 引きが入ります」を出すボタンの見分けだけに使う（札の文「¥10,000 以上のお買い物で…自動で入ります」と合わせるため。対象外の商品は 12 が無視する）
 - 使ったかの確かめは、持っている人が開いたときだけ `GET /api/slot`（1 回）。読めなければ生きている扱い
+
+### トップと販売ページの表示（2026-12-24・文の正本は計画の 4-1〜4-3）
+- 出し入れは coupon.js が 1 か所で決める。HTML には `hidden` で書いておき、`data-mc-show="bulk"`（段の期間）・`"slot-get:<sku>"`（回せて、持っていない）・`"slot-in:<sku>"`（持っている）が合ったときだけ出す。トップ（React）は `MarketCoupon.slotOpen()`・`bulkOpen()`・`text()` を使う
+- **直す所は 1 か所ずつ**: 期間＝`assets/market-campaign.json` の `bulk.end`（「1/31（日）23:59」「1/31」はここから作る）／額＝coupon.js の頭の `LIST`（定価）・`TIERS`（段）・`SLOT_OFF`。セットの値段・「＋¥5,000 で」・帯の文も、全部ここから計算する。値引きを決めるのは 12_stripe-webhook の `billing/campaign.js` なので、額を変えるときは両方
+- `bulk.end` が null のときは段を出さない（文が「〜まで」のため）。12 は null を「区切りなし」と読んで値引きするので、期限なしにするなら文から直す
+- 出ないとき（off・期間の外・設定が読めない）は今の画面のまま。開いている間に期間やクーポンの期限が来たら、その時刻に消す
+- 画面をずらさない: `/xtp3/`・`/spike/` は head で coupon.js を読み（`data-hold`）、設定が決まるまで長くて 1 秒、動く所（`data-mc-hold`）だけ見せない。1 秒を過ぎて届いたら、もう見えている所には足さない。トップは描く前に設定を待つ（長くて 1 秒・間に合わなければこの回は出さない）
+- セットのカードは、内訳の足し算 → 値引きの順。「定価 → 値引き後」だけを見せない・「別々に買うより ¥10,000 安い」と書かない（計画 3-11）
+- トップの「/#products」など: 棚を後から描くので、ブラウザは行き先を見つけられず一番上に残っていた → 描いたあとに動かす（`goToHash`。3 秒まで合わせ直す・自分で動かし始めたら触らない）。`/#tools`・`/#faq` にも効く
 
 ### 使ったかの確かめ
 - `GET` と `start` で、期限内のコードを持っている人だけ `GET /v1/promotion_codes/<id>` を 1 回。`active: false` か、使われた回数が上限なら best に `used`（Stripe の ID）を書き、次からは聞かない。読めなければ「生きている」扱い
@@ -112,6 +124,7 @@ XTP3 の LINE オプチャ向け「年末大感謝祭 クーポンスロット�
 
 ---
 Version History
+- ver1.4 (2026-12-24): 7 に「トップと販売ページの表示」・6 に tests/coupon と見本の出し方
 - ver1.3 (2026-12-24): 7 にページ（/slot/）と coupon.js・6 に browser_check
 - ver1.2 (2026-12-24): 7 スロット B（キャンペーン market）を追加・テストの件数
 - ver1.1 (2026-12-12): 12/14 まで延長・1 位 33.33%・在庫 1 位 10／2 位 9（在庫の鍵 stock:2）・通算 6 回目は 1 位（guarantee）・期限切れのコードは持っていない扱い・鍵の表に stock:2 と total・SPIN_LUA の並び・テストの件数
