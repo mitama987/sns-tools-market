@@ -1312,6 +1312,17 @@ test('持っている札の期限が切れた・使った → 持っていない
   assert.deepEqual([r.kept, r.best.amountOff], [false, 2000]);
 });
 
+test('使ったか読めない（Stripe の失敗）ときは生きている扱い → 見始められて、小さい等なら札はそのまま', async () => {
+  const m = lot();
+  const won = (await draw(m, 1)).body.best;
+  m.setNow(JAN5 + DAY);
+  m.stripeApi.fail = 'read';
+  assert.equal((await quiet(() => m.start())).status, 200);
+  m.setNow(m.now() + WATCH);
+  const r = (await m.spin()).body;
+  assert.deepEqual([r.kept, r.tier, r.best], [true, 0, won]);
+});
+
 test('額の無い古い記録（off なし）は、ふだんの額として扱う（翌日回せる・返りにも額が付く）', async () => {
   const m = market({ now: M2 });
   const exp = T('2027-01-07T23:59:59+09:00');
@@ -1401,6 +1412,25 @@ test('戻す通信が 1 回落ちても、もう 1 回で戻す（返事だけ�
     m.stripeApi.fail = null;
     assert.deepEqual(lefts((await m.state()).body), [3, 5, 30]);
   }
+});
+
+test('保存は通ったのに返事だけ落ちた → コードを無効にして、回数と在庫も戻す（動画を見直せば引き直せる・死んだ札を持ったままにならない）', async () => {
+  const m = lot();
+  const pipe = m.redis.pipeline.bind(m.redis);
+  let dropped = false;
+  m.redis.pipeline = async (cmds) => {
+    const out = await pipe(cmds);
+    if (!dropped && cmds[0][0] === 'HSET') { dropped = true; throw new Error('reply lost'); }
+    return out;
+  };
+  assert.equal((await quiet(() => draw(m, 1))).body.error, 'try_again');
+  assert.equal(m.stripeApi.activeCodes().length, 0);
+  assert.equal(m.redis.data.get('slot:market:ipspins:2027-01-05:203.0.113.1'), '0');
+  const g = (await m.state()).body;
+  assert.deepEqual([g.left, g.best, lefts(g)], [1, null, [3, 5, 30]]);
+  m.next(R[3]);
+  const r = await m.watchAndSpin();
+  assert.deepEqual([r.status, r.body.kept, r.body.tier], [200, false, 3]);
 });
 
 /* ---------- 日付の境目 ---------- */

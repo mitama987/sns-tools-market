@@ -1,4 +1,4 @@
-"""Run the real Lua scripts of api/_lib/slot.js (SPIN_LUA / SURE_LUA / REFUND_LUA) in a Lua VM against a tiny in-memory Redis.
+"""Run the real Lua scripts of api/_lib/slot.js (SPIN_LUA / DRAW_LUA / REFUND_LUA) in a Lua VM against a tiny in-memory Redis.
 
 Run (from the repo root):  uv run --no-project --with lupa python tests/slot/lua_check.py
 node --test covers the rules with a JS copy of the scripts (tests/slot/fakes.js); this file checks that the Lua text itself
@@ -13,7 +13,7 @@ from lupa import LuaRuntime
 
 ROOT = Path(__file__).resolve().parents[2]
 src = subprocess.run(
-    ['node', '-e', "const S=require('./api/_lib/slot.js');process.stdout.write(JSON.stringify({s:S.SPIN_LUA,u:S.SURE_LUA,r:S.REFUND_LUA}))"],
+    ['node', '-e', "const S=require('./api/_lib/slot.js');process.stdout.write(JSON.stringify({s:S.SPIN_LUA,d:S.DRAW_LUA,r:S.REFUND_LUA}))"],
     cwd=ROOT, capture_output=True, text=True, check=True).stdout
 SCRIPTS = json.loads(src)
 
@@ -283,17 +283,28 @@ r = spin(s, K('e', stock='stock:2'), 1, stock=['1', '10', '2', '9'])
 check('new stock key starts at 10 -> 9', r[:2] == ['win', 1] and stock_of(r) == {'1': '9', '2': '9'}, r)
 check('old stock key untouched', s.d['slot:test:stock'] == {'1': '2', '2': '9'}, s.d['slot:test:stock'])
 
-# ---- slot B (campaign market): SURE_LUA ----
-def SK(player, ip='1.2.3.4', day='2027-01-04'):
-    """SURE_LUA KEYS: spins, ipspins, best, lock, start, first-come left HASH, ip mark"""
-    b = 'slot:market:'
+# ---- slot B (campaign market): DRAW_LUA ----
+b = 'slot:market:'
+LOT = b + 'lot:2027-01-01'
+
+
+def DK(player, ip='1.2.3.4', day='2027-01-05'):
+    """DRAW_LUA KEYS: spins, ipspins, best, lock, start, lottery left HASH, "not refunded yet" mark"""
     return [b + 'spins:%s:%s' % (day, player), b + 'ipspins:%s:%s' % (day, ip), b + 'best:' + player, b + 'lock:' + player, b + 'start:' + player,
-            b + 'fc:' + day, b + 'fcip:%s:%s' % (day, ip)]
+            LOT, b + 'undo:' + player]
 
 
-def sure(s, keys, now=NOW, daily=1, ipdaily=5, expect='', fc=()):
-    # ARGV: daily, ip daily, count TTL, lock ms, now ms, ms from start until a spin is allowed, usual amount, expect, then (tier, stock, amount)...
-    return run(s, SCRIPTS['u'], keys, [daily, ipdaily, 172800, 20000, now, 27000, 2000, expect] + list(fc))
+PRIZES = ['1', '3', '20000', '2', '5', '10000', '3', '30', '5000']  # (tier, stock, amount) x 3
+FULL = {'1': '3', '2': '5', '3': '30'}
+
+
+def draw(s, keys, drawn=0, now=NOW, daily=1, ipdaily=3, prizes=PRIZES):
+    # ARGV: daily, ip daily, count TTL, lock ms, now ms, ms from start until a spin is allowed, usual amount, drawn tier (0 = none), then (tier, stock, amount)...
+    return run(s, SCRIPTS['d'], keys, [daily, ipdaily, 172800, 20000, now, 27000, 2000, drawn] + list(prizes))
+
+
+def refund(s, k, tier):
+    return run(s, SCRIPTS['r'], [k[0], k[1], k[5], k[3], b + 'total:x', k[6]], [tier])
 
 
 def held(expires, used=None, off=None):
@@ -305,148 +316,111 @@ def held(expires, used=None, off=None):
     return h
 
 
-WIN = ['win', 1, 0, 2000, []]  # an ordinary day: used 1, tier 0, 2,000 yen, no first-come HASH
-
-
-# 15) the video: no start -> -1, 1 ms early -> 1, exactly 27 s -> win; nothing counted before the win
-s = Store()
-r = sure(s, SK('a'))
-check('sure: no start -> too_early -1', r == ['too_early', -1], r)
-s.d[SK('a')[4]] = str(NOW)
-r = sure(s, SK('a'), now=NOW + 26999)
-check('sure: 26.999 s -> too_early, 1 ms left', r == ['too_early', 1], r)
-check('sure: too_early counts nothing, no lock', list(s.d) == [SK('a')[4]], s.d)
-r = sure(s, SK('a'), now=NOW + 27000)
-check('sure: 27 s -> win, used 1', r == WIN, r)
-check('sure: counts with TTL 2 days, lock PX 20000', s.d[SK('a')[0]] == '1' and s.d[SK('a')[1]] == '1' and s.ttl[SK('a')[0]] == 172800
-      and s.ttl[SK('a')[1]] == 172800 and s.d[SK('a')[3]] == '1' and s.ttl[SK('a')[3]] == 20, (s.d, s.ttl))
-r = sure(s, SK('a'), now=NOW + 27001)
-check('sure: locked -> busy, count stays 1', r == ['busy'] and s.d[SK('a')[0]] == '1', r)
-
-# 16) refund with the shared REFUND_LUA (the stock / total keys do not exist)
-b = 'slot:market:'
-r = run(s, SCRIPTS['r'], [SK('a')[0], SK('a')[1], b + 'stock', SK('a')[3], b + 'total:a'], [1])
-check('sure: refund -> counts 0, lock gone, no stock / total keys made', r == [0, []] and s.d[SK('a')[1]] == '0' and SK('a')[3] not in s.d
-      and b + 'stock' not in s.d and b + 'total:a' not in s.d, (r, s.d))
-r = sure(s, SK('a'), now=NOW + 28000)
-check('sure: after a refund the same video still counts -> win', r == WIN, r)
-
-# 17) holding / used / expired, daily limit, ip limit
-s = Store()
-s.d[SK('a')[4]] = str(NOW - 60000)
-s.d[SK('a')[2]] = held(NOW + 1, off=5000)
-s.d[SK('a')[0]] = '1'
-r = sure(s, SK('a'))
-check('sure: a live bigger code -> holding (before limit), returns the code', r[0] == 'holding' and dict(zip(r[1][::2], r[1][1::2]))['code'] == 'SLOT-AAAAAAAA', r)
-s.d[SK('a')[2]] = held(NOW + 1, used='promo_m', off=5000)
-r = sure(s, SK('a'))
-check('sure: used code, same day -> limit', r == ['limit'], r)
-r = sure(s, SK('a', day='2027-01-05'))
-check('sure: used code, next day -> win', r == WIN, r)
-s = Store()
-s.d[SK('b')[4]] = str(NOW - 60000)
-s.d[SK('b')[2]] = held(NOW + 1, used='promo_older', off=5000)
-check('sure: the used mark of an older code does not count', sure(s, SK('b'))[0] == 'holding')
-s.d[SK('b')[2]] = held(NOW, off=5000)
-r = sure(s, SK('b'))
-check('sure: expiresAt == now -> not held -> win', r == WIN, r)
-s = Store()
-s.d[SK('c')[1]] = '5'
-s.d[SK('c')[4]] = str(NOW - 60000)
-r = sure(s, SK('c'))
-check('sure: ip 5 -> ip_limit, own count untouched', r == ['ip_limit'] and SK('c')[0] not in s.d, r)
-
-# 18) every day: a live code of the same amount (or an old record without off) does not stop the spin; no first-come key is made
-for name, h in (('off 2000', held(NOW + 1, off=2000)), ('no off (old record = usual amount)', held(NOW + 1)), ('off 1000', held(NOW + 1, off=1000))):
-    s = Store()
-    s.d[SK('a')[4]] = str(NOW - 60000)
-    s.d[SK('a')[2]] = h
-    r = sure(s, SK('a'))
-    check('sure: live code, %s -> win' % name, r == WIN and SK('a')[5] not in s.d and SK('a')[6] not in s.d, (r, s.d))
-
-# 19) the first-come day: 3 / 5 / 22 in order, then the usual amount; the ip mark; nothing below 0
-FC = ['1', '3', '20000', '2', '5', '10000', '3', '22', '5000']
-
-
-def day1(s, i, ip=None, **kw):
-    k = SK('p%d' % i, ip=ip or '10.0.0.%d' % i, day='2027-01-01')
-    s.d.setdefault(k[4], str(NOW - 60000))
-    return k, sure(s, k, fc=FC, **kw)
-
-
-def left_of(flat):
+def pairs(flat):
     return dict(zip(flat[::2], flat[1::2]))
 
 
+def go(s, i, drawn, ip=None, **kw):
+    """Player i has watched the video and spins (own ip unless given)."""
+    k = DK('p%d' % i, ip=ip or '10.0.0.%d' % i)
+    s.d.setdefault(k[4], str(NOW - 60000))
+    return k, draw(s, k, drawn, **kw)
+
+
+# 15) the video: no start -> -1, 1 ms early -> 1, exactly 27 s -> win; nothing written before the win
 s = Store()
-got = []
-for i in range(34):
-    k, r = day1(s, i)
-    got.append((r[0], r[2], r[3]))
-    if i == 0:
-        check('first-come: win returns used 1, tier 1, 20000 and the left after it', r[:4] == ['win', 1, 1, 20000] and left_of(r[4]) == {'1': '2', '2': '5', '3': '22'}, r)
-        check('first-come: ip mark with TTL 2 days, left HASH without TTL', s.d[k[6]] == '1' and s.ttl[k[6]] == 172800 and k[5] not in s.ttl, s.ttl)
-check('first-come: 3 x 20000, 5 x 10000, 22 x 5000, then 2000', got == [('win', 1, 20000)] * 3 + [('win', 2, 10000)] * 5 + [('win', 3, 5000)] * 22
-      + [('win', 0, 2000)] * 4, got)
-check('first-come: left ends at 0 / 0 / 0', s.d[k[5]] == {'1': '0', '2': '0', '3': '0'}, s.d[k[5]])
-check('first-come: no ip mark for the usual amount', k[6] not in s.d, s.d.get(k[6]))
+k = DK('a')
+r = draw(s, k, 1)
+check('draw: no start -> too_early -1', r == ['too_early', -1], r)
+s.d[k[4]] = str(NOW)
+r = draw(s, k, 1, now=NOW + 26999)
+check('draw: 26.999 s -> too_early, 1 ms left', r == ['too_early', 1], r)
+check('draw: too_early writes nothing (no stock either)', list(s.d) == [k[4]], s.d)
+r = draw(s, k, 1, now=NOW + 27000)
+check('draw: 27 s, drawn 1 -> win, used 1, tier 1, left 2/5/30', r[:3] == ['win', 1, 1] and pairs(r[3]) == {'1': '2', '2': '5', '3': '30'}, r)
+check('draw: counts with TTL 2 days, lock and mark PX 20000, left HASH without TTL', s.d[k[0]] == '1' and s.d[k[1]] == '1' and s.ttl[k[0]] == 172800
+      and s.ttl[k[1]] == 172800 and s.d[k[3]] == '1' and s.ttl[k[3]] == 20 and s.d[k[6]] == '1' and s.ttl[k[6]] == 20 and LOT not in s.ttl, (s.d, s.ttl))
+r = draw(s, k, 1, now=NOW + 27001)
+check('draw: locked -> busy, count stays 1', r == ['busy'] and s.d[k[0]] == '1', r)
 
-# 20) one per line: the 2nd person on the same ip gets the usual amount, left does not move
+# 16) refund: counts, stock, lock, mark; a second refund changes nothing; the same video counts again
+s.d[k[1]] = '2'  # somebody else on the same ip
+r = refund(s, k, 1)
+check('refund: count 0, ip 2 -> 1, stock back to 3, lock and mark gone, no total key made', r[0] == 0 and pairs(r[1]) == FULL and s.d[k[1]] == '1'
+      and k[3] not in s.d and k[6] not in s.d and b + 'total:x' not in s.d, (r, s.d))
+r = refund(s, k, 1)
+check('refund twice: stock stays 3, ip stays 1', r[0] == 0 and pairs(r[1]) == FULL and s.d[k[1]] == '1', (r, s.d))
+r = draw(s, k, 2, now=NOW + 28000)
+check('after a refund the same video still counts -> a new draw', r[:3] == ['win', 1, 2], r)
 s = Store()
-day1(s, 1, ip='9.9.9.9')
-k, r = day1(s, 2, ip='9.9.9.9')
-check('first-come: same ip -> tier 0, left unchanged', r[:4] == ['win', 1, 0, 2000] and left_of(r[4]) == {'1': '2', '2': '5', '3': '22'}, r)
-
-# 21) refunds: tier 1 gives back left + mark + counts, once only; tier 0 on the same ip touches neither
-b = 'slot:market:'
-
-
-def refund(s, k, tier):
-    return run(s, SCRIPTS['r'], [k[0], k[1], k[5], k[3], b + 'total:x'] + ([k[6]] if tier else []), [tier])
-
-
+k, r = go(s, 1, 0)
 r = refund(s, k, 0)
-check('refund tier 0: left and the ip mark stay', left_of(r[1]) == {'1': '2', '2': '5', '3': '22'} and s.d[k[6]] == '1' and r[0] == 0 and s.d[k[1]] == '1' and k[3] not in s.d, (r, s.d))
-k1 = SK('p1', ip='9.9.9.9', day='2027-01-01')
-r = refund(s, k1, 1)
-check('refund tier 1: left 3 again, mark gone, count 0, lock gone', left_of(r[1]) == {'1': '3', '2': '5', '3': '22'} and k1[6] not in s.d and r[0] == 0 and k1[3] not in s.d, (r, s.d))
-r = refund(s, k1, 1)
-check('refund tier 1 twice: left stays 3', left_of(r[1]) == {'1': '3', '2': '5', '3': '22'} and r[0] == 0, r)
-r = day1(s, 3)[1]
-check('after the refund the next person gets tier 1', r[2:4] == [1, 20000], r)
+check('refund of 2,000: counts back, stock untouched', r[0] == 0 and pairs(r[1]) == FULL and s.d[k[1]] == '0', (r, s.d))
 
-# 22) expect: another amount -> changed (nothing counted), the same amount -> win
+# 17) limit, ip limit: nothing written
 s = Store()
-s.d[b + 'fc:2027-01-01'] = {'1': '0', '2': '5', '3': '22'}
-k, r = day1(s, 1, expect=20000)
-check('expect 20000 but tier 2 is next -> changed with tier 2, 10000 and the left', r[:3] == ['changed', 2, 10000] and left_of(r[3]) == {'1': '0', '2': '5', '3': '22'}, r)
-check('changed counts nothing', not any(x in s.d for x in (k[0], k[1], k[3], k[6])) and s.d[k[5]]['2'] == '5', s.d)
-r = day1(s, 1, expect=10000)[1]
-check('expect 10000 -> win tier 2', r[:4] == ['win', 1, 2, 10000], r)
+k = DK('c')
+s.d.update({k[0]: '1', k[4]: str(NOW - 60000)})
+check('draw: 1 a day -> limit, nothing written', draw(s, k, 1) == ['limit'] and LOT not in s.d and k[1] not in s.d, s.d)
+check('draw: the next day -> win', draw(s, DK('c', day='2027-01-06'), 1)[0] == 'win')
 s = Store()
-s.d[SK('a')[4]] = str(NOW - 60000)
-r = sure(s, SK('a'), expect=5000)
-check('an ordinary day, expect 5000 -> changed, empty left', r == ['changed', 0, 2000, []], r)
-check('an ordinary day, expect 2000 -> win', sure(s, SK('a'), expect=2000) == WIN)
-s = Store()
-r = sure(s, SK('a'), expect=5000)
-check('too_early comes before changed', r == ['too_early', -1], r)
+k = DK('c')
+s.d.update({k[1]: '3', k[4]: str(NOW - 60000)})
+check('draw: ip 3 -> ip_limit, own count untouched', draw(s, k, 1) == ['ip_limit'] and k[0] not in s.d and LOT not in s.d, s.d)
 
-# 23) holding compares with what this spin would give
+# 18) not a lottery day (no prizes given): 2,000 yen and no stock key
 s = Store()
-s.d[SK('p1', day='2027-01-01')[2]] = held(NOW + 1, off=5000)
-r = day1(s, 1)[1]
-check('holds 5000, tier 1 is next -> win', r[:4] == ['win', 1, 1, 20000], r)
+k, r = go(s, 1, 0, prizes=[])
+check('no lottery -> win tier 0, empty left, no stock key', r == ['win', 1, 0, []] and LOT not in s.d, (r, s.d))
+
+# 19) stock: 40 people all draw tier 1 -> 3 / 5 / 30 / 2; nothing below 0; only downwards
 s = Store()
-s.d[SK('p1')[2]] = held(NOW + 1, off=20000)
-s.d[b + 'fc:2027-01-01'] = {'1': '0', '2': '5', '3': '22'}
-k, r = day1(s, 1)
-check('holds 20000, tier 2 is next -> holding, nothing counted', r[0] == 'holding' and k[0] not in s.d and s.d[k[5]]['2'] == '5', (r, s.d))
+got = [go(s, i, 1)[1][2] for i in range(40)]
+check('40 x tier 1 -> 3 / 5 / 30 / 2', got == [1] * 3 + [2] * 5 + [3] * 30 + [0] * 2, got)
+check('left ends at 0 / 0 / 0', s.d[LOT] == {'1': '0', '2': '0', '3': '0'}, s.d[LOT])
+for seed, drawn, tier in (({'1': '0'}, 1, 2), ({'2': '0'}, 2, 3), ({'1': '0', '2': '0'}, 1, 3), ({'3': '0'}, 3, 0), ({'2': '0', '3': '0'}, 2, 0), ({}, 0, 0), ({}, 3, 3)):
+    s = Store()
+    s.d[LOT] = dict(seed)
+    before = dict(FULL, **seed)
+    r = go(s, 1, drawn)[1]
+    want = dict(before, **({str(tier): str(int(before[str(tier)]) - 1)} if tier else {}))
+    check('left %s, drawn %d -> tier %d' % (seed, drawn, tier), r[:3] == ['win', 1, tier] and pairs(r[3]) == want, r)
+
+# 20) the code already held: bigger or the same tier -> kept (count only); smaller -> win; 2,000 and 2,000 -> win
+for off, drawn, status in ((20000, 0, 'kept'), (20000, 1, 'kept'), (20000, 3, 'kept'), (10000, 2, 'kept'), (5000, 0, 'kept'), (5000, 3, 'kept'),
+                           (5000, 1, 'win'), (5000, 2, 'win'), (10000, 1, 'win'), (2000, 3, 'win'), (2000, 0, 'win'), (None, 0, 'win')):
+    s = Store()
+    s.d[DK('p1')[2]] = held(NOW + 1, off=off)
+    k, r = go(s, 1, drawn)
+    name = 'holds %s, drawn %d -> %s' % (off, drawn, status)
+    if status == 'kept':
+        check(name + ' (count 1, stock full, no lock / mark, the video is used up, returns the code)', r[:3] == ['kept', 1, drawn] and pairs(r[3]) == FULL
+              and pairs(r[4])['code'] == 'SLOT-AAAAAAAA' and s.d[k[1]] == '1' and not any(x in s.d for x in (k[3], k[4], k[6])), (r, s.d))
+    else:
+        check(name, r[:3] == ['win', 1, drawn] and k[3] in s.d, r)
+s = Store()
+s.d[LOT] = {'1': '0', '2': '5', '3': '30'}
+s.d[DK('p1')[2]] = held(NOW + 1, off=10000)
+r = go(s, 1, 1)[1]
+check('holds tier 2, draws a sold-out tier 1 -> falls to 2 -> kept, stock 2 untouched', r[:3] == ['kept', 1, 2] and pairs(r[3])['2'] == '5', r)
+s = Store()
+s.d[DK('p1')[2]] = held(NOW + 1, off=20000)
+r = go(s, 1, 0, prizes=[])[1]
+check('not a lottery day, holds 20000 -> kept', r[:4] == ['kept', 1, 0, []], r)
+
+# 21) expired or used -> not held
+for name, h, status in (('expiresAt == now', held(NOW, off=20000), 'win'), ('used', held(NOW + 1, used='promo_m', off=20000), 'win'),
+                        ('the used mark of an older code', held(NOW + 1, used='promo_older', off=20000), 'kept')):
+    s = Store()
+    s.d[DK('p1')[2]] = h
+    r = go(s, 1, 0)[1]
+    check('%s -> %s' % (name, status), r[0] == status, r)
 
 print('\n%d failed' % len(fails) if fails else '\nall ok')
 sys.exit(1 if fails else 0)
 
 # Version History
+# ver1.4 (2026-12-26): SURE_LUA → DRAW_LUA（抽選: 在庫が無ければ下の等・持っている札の kept・何も書かない失敗）と、戻しの印（2 回呼んでも戻しすぎない）
 # ver1.3 (2026-12-25): SURE_LUA の新しい並び（先着の残り・回線の印・expect・持っている額との比べ）と、REFUND_LUA の回線の印（2 回呼んでも戻しすぎない）を足した
 # ver1.2 (2026-12-24): スロット B の SURE_LUA（動画の時間・持っている間・使った印・期限・1 日 1 回・IP 5 回）と、REFUND_LUA を在庫なしで使う場合を足した
 # ver1.1 (2026-12-12): KEYS に通算（total）・ARGV に今の時刻・通算の寿命・guarantee を足した並びに追従。6 回目の 1 位・在庫切れで 2 位・
