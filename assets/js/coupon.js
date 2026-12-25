@@ -123,14 +123,15 @@
     return { day: day, week: '日月火水木金土'.charAt(d.getUTCDay()), time: two(d.getUTCHours()) + ':' + two(d.getUTCMinutes()) };
   };
   /** 画面に入れる文字。例: end＝1/31（日）23:59・endday＝1/31・until＝1/7 23:59（持っているクーポン）・list:／off:／min:／price:<sku>・diff:<sku>:<元の sku>
-      slotoff／slottier（1等〜3等。ふだんは空）／slotprice:<sku>＝持っているクーポンの額・等・使ったあとの値段。less:<sku>:<額>＝定価からその額を引いた値段
+      slotoff／slottier（「（先に回した順の 1等）」。ふだんは空）／slotnot（1等〜3等の人に、段の期間だけ「お年玉値引きではなく、」）／slotprice:<sku>＝持っているクーポンの額・等・使ったあとの値段。less:<sku>:<額>＝定価からその額を引いた値段
       bestprice:／bestday:<sku>・bestdiff:＝price・endday・diff の、クーポンの方が大きい人にはクーポンの額と期限で出す版 */
   var text = function (name) {
     var a = name.split(':'), d, c;
     if (a[0] === 'end' || a[0] === 'endday') { d = jst(Date.parse(camp.bulk.end)); return a[0] === 'end' ? d.day + '（' + d.week + '）' + d.time : d.day; }
     if (a[0] === 'until') { c = get(); d = c && jst(c.expiresAt); return d ? d.day + ' ' + d.time : ''; }
     if (a[0] === 'slotoff') { c = get(); return yen(c ? c.amountOff : SLOT_OFF); }
-    if (a[0] === 'slottier') { c = get(); return c && c.tier ? c.tier + '等' : ''; }
+    if (a[0] === 'slottier') { c = get(); return c && c.tier ? '（先に回した順の ' + c.tier + '等）' : ''; }
+    if (a[0] === 'slotnot') { c = get(); return c && c.tier && bulkOpen() ? 'お年玉値引きではなく、' : ''; }
     if (a[0] === 'slotprice') return yen(LIST[a[1]] - slotOffOf(a[1]));
     if (a[0] === 'less') return yen(LIST[a[1]] - Number(a[2]));
     if (a[0] === 'bestprice') return yen(bestOf(a[1]));
@@ -144,6 +145,7 @@
     return '';
   };
   var wants = function (cond) {
+    if (cond.indexOf('|') > 0) return cond.split('|').some(wants);   // 「A|B」＝どちらか
     var a = cond.split(':');
     if (a[0] === 'bulk') return bulkOpen();
     if (a[0] === 'slot-in') return shows(a[1]) && slotWins(a[1]);   // 配ったコードは、スロットを切っても期限まで効く
@@ -285,6 +287,7 @@
 
 /*
 Version History
+- ver1.3 (2026-12-25): 等の横に「先に回した順」・段より大きいときの「お年玉値引きではなく、」（slotnot）・出す条件の「A|B」（1/29 からもフルにコードの道を残す）
 - ver1.2 (2026-12-25): 覚える物に額・等・使える商品。「引きが入ります」は、決済で本当に入る商品だけ（段の方が大きい・同額・別の商品だけのクーポンでは出さない）・開いている間に始まる物も出す・1/1 の先着の残り kakuhen()
 - ver1.1 (2026-12-24): 販売ページとトップの表示の出し入れ（data-mc-show・data-mc・(i)）・段の期間 bulkOpen・額の表・遅れて届いたときに画面をずらさない（data-hold）・GA4 の promo_link_click
 - ver1.0 (2026-12-24): 新規。スイッチを読む・クーポンを覚える・購入ボタンに slot= を付ける。この版で読み込んでいたのは slot/ だけ

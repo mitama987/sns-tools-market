@@ -5,6 +5,7 @@
 - `slot/index.html` ver1.2: 今日の分を回す・今日は回した・先着の表・いま回すと・`changed`・等の札・決まり 6 行（1/1 は 10 行）・20 秒ごとの読み直し・開きっぱなしの人の読み直し・`expect`
 - `assets/js/coupon.js` ver1.2（4 ページ `?v=20261225a`）: 額・等・使える商品を覚える。「引きが入ります」は、決済で本当に入る商品だけ・開いている間に始まる物も出す・`kakuhen()`
 - `xtp3/index.html` ver3.11: フルとセットの下の 1 行（1等・2等を持つ人）・セットの文と最後の CTA の額を、その人の決済の額に。`components-amazon.jsx` ver3.15・`index.html` ver3.17: 先着が残る間だけ、下の帯が「確変中」。`spike/index.html` ver1.5 は `?v=` だけ
+- 見せる前のレビュー（Fable）の直し 9 か所: slot ver1.3・coupon.js ver1.3・components-amazon.jsx ver3.16・xtp3（4 ページ `?v=20261225b`）。文は計画 5 章の追記が正
 - `tests/slot/dev_server.js` ver1.5: `ny`（2027/1/1 にする）・`pre`（始まる前）・`/__dev/fc`・`/__dev/reset`
 - テスト: slot の画面 12 部品・coupon の画面 8 部品・画素の比べ（4 ページ × 3 幅）・node 100・Lua 69
 

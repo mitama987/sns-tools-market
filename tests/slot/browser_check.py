@@ -47,11 +47,14 @@ T_AGAIN = "このクーポンを使うか、期限が切れると、また回せ
 T_DAILY = "今日の分を回すと、期限が延びます（回した日の 3 日後の 23:59 まで）"
 T_DAILY_BTN = "今日の分を回す（動画 30 秒）"
 T_BULK = "フル買切り・セットは、お年玉値引きの方が入ります"
-T_USE_FULL = "XToolsPro3 フル買切り（¥30,000）に使えます。このブラウザで「フル装備で買う」を押すと、自動で入ります"
+T_USE_FULL = "XToolsPro3 フル買切り（¥30,000 → ¥10,000）に使えます。このブラウザで「フル装備で買う」を押すと、自動で入ります"
+T_USE_FULL2 = T_USE_FULL.replace("→ ¥10,000", "→ ¥20,000")
+T_GIVEN = "1/1 に、先に回した順でお渡ししたクーポンです"
+T_HELDNOW = "いま回すと届く額が変わりました。よければ、もう一度押してください"
 T_NY = "確変中 1/1 だけ・先に回した順"
 T_NY_FOOT = "そのあとは、全員 ¥2,000 引き（はずれなし）。くじ引きではありません"
 T_NY_OVER = "1/1 の先着 30 名は終了しました"
-T_NOW = {1: "いま回すと 1等 ¥20,000 引き（フル買切り ¥30,000 → ¥10,000）", 2: "いま回すと 2等 ¥10,000 引き（フル買切り ¥30,000 → ¥20,000）",
+T_NOW = {1: "いま回すと 1等 ¥20,000 引き（XToolsPro3 フル買切り ¥30,000 → ¥10,000）", 2: "いま回すと 2等 ¥10,000 引き（XToolsPro3 フル買切り ¥30,000 → ¥20,000）",
          3: "いま回すと 3等 ¥5,000 引き（¥10,000 以上のお買い物に）"}
 T_IPHELD = "この回線では、先着のクーポンをお渡し済みです。いま回すと ¥2,000 引きです"
 T_ORDER = "順番が決まるのは、スロットを回したときです"
@@ -81,6 +84,7 @@ RULES_NY = [
     RULES[0], *RULES[2:],
 ]
 T_INFO = "別の端末や、アプリの中の購入画面では、決済画面の「プロモーションコード」にこのコードを入れてください"
+T_INFO_FULL = "別の端末では XToolsPro3 のページの「クーポンコードをお持ちの方」から、アプリの中ではフル買切りの購入から進み、決済画面の「プロモーションコード」にこのコードを入れてください"
 
 bad: list[str] = []
 
@@ -716,11 +720,14 @@ def part_ny(kit: Kit, w: int) -> None:
         t = text(page)
         c = page.evaluate("window.MarketCoupon.get()")
         need((c["amountOff"], c["tier"], c["only"]) == (20000, 1, "xtp3_full"), f"{L}: ブラウザが、額・等・使える商品を覚えた {c}")
-        need(flat("クーポン（1等） ¥20,000 引き") in t and flat(T_USE_FULL) in t and "1/423:59まで" in t and flat(T_USE) not in t and flat(T_BULK) not in t, f"{L}: 1等の札")
+        need(flat("クーポン（1等） ¥20,000 引き") in t and flat(T_USE_FULL) in t and flat(T_GIVEN + "1/4 23:59 まで") in t and flat(T_USE) not in t and flat(T_BULK) not in t, f"{L}: 1等の札")
         need(page.inner_text("#toShop") == "フル買切りを見る" and page.get_attribute("#toShop", "href") == "../xtp3/#plans", f"{L}: 札の下のボタン → フルのプラン")
         need(not page.is_visible("#fc") and not page.is_visible("#now"), f"{L}: 届いたあとは表をたたむ")
         need(flat("クーポン（1等） ¥20,000 引き") in flat(page.inner_text("#live")), f"{L}: 読み上げ {page.inner_text('#live')!r}")
+        page.click("#codeBtn")
+        need(flat(T_INFO_FULL) in text(page) and flat(T_INFO) not in text(page), f"{L}: 1等の札の (i)")
         layout(page, f"{L} 1等の札")
+        page.click("#codeBtn")
         kit.shot(page, f"ny{w}_4_ticket1")
         goto(page, url, "held")
         t = text(page)
@@ -749,7 +756,7 @@ def part_ny(kit: Kit, w: int) -> None:
             need(not p2.inner_text("#msg") and flat(p2.inner_text("#now")) == flat(T_NOW[tier]) == flat(p2.inner_text("#live")), f"{L}: 読み直しで {tier}等になったら、前の額の文が消える・読み上げ")
         c = spin_ok(p2)
         t = text(p2)
-        need((c["amountOff"], c["tier"]) == (10000, 2) and flat("クーポン（2等） ¥10,000 引き") in t and flat(T_USE_FULL) in t and p2.inner_text("#toShop") == "フル買切りを見る", f"{L}: もう一度押して 2等")
+        need((c["amountOff"], c["tier"]) == (10000, 2) and flat("クーポン（2等） ¥10,000 引き") in t and flat(T_USE_FULL2) in t and flat(T_GIVEN) in t and p2.inner_text("#toShop") == "フル買切りを見る", f"{L}: もう一度押して 2等")
         layout(p2, f"{L} 2等の札")
         kit.shot(p2, f"ny{w}_7_ticket2")
         clean(p2, f"{L} 2 人目")
@@ -778,7 +785,7 @@ def part_ny(kit: Kit, w: int) -> None:
         p4.click("#go")
         p4.wait_for_function("document.querySelector('#now').innerText.includes('お渡し済み')")
         wait_view(p4, "ready")
-        need(flat(p4.inner_text("#now")) == flat(T_IPHELD) and not p4.inner_text("#msg") and flat(p4.inner_text("#live")) == flat(T_IPHELD), f"{L}: 途中で回線の決まりに当たった")
+        need(flat(p4.inner_text("#now")) == flat(T_IPHELD) and flat(p4.inner_text("#msg")) == flat(T_HELDNOW) and flat(p4.inner_text("#live")) == flat(T_IPHELD + "。" + T_HELDNOW), f"{L}: 途中で回線の決まりに当たった")
         need(spin_ok(p4)["amountOff"] == 2000, f"{L}: もう一度押して ¥2,000")
         p4.context.close()
 
@@ -829,7 +836,7 @@ def part_ny(kit: Kit, w: int) -> None:
         need([flat(x) for x in p8.locator("#slotRule li").all_text_contents()] == [flat(x) for x in RULES], f"1/2 {w}: 決まりはふだんの 6 行")
         goto(page, url, "held")
         t = text(page)
-        need(flat("クーポン（1等） ¥20,000 引き") in t and flat(T_AGAIN) in t and not page.is_visible("#daily"), f"1/2 {w}: 1等の人は、使うか期限が切れるまで回せない")
+        need(flat("クーポン（1等） ¥20,000 引き") in t and flat(T_AGAIN) in t and flat(T_GIVEN) in t and flat(T_LEAD) not in t and not page.is_visible("#daily"), f"1/2 {w}: 1等の人は、使うか期限が切れるまで回せない")
         # 期限が切れたら
         dev(url, f"skip?ms={3 * DAY}")
         goto(page, url, "locked")

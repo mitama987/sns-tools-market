@@ -238,7 +238,7 @@ main h1,main p{margin:0}
 <div data-mk-footer></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 
-<script src="../assets/js/coupon.js?v=20261225a"></script>
+<script src="../assets/js/coupon.js?v=20261225b"></script>
 <script>
 (() => {
   'use strict';
@@ -260,6 +260,7 @@ main h1,main p{margin:0}
     ipHeld: () => ['この回線では、', '先着のクーポンを', 'お渡し済みです。', `いま回すと ${yen(cur.amountOff)} 引きです`],
     moved: () => ['順番が進みました。', `いま回すと ${cur.tier}等 ${yen(cur.amountOff)} 引きです。`, 'よければ、', 'もう一度押してください'],
     ended: () => [`先着 ${fcTotal} 名は終了しました。`, `いま回すと ${yen(cur.amountOff)} 引きです。`, 'よければ、', 'もう一度押してください'],
+    heldNow: ['いま回すと届く額が変わりました。', 'よければ、', 'もう一度押してください'],
     novideo: (s) => ['動画を読み込めませんでした。', `${s} 秒たつと回せます`],
   };
   const phr = (a) => a.map((s) => `<span class="b">${s}</span>`).join('');
@@ -309,24 +310,24 @@ main h1,main p{margin:0}
   function nowParts() {
     if (!cur.tier) return cur.ipHeld ? TXT.ipHeld() : null;
     return [`いま回すと ${cur.tier}等 ${yen(cur.amountOff)} 引き`,
-      cur.only ? `（${FULL} ${MC.text('list:' + cur.only)} → ${MC.text(`less:${cur.only}:${cur.amountOff}`)}）` : `（${yen(F.minAmount)} 以上のお買い物に）`];
+      cur.only ? `（XToolsPro3 ${FULL} ${MC.text('list:' + cur.only)} → ${MC.text(`less:${cur.only}:${cur.amountOff}`)}）` : `（${yen(F.minAmount)} 以上のお買い物に）`];
   }
 
   function ticketHTML() {
     const auto = !MC.campaign() || MC.isOn();   // 全部を止めている間は、購入ボタンに自動で入らない
     const bulk = MC.bulkOpen();
     const use = best.only
-      ? [`XToolsPro3 ${FULL}（${MC.text('list:' + best.only)}）に使えます。`].concat(auto ? ['このブラウザで', '「フル装備で買う」を押すと、', '自動で入ります'] : [])
+      ? [`XToolsPro3 ${FULL}`, `（${MC.text('list:' + best.only)} → ${MC.text(`less:${best.only}:${best.amountOff}`)}）に使えます。`].concat(auto ? ['このブラウザで', '「フル装備で買う」を押すと、', '自動で入ります'] : [])
       : [`${yen(F.minAmount)} 以上のお買い物で使えます。`].concat(auto ? ['このブラウザで購入ボタンを押すと、', '自動で入ります' + (bulk ? '。' : '')] : [])
         .concat(bulk ? ['フル買切り・セットは、', 'お年玉値引きの方が入ります'] : []);
     return `<div class="tk" id="ticket" tabindex="-1" role="group" aria-label="クーポン">
       <div class="tk-h${best.tier ? ' top' : ''}"><span class="nw">${name(best)}</span><b class="num">${yen(best.amountOff)} 引き</b></div>
       <p class="tk-b">${phr(use)}</p>
-      <p class="tk-e num">${until(best.expiresAt)} まで</p>
+      <p class="tk-e num">${best.tier ? `${md(best.expiresAt - 3 * 86400000)} に、先に回した順でお渡ししたクーポンです<br>` : ''}${until(best.expiresAt)} まで</p>
       <div class="tk-c"><span class="nw">コード: <b class="num" id="code">${best.code}</b></span>
         <button type="button" class="tk-copy" id="copy">コピー</button>
         <button type="button" class="ibtn" id="codeBtn" aria-expanded="false" aria-controls="codeInfo" aria-label="コードの補足" title="コードの補足">i</button></div>
-      <p class="tk-pop" id="codeInfo" hidden>別の端末や、アプリの中の購入画面では、決済画面の「プロモーションコード」にこのコードを入れてください</p>
+      <p class="tk-pop" id="codeInfo" hidden>${best.only ? '別の端末では XToolsPro3 のページの「クーポンコードをお持ちの方」から、アプリの中ではフル買切りの購入から進み、決済画面の「プロモーションコード」にこのコードを入れてください' : '別の端末や、アプリの中の購入画面では、決済画面の「プロモーションコード」にこのコードを入れてください'}</p>
     </div>`;
   }
 
@@ -338,8 +339,8 @@ main h1,main p{margin:0}
     $('kaku').hidden = !ny;
     $('slotLead').innerHTML = ny ? `<span class="s-chip">確変中</span><span class="b">${day} だけ・先に回した順</span>`
       : `<span class="s-chip">はずれなし</span><span class="b">かならず <b class="s-big num">${yen(F.amountOff)}</b> 引き</span>`;
-    $('slotLead').hidden = !lead;
     const play = canPlay() || canDaily();
+    $('slotLead').hidden = !lead || (!ny && !play && !!best && !!best.tier);   // 1等〜3等を持っていて回せない間は、「かならず ¥2,000 引き」を札の上に出さない
     $('fc').hidden = $('fcNote').hidden = !(ny && play);
     $('fc').innerHTML = !ny ? '' : tiers.map((x) => {
       const on = x.tier === cur.tier;
@@ -467,7 +468,7 @@ main h1,main p{margin:0}
     if (j.error === 'holding' && j.best) { left = 0; hold(j.best); ready.set(0); setMsg(null); setView('held'); focusTicket(); return; }
     if (j.error === 'changed') {       // 見せていた額と、いまの額が違う → 何も数えていない。表示を直して、もう一度押してもらう
       facts(j); render();
-      if (cur.ipHeld) say(TXT.ipHeld().join('')); else setMsg(cur.tier ? TXT.moved() : TXT.ended());
+      if (cur.ipHeld) { setMsg(TXT.heldNow); say(TXT.ipHeld().concat('。', TXT.heldNow).join('')); } else setMsg(cur.tier ? TXT.moved() : TXT.ended());
       return;
     }
     if (j.error === 'closed' || j.error === 'limit') { ready.set(0); setMsg(null); load(); return; }
@@ -733,6 +734,7 @@ main h1,main p{margin:0}
 </html>
 <!--
 Version History
+- ver1.3 (2026-12-25): 見せる前のレビューの直し（Fable）。1等〜3等の札に「先に回した順でお渡しした」の行・使ったあとの値段・1等/2等の (i)、回せない間は「かならず ¥2,000 引き」を出さない、押した瞬間に同じ回線の決まりに当たったときの文
 - ver1.2 (2026-12-25): 毎日回せる形（持っていて今日まだ回せる人に「今日の分を回す」・今日は回した人に次の日）と、1/1 だけの先着（確変中の札・残りの表・いま回すと・changed・等の札・20 秒ごとの読み直し）。見せていた額を expect で送る・開きっぱなしの人は始まりと 1/2 の 0 時に自分で読み直す。お休み中の見た目は変更なし
 - ver1.1 (2026-12-24): 題に「お年玉」の札（段の期間だけ。お休み中は出さない）
 - ver1.0 (2026-12-24): 新規。クーポンスロット B（campaign=market・かならず ¥2,000 引き）のページ。見た目は試作 demo.html のスロットの面のまま（カートの言葉・A 抽選・試作の帯は外した）。動画は仮の物（assets/video/slot-intro.mp4・.jpg を同じ名前で差し替える）。noindex・入口はまだ無い（B3）

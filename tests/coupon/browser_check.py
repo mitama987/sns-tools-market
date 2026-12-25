@@ -183,7 +183,8 @@ def ny_xtp3(page, L: str, tier: int | None, bulk: bool = True, until: str = "1/4
     line = flat(f"クーポンスロットの {yen(LIST['xtp3_base'] - price)} 引きが入ります（{until} まで） 別のコードを使う")
     need((line in base) == won and ("引きが入ります" in base) == won and (flat(T_GET) in base) == (tier is None), f"{L}: ベースの下 {base[-60:]}")
     price, won = pays("xtp3_full", tier, bulk)
-    name = f"クーポンスロット {tier}等の" if tier else "クーポンスロットの"
+    name = ("お年玉値引きではなく、" if bulk else "") + f"クーポンスロット（先に回した順の {tier}等）の" if tier else "クーポンスロットの"
+    need((flat(T_CODE) in full) == (bulk or won), f"{L}: フルの、コードの道")
     line = flat(f"{name} {yen(LIST['xtp3_full'] - price)} 引きが入ります → {yen(price)}（{until} まで）")
     need((line in full) == won and ("引きが入ります" in full) == won, f"{L}: フルのボタンの下 {full[-90:]}")
     cta = flat(page.locator(".final a", has_text="フル装備で買う").inner_text())
@@ -194,7 +195,7 @@ def ny_xtp3(page, L: str, tier: int | None, bulk: bool = True, until: str = "1/4
     pack = flat(cards.nth(3).inner_text())
     both, _ = pays("xtp3_full_buzz", tier)
     need(flat(f"フル（いま {yen(price)}）に ＋{yen(both - price)} で、バズ追撃パックが付きます") in pack and flat("引き → ¥30,000") in pack, f"{L}: セットの文の額")
-    note = flat(f"お持ちのクーポン（{tier}等）は、フル買切り用です。セットには入りません")
+    note = flat(f"お持ちのクーポン（先に回した順の {tier}等）は、フル買切り用です。セットには入りません")
     need((note in pack) == (tier in (1, 2)) and ("お持ちのクーポン" in pack) == (tier in (1, 2)), f"{L}: セットの下の 1 行")
 
 
@@ -233,13 +234,13 @@ def part_ny(kit: Kit, w: int) -> None:
                 page.context.close()
         # トップ: 先着が残る間だけ「確変中」
         def nav(page) -> str:
-            return flat(page.locator("header a", has_text="クーポンスロット").inner_text())
+            return flat(page.locator("header a", has_text="スロット").inner_text())
         page = kit.open(w, url, "/")
         got: list[str] = []
         page.on("request", lambda r: got.append(r.url) if "/api/slot" in r.url else None)
         page.reload(wait_until="domcontentloaded")
         kit.settle(page)
-        need(nav(page) == flat("確変中 クーポンスロット（1/1 先着 30 名）") and len(got) == 1, f"1/1 {w} トップ: 下の帯 {nav(page)}（読むのは {len(got)} 回）")
+        need(nav(page) == flat("確変中 クーポンスロット（1/1 先着 30 名）" if w >= 640 else "確変中 スロット・1/1 先着 30 名") and len(got) == 1, f"1/1 {w} トップ: 下の帯 {nav(page)}（読むのは {len(got)} 回）")
         check(page, f"1/1 {w} トップ")
         spot(kit, page, "top", f"ny{w}_top")
         dev(url, "fc?left=0,0,0")
