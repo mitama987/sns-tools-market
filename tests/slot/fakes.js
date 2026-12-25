@@ -84,20 +84,35 @@ class FakeRedis {
     const num = (v) => Number(v == null ? 0 : v) || 0;
     const now = Number(A[4]);
     if (r('EXISTS', K[3]) === 1) return ['busy'];
+    let tier = 0;
+    let off = Number(A[6]);
+    for (let i = 8; i + 2 < A.length; i += 3) r('HSETNX', K[5], A[i], A[i + 1]);
+    if (A.length > 8 && r('EXISTS', K[6]) === 0) {
+      for (let i = 8; i + 2 < A.length; i += 3) {
+        if (num(r('HGET', K[5], A[i])) > 0) { tier = Number(A[i]); off = Number(A[i + 2]); break; }
+      }
+    }
     const promo = r('HGET', K[2], 'promo');
-    if (promo != null && num(r('HGET', K[2], 'expiresAt')) > now && r('HGET', K[2], 'used') !== promo) return ['holding', r('HGETALL', K[2])];
+    const heldOff = r('HGET', K[2], 'off');
+    if (promo != null && num(r('HGET', K[2], 'expiresAt')) > now && r('HGET', K[2], 'used') !== promo
+      && num(heldOff == null ? A[6] : heldOff) > off) return ['holding', r('HGETALL', K[2])];
     if (num(r('GET', K[0])) >= Number(A[0])) return ['limit'];
     if (num(r('GET', K[1])) >= Number(A[1])) return ['ip_limit'];
     const started = num(r('GET', K[4]));
     if (started === 0) return ['too_early', -1];
     const wait = started + Number(A[5]) - now;
     if (wait > 0) return ['too_early', wait];
+    if (A[7] !== '' && Number(A[7]) !== off) return ['changed', tier, off, r('HGETALL', K[5])];
     const used = r('INCR', K[0]);
     r('EXPIRE', K[0], A[2]);
     r('INCR', K[1]);
     r('EXPIRE', K[1], A[2]);
+    if (tier > 0) {
+      r('HINCRBY', K[5], String(tier), -1);
+      r('SET', K[6], '1', 'EX', A[2]);
+    }
     r('SET', K[3], '1', 'PX', A[3]);
-    return ['win', used];
+    return ['win', used, tier, off, r('HGETALL', K[5])];
   }
   // REFUND_LUA の JS 版
   _refund(K, A) {
@@ -106,7 +121,8 @@ class FakeRedis {
     if (num(r('GET', K[0])) > 0) r('DECR', K[0]);
     if (num(r('GET', K[1])) > 0) r('DECR', K[1]);
     if (num(r('GET', K[4])) > 0) r('DECR', K[4]);
-    const rank = Number(A[0]);
+    let rank = Number(A[0]);
+    if (K[5] && r('DEL', K[5]) === 0) rank = 0;
     if (rank > 0 && r('HEXISTS', K[2], String(rank)) === 1) r('HINCRBY', K[2], String(rank), 1);
     r('DEL', K[3]);
     return [num(r('GET', K[0])), r('HGETALL', K[2])];
@@ -192,6 +208,7 @@ module.exports = { FakeRedis, FakeStripe };
 
 /*
 Version History
+- ver1.3 (2026-12-25): SURE_LUA／REFUND_LUA の新しい並び（先着の残り・回線の印・expect・持っている額との比べ）に追従
 - ver1.2 (2026-12-24): スロット B: SURE_LUA の JS 版・SET の EX・Stripe のプロモーションコードの読み取りと最低金額・redeem（使ったことにする）
 - ver1.1 (2026-12-12): SPIN_LUA／REFUND_LUA ver1.1 に追従（通算の回数 KEYS[6]・今の時刻・guarantee・在庫の組は ARGV[11..]・期限切れの best は持っていない扱い・戻しで通算も 1 戻す）
 - ver1.0 (2026-12-07): 新規（slot.test.js と dev_server.js で使う）

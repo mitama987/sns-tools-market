@@ -715,7 +715,7 @@ test('setup: フル買切りの商品は Price の lookup_key で探す（GET �
   assert.equal(seen[0].init.body, undefined);
 });
 
-/* ==================== スロット B（キャンペーン market・かならず ¥2,000） ==================== */
+/* ==================== スロット B（キャンペーン market・ふだんは全員 ¥2,000・1/1 だけ先に回した順） ==================== */
 const MARKET = S.loadConfig(CONFIG_DIR, 'market');
 const SWITCH_FILE = path.join(__dirname, '..', '..', 'assets', 'market-campaign.json');
 const M1 = T('2027-01-04T12:00:00+09:00'); // 始まる日
@@ -735,15 +735,17 @@ function market(opts) {
   let sw = S.normalizeSwitch(o.sw === undefined ? SW() : o.sw, 'slot');
   const make = () => S.makeService({ config: o.config || MARKET, redis, stripe: S.stripeRest(KEY, stripeApi.fetch), now: () => now, switch: sw });
   let svc = make();
-  const call = (action, player, ip) => S.handle(svc, { method: 'POST', body: { campaign: 'market', action, player }, ip: ip || '203.0.113.1' });
+  const call = (action, player, ip, more) => S.handle(svc, { method: 'POST', body: Object.assign({ campaign: 'market', action, player }, more), ip: ip || '203.0.113.1' });
   return {
     redis, stripeApi,
     setNow: (t) => { now = t; },
     now: () => now,
     setSwitch: (raw) => { sw = S.normalizeSwitch(raw, 'slot'); svc = make(); },
-    state: (p) => S.handle(svc, { method: 'GET', query: { campaign: 'market', player: p || A } }),
+    state: (p, ip) => S.handle(svc, { method: 'GET', query: { campaign: 'market', player: p || A }, ip: ip || '203.0.113.1' }),
     start: (p, ip) => call('start', p || A, ip),
-    spin: (p, ip) => call('spin', p || A, ip),
+    // expect: ページが見せていた額（省くと送らない）
+    spin: (p, ip, expect) => call('spin', p || A, ip, expect === undefined ? null : { expect }),
+    selftest: () => S.handle(svc, { method: 'POST', body: { campaign: 'market', action: 'selftest' }, ip: '203.0.113.1' }),
     // 動画を見て回す（見ている 30 秒だけ時計が進む）
     async watchAndSpin(p, ip) {
       const s = await call('start', p || A, ip);
@@ -753,6 +755,7 @@ function market(opts) {
     },
   };
 }
+const USUAL = { tier: 0, amountOff: 2000, only: null, ipHeld: false }; // ふだん、いま回すと届く物
 async function quiet(fn) {
   const orig = console.error;
   console.error = () => {};
@@ -794,7 +797,7 @@ test('assets/market-campaign.json: 形（on は真偽・bulk と slot）・日�
     assert.match(raw[k].start, /\+09:00$/);
     if (raw[k].end !== null) { assert.match(raw[k].end, /\+09:00$/); assert.ok(T(raw[k].end) > T(raw[k].start)); }
   }
-  assert.deepEqual(raw.slot.skus, ['xtp3_base', 'spike_base']);
+  assert.deepEqual(raw.slot.skus, ['xtp3_base', 'spike_base', 'xtp3_full']);
   const sw = S.loadSwitch(SWITCH_FILE, 'slot');
   assert.equal(sw.on, raw.on && raw.slot.on);
   assert.equal(sw.start, raw.slot.start);
@@ -816,7 +819,7 @@ test('market GET: はじめの形（ページが使う項目）・Stripe は呼�
   const r = await m.state();
   assert.equal(r.status, 200);
   assert.deepEqual(r.body, { ok: true, closed: false, start: '2027-01-04T00:00:00+09:00', end: null, daily: 1, left: 1, stock: {},
-    best: null, gone: null, nextAt: M2, amountOff: 2000, minAmount: 10000, videoSec: 30 });
+    best: null, gone: null, nextAt: M2, amountOff: 2000, minAmount: 10000, videoSec: 30, now: USUAL, tiers: [] });
   assert.equal(m.stripeApi.requests.length, 0);
 });
 
@@ -829,8 +832,8 @@ test('market: 動画を見て回すと、かならず ¥2,000・Stripe に 1 回
   assert.equal(r.status, 200);
   const exp = T('2027-01-07T23:59:59+09:00');
   assert.match(r.body.best.code, SLOT_RE);
-  assert.deepEqual(r.body, { ok: true, rank: 1, left: 0, stock: {}, best: { rank: 1, code: r.body.best.code, expiresAt: exp },
-    replaced: null, kept: false, nextAt: M2, amountOff: 2000, minAmount: 10000 });
+  assert.deepEqual(r.body, { ok: true, rank: 1, left: 0, stock: {}, best: { rank: 1, code: r.body.best.code, expiresAt: exp, amountOff: 2000, tier: 0, only: null },
+    replaced: null, kept: false, nextAt: M2, amountOff: 2000, minAmount: 10000, tier: 0, now: USUAL, tiers: [] });
   assert.equal(m.stripeApi.requests.length, 1);
   const q = m.stripeApi.requests[0];
   assert.equal(q.method + ' ' + q.path, 'POST /v1/promotion_codes');
@@ -899,16 +902,25 @@ test('market: 見直すと数え直し・ほかの人の start では回せな�
 });
 
 /* ---------- 1 日 1 回・持っている間・使った ---------- */
-test('market: 持っている間は回せない（start も spin も holding・札の中身つき・翌日も・スイッチの確かめより後）', async () => {
+test('market: ¥2,000 を持っていても翌日 0 時から回せる・期限が 1 日延びる・前のコードは無効にしない', async () => {
   const m = market();
-  const won = (await m.watchAndSpin()).body.best;
-  for (const t of [m.now() + 1000, M2, T('2027-01-07T23:59:58+09:00')]) {
-    m.setNow(t);
-    assert.deepEqual(await m.spin(), { status: 409, body: { ok: false, error: 'holding', best: won } });
-    assert.deepEqual(await m.start(), { status: 409, body: { ok: false, error: 'holding', best: won } });
-  }
-  assert.equal(m.stripeApi.codes.size, 1);
-  assert.equal((await m.state()).body.left, 1, '翌日の回数は使っていない');
+  const first = (await m.watchAndSpin()).body.best;
+  assert.deepEqual(await m.start(), { status: 409, body: { ok: false, error: 'limit' } }, '同じ日は 1 回だけ');
+  assert.deepEqual(await m.spin(), { status: 409, body: { ok: false, error: 'limit' } });
+  m.setNow(M2 - 1);
+  assert.equal((await m.start()).body.error, 'limit');
+  m.setNow(M2);
+  const g = (await m.state()).body;
+  assert.deepEqual([g.best, g.left], [first, 1], '回すまでは前の札のまま');
+  const r = await m.watchAndSpin();
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.notEqual(r.body.best.code, first.code);
+  assert.equal(r.body.best.expiresAt - first.expiresAt, DAY);
+  assert.equal(r.body.replaced, null);
+  assert.deepEqual((await m.state()).body.best, r.body.best, '覚えるのは新しい方の 1 枚');
+  assert.equal(m.stripeApi.activeCodes().length, 2, '前のコードも期限まで使える');
+  assert.equal(m.stripeApi.requests.filter((q) => q.method === 'POST' && q.path !== '/v1/promotion_codes').length, 0, 'Stripe の更新 0 回');
+  assert.equal(m.redis.data.has('slot:market:orphans'), false);
 });
 
 test('market: 期限が切れたら gone=expired・また回せる（23:59:59 ちょうどで切れる）', async () => {
@@ -917,7 +929,7 @@ test('market: 期限が切れたら gone=expired・また回せる（23:59:59 �
   m.setNow(won.expiresAt);
   const before = m.stripeApi.requests.length;
   const g = (await m.state()).body;
-  assert.deepEqual([g.best, g.gone, g.left], [null, { reason: 'expired', expiresAt: won.expiresAt }, 1]);
+  assert.deepEqual([g.best, g.gone, g.left], [null, { reason: 'expired', expiresAt: won.expiresAt, amountOff: 2000 }, 1]);
   assert.equal(m.stripeApi.requests.length, before, '期限の切れたコードは Stripe に聞かない');
   const again = await m.watchAndSpin();
   assert.equal(again.status, 200);
@@ -932,7 +944,7 @@ test('market: 使ったら「持っていない」に直す（gone=used・2 回�
   const won = (await m.watchAndSpin()).body.best;
   m.stripeApi.redeem(won.code);
   const g = (await m.state()).body;
-  assert.deepEqual([g.best, g.gone, g.left, g.nextAt], [null, { reason: 'used', expiresAt: won.expiresAt }, 0, M2]);
+  assert.deepEqual([g.best, g.gone, g.left, g.nextAt], [null, { reason: 'used', expiresAt: won.expiresAt, amountOff: 2000 }, 0, M2]);
   const q = m.stripeApi.requests[1];
   assert.deepEqual([q.method, q.path], ['GET', '/v1/promotion_codes/promo_fake1']);
   await m.state();
@@ -963,7 +975,6 @@ test('market: active が true でも使われた回数が上限なら「使っ�
   m.stripeApi.fail = 'read';
   const g = await quiet(() => m.state());
   assert.deepEqual([g.status, g.body.best, g.body.gone], [200, won, null]);
-  assert.equal((await quiet(() => m.start())).body.error, 'holding');
   m.stripeApi.fail = null;
   assert.deepEqual((await m.state()).body.best, won);
   [...m.stripeApi.codes.values()][0].times_redeemed = 1;
@@ -1015,6 +1026,416 @@ test('market: 作った後の保存に失敗 → 新しいコードを無効に�
   assert.equal(r.body.error, 'try_again');
   assert.equal(m.stripeApi.activeCodes().length, 0);
   assert.equal((await m.state()).body.left, 1);
+});
+
+/* ---------- 1/1 だけ: 先に回した順（1等 3 → 2等 5 → 3等 22 → ふだん） ---------- */
+const NY = '2027-01-01';
+const NY_NOON = T('2027-01-01T12:00:00+09:00');
+const JAN2 = T('2027-01-02T00:00:00+09:00');
+const NYSW = (patch, top) => SW(Object.assign({ start: '2027-01-01T00:00:00+09:00', special: NY }, patch), top);
+const ny = (opts) => market(Object.assign({ sw: NYSW(), now: NY_NOON }, opts));
+const who = (i) => 'aaaaaaaa-0000-4000-8000-' + String(i).padStart(12, '0'); // i 人目
+const at = (i) => '198.51.' + (100 + Math.floor(i / 250)) + '.' + (i % 250); // i 人目の回線
+const FC = 'slot:market:fc:' + NY;
+const FCIP = (ip) => 'slot:market:fcip:' + NY + ':' + ip;
+const lefts = (body) => body.tiers.map((x) => x.left);
+/** 先着の残りを決めておく（書かない等は設定の数のまま） */
+const seedLeft = (m, o) => m.redis.data.set(FC, new Map(Object.entries(o)));
+/** i 人目が見て回す（時計は進めない: 見始めた時刻を 30 秒前にする） */
+async function goOne(m, i, expect) {
+  m.redis.data.set('slot:market:start:' + who(i), String(m.now() - WATCH));
+  return m.spin(who(i), at(i), expect);
+}
+
+test('設定: firstCome は無くてもよい・あるときは形を確かめる（違えば設定ごと null）', () => {
+  const raw = () => JSON.parse(JSON.stringify(MARKET.raw));
+  const w = (patch) => S.normalizeConfig(Object.assign(raw(), patch));
+  const fc = (patch) => w({ firstCome: Object.assign(raw().firstCome, patch) });
+  const prizes = (f) => { const p = raw().firstCome.prizes; f(p); return fc({ prizes: p }); };
+  const none = raw();
+  delete none.firstCome;
+  assert.equal(S.normalizeConfig(none).firstCome, null);
+  assert.equal(w({ firstCome: null }).firstCome, null);
+  assert.ok(fc({}));
+  assert.ok(prizes((p) => { p.pop(); }), '等の数は 3 でなくてもよい');
+  const bad = {
+    'firstCome が文字': w({ firstCome: 'x' }), 'firstCome が配列': w({ firstCome: [] }),
+    '日付なし': fc({ day: undefined }), '日付の形': fc({ day: '2027/01/01' }), '無い日付': fc({ day: '2027-02-30' }),
+    '期限なし': fc({ redeemBy: undefined }), '期限の形': fc({ redeemBy: 'x' }),
+    'クーポンの期限がコードの期限（1/4 23:59:59）より先に来る': fc({ redeemBy: '2027-01-04T23:59:58+09:00' }),
+    '賞なし': fc({ prizes: [] }), '賞が配列でない': fc({ prizes: {} }), '賞が null': prizes((p) => { p[0] = null; }),
+    '等が 0 から': prizes((p) => p.forEach((x, i) => { x.tier = i; })), '等がとぶ': prizes((p) => { p[2].tier = 4; }), '等が文字': prizes((p) => { p[0].tier = '1'; }),
+    '数が 0': prizes((p) => { p[0].stock = 0; }), '数なし': prizes((p) => { p[0].stock = null; }), '数が小数': prizes((p) => { p[0].stock = 1.5; }), '数が文字': prizes((p) => { p[0].stock = '3'; }),
+    '額が同じ': prizes((p) => { p[1].amountOff = 20000; }), '額が逆': prizes((p) => { p[2].amountOff = 15000; }), 'ふだんの額以下': prizes((p) => { p[2].amountOff = 2000; }),
+    '最低金額なし': prizes((p) => { delete p[0].minAmount; }), '最低金額より大きい値引き': prizes((p) => { p[2].minAmount = 5000; }),
+    'クーポンなし': prizes((p) => { p[1].coupon = ''; }), 'クーポンが重なる': prizes((p) => { p[1].coupon = p[0].coupon; }), 'only の形': prizes((p) => { p[0].only = 'XTP3 Full'; }),
+  };
+  for (const [name, got] of Object.entries(bad)) assert.equal(got, null, name);
+  assert.equal(withConfig({ firstCome: raw().firstCome }), null, '年末の設定には書けない');
+});
+
+test('本物のファイル: 3・5・22（計 30 名・値引きは最大 ¥220,000）・日付は 2 か所で同じ・スロットの始まりの日', () => {
+  const fc = MARKET.firstCome;
+  assert.deepEqual([fc.day, fc.redeemByMs], [NY, T('2027-01-05T00:00:00+09:00')]);
+  assert.deepEqual(fc.prizes.map((p) => [p.tier, p.stock, p.amountOff, p.minAmount, p.only, p.coupon, p.name]), [
+    [1, 3, 20000, 30000, 'xtp3_full', 'MARKET_SLOT_NY27_20000', 'クーポンスロット 1等 ¥20,000引き'],
+    [2, 5, 10000, 30000, 'xtp3_full', 'MARKET_SLOT_NY27_10000', 'クーポンスロット 2等 ¥10,000引き'],
+    [3, 22, 5000, 10000, null, 'MARKET_SLOT_NY27_5000', 'クーポンスロット 3等 ¥5,000引き']]);
+  assert.equal(fc.prizes.reduce((s, p) => s + p.stock, 0), 30);
+  assert.equal(fc.prizes.reduce((s, p) => s + p.stock * p.amountOff, 0), 220000);
+  const sw = S.loadSwitch(SWITCH_FILE, 'slot');
+  assert.equal(sw.special, fc.day);
+  assert.equal(S.jstDate(sw.startMs), fc.day);
+});
+
+test('スイッチの special: YYYY-MM-DD だけ読む・形が違えば無し（スロットは止めない）', () => {
+  const sp = (v) => S.normalizeSwitch(NYSW({ special: v }), 'slot');
+  assert.equal(sp(NY).special, NY);
+  for (const bad of [undefined, null, '', '2027-1-1', '2027/01/01', '2027-01-01T00:00:00+09:00', '2027-02-30', 20270101, true, [NY]]) {
+    assert.deepEqual([sp(bad).special, sp(bad).on], [null, true], JSON.stringify(bad));
+  }
+});
+
+test('1/1 の GET: いま回すと届く物（now）と先着の残り（tiers）・中の ID は出さない・何も書かない', async () => {
+  const m = ny();
+  const r = await m.state();
+  assert.deepEqual(r.body, { ok: true, closed: false, start: '2027-01-01T00:00:00+09:00', end: null, daily: 1, left: 1, stock: {}, best: null, gone: null,
+    nextAt: JAN2, amountOff: 2000, minAmount: 10000, videoSec: 30, now: { tier: 1, amountOff: 20000, only: 'xtp3_full', ipHeld: false },
+    tiers: [{ tier: 1, amountOff: 20000, total: 3, left: 3 }, { tier: 2, amountOff: 10000, total: 5, left: 5 }, { tier: 3, amountOff: 5000, total: 22, left: 22 }] });
+  assert.equal(m.redis.data.size, 0);
+  const won = await m.watchAndSpin();
+  const g = await m.state();
+  assert.ok(!/promo_|MARKET_SLOT|coupon|used/.test(JSON.stringify([r.body, won.body, g.body])));
+});
+
+test('1/1: 回した順に 1等 3 → 2等 5 → 3等 22 → 31 人目から ¥2,000（クーポン・最低金額・期限・返り）', async () => {
+  const m = ny();
+  const exp = T('2027-01-04T23:59:59+09:00');
+  const want = [].concat(Array(3).fill([1, 20000, 'xtp3_full', '30000']), Array(5).fill([2, 10000, 'xtp3_full', '30000']),
+    Array(22).fill([3, 5000, null, '10000']), Array(4).fill([0, 2000, null, '10000']));
+  const total = [3, 5, 22];
+  for (let i = 0; i < want.length; i++) {
+    const [tier, off, only, min] = want[i];
+    const seen = (await m.state(who(i), at(i))).body.now;
+    assert.deepEqual(seen, { tier, amountOff: off, only, ipHeld: false }, `${i + 1} 人目が見た額`);
+    const r = await goOne(m, i, seen.amountOff);
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    if (tier) total[tier - 1] -= 1;
+    const some = total.some((n) => n > 0);
+    assert.deepEqual(r.body, { ok: true, rank: 1, left: 0, stock: {}, best: { rank: 1, code: r.body.best.code, expiresAt: exp, amountOff: off, tier, only },
+      replaced: null, kept: false, nextAt: JAN2, amountOff: 2000, minAmount: 10000, tier, now: { tier: 0, amountOff: 2000, only: null, ipHeld: some },
+      tiers: MARKET.firstCome.prizes.map((p, k) => ({ tier: p.tier, amountOff: p.amountOff, total: p.stock, left: total[k] })) }, `${i + 1} 人目`);
+    const q = m.stripeApi.requests[m.stripeApi.requests.length - 1];
+    assert.deepEqual([q.method, q.form['promotion[coupon]'], q.form['restrictions[minimum_amount]'], q.form.max_redemptions, q.form.expires_at, q.form['metadata[tier]'], q.form['metadata[player]']],
+      ['POST', tier ? 'MARKET_SLOT_NY27_' + off : 'MARKET_SLOT_2000', min, '1', String(exp / 1000), tier ? String(tier) : undefined, who(i)]);
+    assert.match(r.body.best.code, SLOT_RE);
+  }
+  assert.deepEqual([...m.redis.data.get(FC)], [['1', '0'], ['2', '0'], ['3', '0']]);
+  assert.equal(m.redis.ttl.has(FC), false, '残りの記録は消さない（あとで数える）');
+  assert.equal(m.redis.ttl.get(FCIP(at(0))), 2 * 86400);
+  assert.equal(m.redis.data.has(FCIP(at(30))), false, '¥2,000 の回線には印を付けない');
+});
+
+test('1/1: 同時に 40 人押しても 3・5・22・10 を超えない', async () => {
+  const m = ny();
+  m.redis.delay = 1;
+  m.stripeApi.delay = 3;
+  const rs = await Promise.all(Array.from({ length: 40 }, (_, i) => goOne(m, i)));
+  const count = (off) => rs.filter((r) => r.body.ok && r.body.best.amountOff === off).length;
+  assert.deepEqual([20000, 10000, 5000, 2000].map(count), [3, 5, 22, 10]);
+  const made = (id) => m.stripeApi.activeCodes().filter((c) => c.promotion.coupon === id).length;
+  assert.deepEqual(['MARKET_SLOT_NY27_20000', 'MARKET_SLOT_NY27_10000', 'MARKET_SLOT_NY27_5000', 'MARKET_SLOT_2000'].map(made), [3, 5, 22, 10]);
+  assert.deepEqual(lefts((await m.state(who(99), at(99))).body), [0, 0, 0]);
+});
+
+test('1/1: 同じ人が同時に 10 回押しても 1 枚・残りは 1 つだけ減る', async () => {
+  const m = ny();
+  m.redis.data.set('slot:market:start:' + A, String(m.now() - WATCH));
+  m.stripeApi.delay = 5;
+  const rs = await Promise.all(Array.from({ length: 10 }, () => m.spin()));
+  assert.equal(rs.filter((r) => r.body.ok).length, 1);
+  assert.equal(m.stripeApi.codes.size, 1);
+  assert.deepEqual(lefts((await m.state()).body), [2, 5, 22]);
+});
+
+test('1/1: 同じ回線の 2 人目は ¥2,000（残りは減らない・GET の now も同じ・印は 1 等〜3等のときだけ）', async () => {
+  const m = ny();
+  const ip = '192.0.2.9';
+  assert.equal((await m.watchAndSpin(P[0], ip)).body.tier, 1);
+  const g = (await m.state(P[1], ip)).body;
+  assert.deepEqual([g.now, lefts(g)], [{ tier: 0, amountOff: 2000, only: null, ipHeld: true }, [2, 5, 22]]);
+  assert.equal((await m.state(P[1], '192.0.2.10')).body.now.tier, 1, '別の回線なら 1等');
+  const r = await m.watchAndSpin(P[1], ip);
+  assert.deepEqual([r.body.tier, r.body.best.amountOff, lefts(r.body), r.body.now.ipHeld], [0, 2000, [2, 5, 22], true]);
+  assert.equal(m.redis.data.get(FCIP(ip)), '1');
+  // 先着が全部終わったら、回線のせいではない
+  seedLeft(m, { 1: '0', 2: '0', 3: '0' });
+  assert.deepEqual((await m.state(P[2], ip)).body.now, USUAL);
+});
+
+test('1/1: 1等〜3等が同じ回線の ¥2,000 の失敗で、回線の印を消さない', async () => {
+  const m = ny();
+  const ip = '192.0.2.9';
+  await m.watchAndSpin(P[0], ip);
+  m.stripeApi.fail = 'create';
+  assert.equal((await quiet(() => m.watchAndSpin(P[1], ip))).body.error, 'try_again');
+  m.stripeApi.fail = null;
+  assert.equal(m.redis.data.get(FCIP(ip)), '1');
+  assert.deepEqual([...m.redis.data.get(FC)], [['1', '2'], ['2', '5'], ['3', '22']], 'ふだんの分を 1等に戻さない');
+  assert.equal((await m.spin(P[1], ip)).body.tier, 0);
+});
+
+test('1/1: 発行に失敗・保存に失敗 → 残り・回数・回線の印が戻り、次の人が同じ等', async () => {
+  const breakCreate = (m) => { m.stripeApi.fail = 'create'; return () => { m.stripeApi.fail = null; }; };
+  const breakSave = (m) => {
+    const pipe = m.redis.pipeline.bind(m.redis);
+    m.redis.pipeline = async (cmds) => { if (cmds[0][0] === 'HSET') throw new Error('redis down'); return pipe(cmds); };
+    return () => { m.redis.pipeline = pipe; };
+  };
+  for (const breakIt of [breakCreate, breakSave]) {
+    for (const [tier, seed] of [[1, {}], [2, { 1: '0' }], [3, { 1: '0', 2: '0' }]]) {
+      const m = ny();
+      seedLeft(m, seed);
+      const before = lefts((await m.state()).body);
+      const fix = breakIt(m);
+      assert.deepEqual(await quiet(() => m.watchAndSpin()), { status: 503, body: { ok: false, error: 'try_again' } });
+      fix();
+      const g = (await m.state()).body;
+      assert.deepEqual([g.left, g.best, g.now.tier, g.now.ipHeld, lefts(g)], [1, null, tier, false, before]);
+      assert.equal(m.redis.data.has(FCIP('203.0.113.1')), false);
+      assert.equal(m.redis.data.get('slot:market:ipspins:2027-01-01:203.0.113.1'), '0');
+      assert.equal(m.redis.data.has('slot:market:lock:' + A), false);
+      assert.equal(m.stripeApi.activeCodes().length, 0);
+      assert.equal((await goOne(m, 1)).body.tier, tier, '次の人が同じ等');
+      assert.equal((await m.spin()).status, 200, '動画を見直さずに回せる');
+    }
+  }
+});
+
+test('1/1: 戻す通信が 1 回落ちても、もう 1 回で戻す（返事だけ落ちて 2 回戻しても、残りは増えすぎない）', async () => {
+  for (const applied of [false, true]) {
+    const m = ny();
+    const ev = m.redis.eval.bind(m.redis);
+    let dropped = 0;
+    m.redis.eval = async (script, k, a) => {
+      if (script === S.REFUND_LUA && !dropped) { dropped = 1; if (applied) await ev(script, k, a); throw new Error('redis blip'); }
+      return ev(script, k, a);
+    };
+    m.stripeApi.fail = 'create';
+    assert.equal((await quiet(() => m.watchAndSpin())).body.error, 'try_again');
+    m.stripeApi.fail = null;
+    const g = (await m.state()).body;
+    assert.deepEqual([dropped, g.left, g.now.tier, lefts(g)], [1, 1, 1, [3, 5, 22]], 'applied ' + applied);
+  }
+});
+
+test('1/1: expect（ページが見せていた額）が違えば changed（何も数えない・動画はそのまま）・無ければ確かめない', async () => {
+  const m = ny();
+  seedLeft(m, { 1: '1' });
+  await m.start(P[0], at(0));
+  await m.start(P[1], at(1));
+  m.setNow(m.now() + WATCH);
+  assert.equal((await m.spin(P[1], at(1), 20000)).body.tier, 1); // 先に回した人が 1等の最後の 1 枚
+  const before = JSON.stringify([...m.redis.data].map(([k, v]) => [k, v instanceof Map ? [...v] : v]));
+  const sent = m.stripeApi.requests.length;
+  const r = await m.spin(P[0], at(0), 20000);
+  assert.deepEqual(r, { status: 409, body: { ok: false, error: 'changed', now: { tier: 2, amountOff: 10000, only: 'xtp3_full', ipHeld: false },
+    tiers: [{ tier: 1, amountOff: 20000, total: 3, left: 0 }, { tier: 2, amountOff: 10000, total: 5, left: 5 }, { tier: 3, amountOff: 5000, total: 22, left: 22 }] } });
+  assert.equal(JSON.stringify([...m.redis.data].map(([k, v]) => [k, v instanceof Map ? [...v] : v])), before, '何も数えない');
+  assert.equal(m.stripeApi.requests.length, sent);
+  const again = await m.spin(P[0], at(0), r.body.now.amountOff);
+  assert.deepEqual([again.status, again.body.tier], [200, 2]);
+  assert.equal((await goOne(m, 2)).body.tier, 2, 'expect なし');
+  // 同じ回線にもう出ている人が 1等〜3等の額を送った
+  const same = (await goOne(m, 3, 5000)).body;
+  assert.equal(same.error, 'changed');
+  m.redis.data.set('slot:market:start:' + P[4], '1');
+  const held = (await m.spin(P[4], at(2), 10000)).body;
+  assert.deepEqual([held.error, held.now], ['changed', { tier: 0, amountOff: 2000, only: null, ipHeld: true }]);
+});
+
+test('expect: ふだんの日も確かめる・形がおかしければ bad_request（数えない）・null は無いのと同じ', async () => {
+  const m = market();
+  await m.start();
+  m.setNow(M1 + WATCH);
+  for (const bad of ['2000', -1, 1.5, true, [2000], {}]) assert.deepEqual(await m.spin(A, null, bad), { status: 400, body: { ok: false, error: 'bad_request' } }, JSON.stringify(bad));
+  assert.deepEqual(await m.spin(A, null, 20000), { status: 409, body: { ok: false, error: 'changed', now: USUAL, tiers: [] } });
+  assert.equal((await m.state()).body.left, 1);
+  assert.equal((await m.spin(A, null, 2000)).status, 200);
+  const n = market();
+  await n.start();
+  n.setNow(M1 + WATCH);
+  assert.equal((await n.spin(A, null, null)).status, 200);
+});
+
+test('持っている額の方が大きい → start も spin も holding（何も数えない）・使うか期限が切れたら回せる', async () => {
+  for (const [seed, off, tier, only] of [[{}, 20000, 1, 'xtp3_full'], [{ 1: '0' }, 10000, 2, 'xtp3_full'], [{ 1: '0', 2: '0' }, 5000, 3, null]]) {
+    const m = ny();
+    seedLeft(m, seed);
+    const won = (await m.watchAndSpin()).body.best;
+    assert.deepEqual([won.amountOff, won.tier, won.only], [off, tier, only]);
+    for (const t of [JAN2, T('2027-01-03T09:00:00+09:00'), won.expiresAt - 1]) {
+      m.setNow(t);
+      m.redis.data.set('slot:market:start:' + A, String(t - WATCH));
+      assert.deepEqual(await m.start(), { status: 409, body: { ok: false, error: 'holding', best: won } });
+      assert.deepEqual(await m.spin(), { status: 409, body: { ok: false, error: 'holding', best: won } });
+      const g = (await m.state()).body;
+      assert.deepEqual([g.best, g.left, g.now], [won, 1, USUAL]);
+    }
+    assert.equal(m.stripeApi.codes.size, 1);
+    m.setNow(won.expiresAt);
+    assert.deepEqual((await m.state()).body.gone, { reason: 'expired', expiresAt: won.expiresAt, amountOff: off });
+    const next = (await m.watchAndSpin()).body.best;
+    assert.deepEqual([next.amountOff, next.tier, next.only], [2000, 0, null], '前の等や商品の限定が残らない');
+    assert.deepEqual((await m.state()).body.best, next);
+  }
+  const m = ny();
+  const won = (await m.watchAndSpin()).body.best;
+  m.stripeApi.redeem(won.code);
+  m.setNow(JAN2);
+  assert.deepEqual((await m.state()).body.gone, { reason: 'used', expiresAt: won.expiresAt, amountOff: 20000 });
+  assert.equal((await m.watchAndSpin()).body.best.amountOff, 2000);
+});
+
+test('持っている額の方が大きくても、使ったか読めない（Stripe の失敗）ときは生きている扱い → holding', async () => {
+  const m = ny();
+  await m.watchAndSpin();
+  m.setNow(JAN2);
+  m.stripeApi.fail = 'read';
+  assert.equal((await quiet(() => m.start())).body.error, 'holding');
+});
+
+test('額の無い古い記録（off なし）は、ふだんの額として扱う（翌日回せる・返りにも額が付く）', async () => {
+  const m = market({ now: M2 });
+  const exp = T('2027-01-07T23:59:59+09:00');
+  m.redis.data.set('slot:market:best:' + A, new Map([['rank', '1'], ['code', 'SLOT-AAAAAAAA'], ['promo', 'promo_old'], ['expiresAt', String(exp)], ['at', '1']]));
+  m.stripeApi.codes.set('promo_old', { id: 'promo_old', active: true, max_redemptions: 1, times_redeemed: 0 });
+  assert.deepEqual((await m.state()).body.best, { rank: 1, code: 'SLOT-AAAAAAAA', expiresAt: exp, amountOff: 2000, tier: 0, only: null });
+  assert.equal((await m.watchAndSpin()).status, 200);
+});
+
+/* ---------- 先着が出る日の境目 ---------- */
+test('境目: 1/1 0:00:00.000 から 23:59:59.999 までは先着・1/2 0:00:00.000 からは残りがあっても全員 ¥2,000', async () => {
+  const JAN1 = T('2027-01-01T00:00:00+09:00');
+  const before = ny({ now: JAN1 - 1 });
+  const g0 = (await before.state()).body;
+  assert.deepEqual([g0.closed, g0.now, g0.tiers], [true, USUAL, []]);
+  assert.equal((await goOne(before, 1)).body.error, 'closed');
+  for (const t of [JAN1, JAN2 - 1]) {
+    const m = ny({ now: t });
+    const g = (await m.state()).body;
+    assert.deepEqual([g.closed, g.now.tier, lefts(g), g.nextAt], [false, 1, [3, 5, 22], JAN2]);
+    const r = (await goOne(m, 1, 20000)).body;
+    assert.deepEqual([r.tier, r.best.expiresAt], [1, T('2027-01-04T23:59:59+09:00')]);
+  }
+  const m = ny({ now: JAN2 - 1 });
+  await goOne(m, 1);
+  m.setNow(JAN2);
+  const g = (await m.state()).body;
+  assert.deepEqual([g.now, g.tiers], [USUAL, []]);
+  // 1/1 に見始めて ¥10,000 引きと見えていた人が、0 時をまたいで押した
+  m.redis.data.set('slot:market:start:' + who(2), String(JAN2 - WATCH));
+  assert.deepEqual((await m.spin(who(2), at(2), 20000)).body, { ok: false, error: 'changed', now: USUAL, tiers: [] });
+  const r = (await m.spin(who(2), at(2), 2000)).body;
+  assert.deepEqual([r.tier, r.best.amountOff, r.best.expiresAt, r.tiers], [0, 2000, T('2027-01-05T23:59:59+09:00'), []]);
+  assert.deepEqual([...m.redis.data.get(FC)], [['1', '2'], ['2', '5'], ['3', '22']], '1/1 の残りには触らない');
+  assert.equal((await goOne(m, 1)).body.error, 'holding');
+});
+
+test('先着なし: special が無い・日付が 2 か所で違う・形が違う・設定に firstCome が無い → 全員 ¥2,000', async () => {
+  const bare = JSON.parse(JSON.stringify(MARKET.raw));
+  delete bare.firstCome;
+  const cases = [
+    [{ sw: NYSW({ special: undefined }) }], [{ sw: NYSW({ special: '2027-1-1' }) }], [{ sw: NYSW({ special: '2027-01-02' }) }],
+    [{ sw: NYSW({ special: '2027-01-02' }), now: JAN2 + 1000 }], [{ now: JAN2 + 1000 }], [{ config: S.normalizeConfig(bare) }],
+  ];
+  for (const [o] of cases) {
+    const m = ny(o);
+    const g = (await m.state()).body;
+    assert.deepEqual([g.closed, g.now, g.tiers], [false, USUAL, []], JSON.stringify(o.sw));
+    const r = (await m.watchAndSpin(A, null)).body;
+    assert.deepEqual([r.tier, r.best.amountOff, r.tiers], [0, 2000, []]);
+    assert.ok(![...m.redis.data.keys()].some((k) => /:fc/.test(k)), [...m.redis.data.keys()].join());
+    assert.equal(m.stripeApi.requests[0].form['promotion[coupon]'], 'MARKET_SLOT_2000');
+  }
+});
+
+/* ---------- selftest（先着を減らさずに、本番の鍵で発行できるかを試す） ---------- */
+const COUPONS_OF = (st) => st.requests.filter((q) => q.path === '/v1/promotion_codes').map((q) => q.form['promotion[coupon]']).sort();
+const NY_ALL = ['MARKET_SLOT_2000', 'MARKET_SLOT_NY27_10000', 'MARKET_SLOT_NY27_20000', 'MARKET_SLOT_NY27_5000'];
+
+test('selftest: 4 つのクーポンで 120 秒の SLOTTEST- を作ってすぐ無効・返りは ok だけ・残りも回数も変えない・off でも動く', async () => {
+  for (const [sw, now] of [[NYSW({}, { on: false }), T('2026-12-28T12:00:00+09:00')], [NYSW(), NY_NOON]]) {
+    const m = ny({ sw, now });
+    assert.deepEqual(await m.selftest(), { status: 200, body: { ok: true } });
+    assert.deepEqual(COUPONS_OF(m.stripeApi), NY_ALL);
+    assert.deepEqual([m.stripeApi.codes.size, m.stripeApi.activeCodes().length], [4, 0]);
+    const min = { MARKET_SLOT_2000: '10000', MARKET_SLOT_NY27_5000: '10000', MARKET_SLOT_NY27_10000: '30000', MARKET_SLOT_NY27_20000: '30000' };
+    for (const q of m.stripeApi.requests.filter((x) => x.path === '/v1/promotion_codes')) {
+      assert.match(q.form.code, /^SLOTTEST-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$/);
+      assert.ok(!SLOT_RE.test(q.form.code));
+      assert.deepEqual([q.form.expires_at, q.form.max_redemptions, q.form['restrictions[minimum_amount]']],
+        [String(Math.floor(now / 1000) + 120), '1', min[q.form['promotion[coupon]']]]);
+    }
+    assert.deepEqual([...m.redis.data.keys()], ['slot:market:selftest']);
+    assert.equal(m.redis.ttl.get('slot:market:selftest'), 60);
+  }
+});
+
+test('selftest: 60 秒に 1 回だけ（同時に押しても・Stripe は呼ばない）', async () => {
+  const m = ny();
+  const rs = await Promise.all(Array.from({ length: 5 }, () => m.selftest()));
+  assert.equal(rs.filter((r) => r.body.ok).length, 1);
+  assert.equal(m.stripeApi.codes.size, 4);
+  assert.deepEqual(await m.selftest(), { status: 429, body: { ok: false, error: 'too_soon' } });
+  assert.equal(m.stripeApi.codes.size, 4);
+  m.redis.data.delete('slot:market:selftest'); // 60 秒たった
+  assert.equal((await m.selftest()).body.ok, true);
+});
+
+test('selftest: 先着の日が過ぎたら、ふだんのクーポンだけ・渡し終えた等は試さない（使い切ったクーポンで失敗と言わないため）', async () => {
+  const after = ny({ now: JAN2 });
+  assert.equal((await after.selftest()).body.ok, true);
+  assert.deepEqual(COUPONS_OF(after.stripeApi), ['MARKET_SLOT_2000']);
+  const m = ny();
+  seedLeft(m, { 1: '0', 2: '1' });
+  assert.equal((await m.selftest()).body.ok, true);
+  assert.deepEqual(COUPONS_OF(m.stripeApi), ['MARKET_SLOT_2000', 'MARKET_SLOT_NY27_10000', 'MARKET_SLOT_NY27_5000']);
+});
+
+test('selftest: 失敗 → どの等かだけ返す・コードも ID も返さない・作れた分は必ず無効にしようとする', async () => {
+  const run = async (broken) => { // broken(要求) が true なら 500
+    const st = new FakeStripe();
+    const inner = st.fetch;
+    const tried = [];
+    st.fetch = async (url, init) => {
+      const form = Object.fromEntries(new URLSearchParams(init.body || ''));
+      if (form.active === 'false') tried.push(url.split('/').pop());
+      if (broken(url, form)) return { ok: false, status: 500, json: async () => ({ error: { message: 'fake down ' + form.code } }) };
+      return inner(url, init);
+    };
+    const m = ny({ stripeApi: st });
+    const r = await quiet(() => m.selftest());
+    assert.ok(!/promo_|MARKET_SLOT|SLOTTEST|fake down/.test(JSON.stringify(r.body)), JSON.stringify(r.body));
+    assert.deepEqual(tried.sort(), [...st.codes.keys()].sort(), '作れたコードは全部、無効にしようとした');
+    return { r, st };
+  };
+  const one = await run((url, form) => form['promotion[coupon]'] === 'MARKET_SLOT_NY27_10000');
+  assert.deepEqual(one.r, { status: 500, body: { ok: false, error: 'server_error', failed: [2] } });
+  assert.deepEqual([one.st.codes.size, one.st.activeCodes().length], [3, 0]);
+  const off = await run((url, form) => form.active === 'false');
+  assert.deepEqual(off.r.body.failed, [0, 1, 2, 3]);
+  const all = await run(() => true);
+  assert.deepEqual(all.r.body.failed, [0, 1, 2, 3]);
+  // Redis が落ちている
+  const m = ny();
+  m.redis.failNext = 1;
+  assert.equal((await quiet(() => m.selftest())).body.error, 'server_error');
+  assert.equal(m.stripeApi.requests.length, 0);
+});
+
+test('selftest: 年末には無い', async () => {
+  assert.equal((await S.handle(setup().svc, { method: 'POST', body: { action: 'selftest' } })).body.error, 'bad_request');
 });
 
 /* ---------- スイッチ ---------- */
@@ -1120,9 +1541,10 @@ function setupRun(argv, key, opts) {
     seen.push({ method: init.method, path: u.pathname, form });
     if (u.pathname.startsWith('/v1/promotion_codes')) return st.fetch(url, init);
     const reply = (status, obj) => ({ ok: status < 300, status, json: async () => obj });
+    if (u.pathname === '/v1/prices') return reply(200, { data: [{ id: 'price_full', lookup_key: 'xtp3_full', product: 'prod_full', unit_amount: 30000 }] });
     if (init.method === 'POST' && u.pathname === '/v1/coupons') {
       const c = { id: form.id, name: form.name, amount_off: Number(form.amount_off), currency: form.currency, duration: form.duration, valid: true,
-        times_redeemed: 0, applies_to: form['applies_to[products][0]'] ? { products: [form['applies_to[products][0]']] } : undefined };
+        times_redeemed: 0, max_redemptions: Number(form.max_redemptions) || null, redeem_by: Number(form.redeem_by) || null, applies_to: form['applies_to[products][0]'] ? { products: [form['applies_to[products][0]']] } : undefined };
       coupons.set(form.id, c);
       return reply(200, c);
     }
@@ -1134,18 +1556,55 @@ function setupRun(argv, key, opts) {
 }
 const COUPON = { id: 'MARKET_SLOT_2000', amount_off: 2000, currency: 'jpy', duration: 'once', valid: true, times_redeemed: 0 };
 
-test('setup market: 商品の限定なしの ¥2,000 引きを 1 つ作る・2 回目は作らない・Price は探さない', async () => {
+// 本物のファイルどおりの、先着の 3 つ（Stripe から読める形）
+const REDEEM_BY = T('2027-01-05T00:00:00+09:00') / 1000;
+const NY_COUPON = (off, max, products) => ({ id: 'MARKET_SLOT_NY27_' + off, amount_off: off, currency: 'jpy', duration: 'once', valid: true, times_redeemed: 0,
+  max_redemptions: max, redeem_by: REDEEM_BY, applies_to: products ? { products } : undefined });
+const ALL_COUPONS = [COUPON, NY_COUPON(20000, 3, ['prod_full']), NY_COUPON(10000, 5, ['prod_full']), NY_COUPON(5000, 22, null)];
+const having = (...cs) => ({ coupons: cs.map((c) => [c.id, c]) });
+
+test('setup market: ふだんの 1 つ＋先着の 3 つ（上限・期限・フルだけ）を作る・2 回目は作らない', async () => {
   const r = await setupRun(['--campaign', 'market'], 'sk_test_x');
   assert.equal(r.code, 0, r.out);
   const posts = r.seen.filter((q) => q.method === 'POST');
+  const ny = (off, tier, max, more) => ['/v1/coupons', Object.assign({ id: 'MARKET_SLOT_NY27_' + off, name: `クーポンスロット ${tier}等 ¥${off.toLocaleString('ja-JP')}引き`,
+    amount_off: String(off), currency: 'jpy', duration: 'once', max_redemptions: String(max), redeem_by: String(REDEEM_BY),
+    'metadata[campaign]': 'market', 'metadata[tier]': String(tier) }, more)];
   assert.deepEqual(posts.map((q) => [q.path, q.form]), [['/v1/coupons', { id: 'MARKET_SLOT_2000', name: 'クーポンスロット ¥2,000引き',
-    amount_off: '2000', currency: 'jpy', duration: 'once', 'metadata[campaign]': 'market', 'metadata[rank]': '1' }]]);
-  assert.ok(!r.seen.some((q) => q.path === '/v1/prices'));
-  const again = await setupRun(['--campaign', 'market'], 'sk_test_x', { coupons: [['MARKET_SLOT_2000', COUPON]] });
+    amount_off: '2000', currency: 'jpy', duration: 'once', 'metadata[campaign]': 'market', 'metadata[rank]': '1' }],
+  ny(20000, 1, 3, { 'applies_to[products][0]': 'prod_full' }), ny(10000, 2, 5, { 'applies_to[products][0]': 'prod_full' }), ny(5000, 3, 22)]);
+  assert.equal(r.seen.filter((q) => q.path === '/v1/prices').length, 1, 'フルの商品は 1 回だけ探す');
+  const again = await setupRun(['--campaign', 'market'], 'sk_test_x', having(...ALL_COUPONS));
   assert.equal(again.code, 0, again.out);
+  assert.equal((again.out.match(/既にある: /g) || []).length, 4);
   assert.ok(again.seen.every((q) => q.method === 'GET'));
-  const bad = await setupRun(['--campaign', 'market'], 'sk_test_x', { coupons: [['MARKET_SLOT_2000', Object.assign({}, COUPON, { applies_to: { products: ['prod_x'] } })]] });
-  assert.equal(bad.code, 1);
+  // --product はフルの商品の指定。ふだんの ¥2,000 には付けない
+  const given = await setupRun(['--campaign', 'market', '--product', 'prod_given'], 'sk_test_x');
+  assert.deepEqual(given.seen.filter((q) => q.method === 'POST').map((q) => q.form['applies_to[products][0]']), [undefined, 'prod_given', 'prod_given', undefined]);
+  assert.ok(!given.seen.some((q) => q.path === '/v1/prices'));
+});
+
+test('setup market: 既にあるクーポンの上限・期限・商品の限定・額が違えば 1 で終わる（直さない）', async () => {
+  const [usual, c1, c2, c3] = ALL_COUPONS;
+  const w = (c, patch) => Object.assign({}, c, patch);
+  const cases = {
+    'ふだんに限定': [w(usual, { applies_to: { products: ['prod_x'] } }), c1, c2, c3],
+    'ふだんに上限': [w(usual, { max_redemptions: 5 }), c1, c2, c3],
+    'ふだんに期限': [w(usual, { redeem_by: REDEEM_BY }), c1, c2, c3],
+    '1等の上限が 4': [usual, w(c1, { max_redemptions: 4 }), c2, c3],
+    '1等の上限なし': [usual, w(c1, { max_redemptions: null }), c2, c3],
+    '2等の期限が 1 日あと': [usual, c1, w(c2, { redeem_by: REDEEM_BY + 86400 }), c3],
+    '2等の期限なし': [usual, c1, w(c2, { redeem_by: null }), c3],
+    '1等が別の商品': [usual, w(c1, { applies_to: { products: ['prod_base'] } }), c2, c3],
+    '1等に限定なし': [usual, w(c1, { applies_to: undefined }), c2, c3],
+    '3等に限定': [usual, c1, c2, w(c3, { applies_to: { products: ['prod_full'] } })],
+    '3等の額': [usual, c1, c2, w(c3, { amount_off: 2000 })],
+  };
+  for (const [name, list] of Object.entries(cases)) {
+    const r = await setupRun(['--campaign', 'market'], 'sk_test_x', having(...list));
+    assert.equal(r.code, 1, name + '\n' + r.out);
+    assert.ok(r.seen.every((q) => q.method === 'GET'), name);
+  }
 });
 
 test('setup: --dry-run は読むだけ・本番キーは --live が無いと拒否・鍵は出さない', async () => {
@@ -1153,6 +1612,7 @@ test('setup: --dry-run は読むだけ・本番キーは --live が無いと拒�
   assert.equal(dry.code, 0);
   assert.ok(dry.seen.length > 0 && dry.seen.every((q) => q.method === 'GET'));
   assert.match(dry.out, /作る予定: MARKET_SLOT_2000/);
+  assert.equal((dry.out.match(/作る予定: /g) || []).length, 4);
   assert.ok(!dry.out.includes('SECRETVALUE'));
   const live = await setupRun(['--campaign', 'market'], 'rk_live_x');
   assert.deepEqual([live.code, live.seen.length], [2, 0]);
@@ -1178,8 +1638,99 @@ test('setup --e2e-code: テストモードにだけ SLOT- のコードを 1 つ�
   assert.equal((await setupRun(['--e2e-code'], 'sk_test_x')).code, 1, 'クーポンが無ければ作らずに知らせる');
 });
 
+test('setup --e2e-code --tier: 1等〜3等のコード（クーポンと最低金額が等のとおり）・おかしな等や --e2e-code なしは断る', async () => {
+  for (const [tier, coupon, min] of [['1', 'MARKET_SLOT_NY27_20000', '30000'], ['2', 'MARKET_SLOT_NY27_10000', '30000'], ['3', 'MARKET_SLOT_NY27_5000', '10000']]) {
+    const r = await setupRun(['--e2e-code', '--tier', tier], 'sk_test_x', having(...ALL_COUPONS));
+    assert.equal(r.code, 0, r.out);
+    const p = r.seen.filter((q) => q.method === 'POST');
+    assert.deepEqual(p.map((q) => [q.path, q.form['promotion[coupon]'], q.form['restrictions[minimum_amount]'], q.form.max_redemptions, q.form['metadata[tier]']]),
+      [['/v1/promotion_codes', coupon, min, '1', tier]]);
+    assert.match(p[0].form.code, SLOT_RE);
+  }
+  for (const argv of [['--e2e-code', '--tier', '0'], ['--e2e-code', '--tier', '4'], ['--e2e-code', '--tier', 'x'], ['--e2e-code', '--tier'], ['--campaign', 'market', '--tier', '1']]) {
+    const r = await setupRun(argv, 'sk_test_x', having(...ALL_COUPONS));
+    assert.deepEqual([r.code, r.seen.length], [2, 0], argv.join(' '));
+  }
+  assert.equal((await setupRun(['--e2e-code', '--tier', '1', '--live'], 'sk_live_x', having(...ALL_COUPONS))).code, 2);
+});
+
+/* ---------- scripts/slot/probe.js（夜の見張り） ---------- */
+const GOOD_SWITCH = { on: true, slot: { on: true } };
+const GOOD_STATE = { ok: true, closed: false, now: { tier: 2, amountOff: 10000, only: 'xtp3_full', ipHeld: false },
+  tiers: [{ tier: 1, amountOff: 20000, total: 3, left: 0 }, { tier: 2, amountOff: 10000, total: 5, left: 4 }, { tier: 3, amountOff: 5000, total: 22, left: 22 }] };
+/** selftest は返りの並び（最後の物をくり返す） */
+async function probe(argv, o) {
+  const { run } = require('../../scripts/slot/probe.js');
+  const r = Object.assign({ sw: GOOD_SWITCH, state: GOOD_STATE, selftest: [{ ok: true }] }, o);
+  const seen = [], lines = [], slept = [];
+  let n = 0;
+  const reply = (v) => {
+    if (v === 'down') throw new Error('network down');
+    return { ok: !(v && v.ok === false), status: v && v.ok === false ? 500 : 200, json: async () => { if (v === 'html') throw new Error('not json'); return v; } };
+  };
+  const fetchImpl = async (url, init) => {
+    const u = new URL(url);
+    seen.push({ method: (init && init.method) || 'GET', url: u, body: init && init.body ? JSON.parse(init.body) : null });
+    if (u.pathname === '/assets/market-campaign.json') return reply(r.sw);
+    if (u.pathname === '/api/slot' && (!init || init.method !== 'POST')) return reply(r.state);
+    return reply(r.selftest[Math.min(n++, r.selftest.length - 1)]);
+  };
+  const code = await run({ argv, fetchImpl, log: (s) => lines.push(s), sleep: async (ms) => { slept.push(ms); } });
+  return { code, seen, out: lines.join('\n'), slept };
+}
+
+test('probe: スイッチ・GET・selftest の 3 つが良ければ 0・回す／start は送らない・既定は本番', async () => {
+  const r = await probe([]);
+  assert.equal(r.code, 0, r.out);
+  assert.equal((r.out.match(/OK/g) || []).length >= 3, true, r.out);
+  assert.ok(r.seen.every((q) => q.url.origin === 'https://market.youpapatools.com'));
+  assert.deepEqual(r.seen.filter((q) => q.method === 'POST').map((q) => q.body), [{ campaign: 'market', action: 'selftest' }]);
+  const g = r.seen.find((q) => q.url.pathname === '/api/slot' && q.method === 'GET');
+  assert.equal(g.url.searchParams.get('campaign'), 'market');
+  assert.ok(S.isValidPlayer(g.url.searchParams.get('player')));
+  assert.equal((await probe(['--base', 'http://127.0.0.1:5610/'])).seen[0].url.origin, 'http://127.0.0.1:5610');
+});
+
+test('probe: 1 つでもおかしければ 1・何がおかしいかを書く・残りの確かめも続ける', async () => {
+  const st = (patch) => ({ state: Object.assign({}, GOOD_STATE, patch) });
+  const cases = [
+    ['一番上が off', { sw: { on: false, slot: { on: true } } }, /NG.*スイッチ/], ['slot が off', { sw: { on: true, slot: { on: false } } }, /NG.*スイッチ/],
+    ['スイッチが読めない', { sw: 'down' }, /NG.*スイッチ/], ['スイッチが JSON でない', { sw: 'html' }, /NG.*スイッチ/],
+    ['closed', st({ closed: true }), /NG.*GET/], ['先着が無い', st({ tiers: [] }), /NG.*GET/], ['先着が 2 段', st({ tiers: GOOD_STATE.tiers.slice(1) }), /NG.*GET/],
+    ['残りがおかしい', st({ tiers: GOOD_STATE.tiers.map((x) => Object.assign({}, x, { left: x.total + 1 })) }), /NG.*GET/],
+    ['now が無い', st({ now: undefined }), /NG.*GET/], ['API が 500', { state: { ok: false, error: 'server_error' } }, /NG.*GET.*server_error/], ['API に届かない', { state: 'down' }, /NG.*GET/],
+    ['発行できない', { selftest: [{ ok: false, error: 'server_error', failed: [1, 0] }] }, /NG.*selftest.*1等.*ふだん/],
+  ];
+  for (const [name, o, re] of cases) {
+    const r = await probe([], o);
+    assert.equal(r.code, 1, name + '\n' + r.out);
+    assert.match(r.out, re, name);
+    assert.equal((r.out.match(/^\S+ NG /gm) || []).length, 1, name + '\n' + r.out);
+    assert.ok(r.seen.some((q) => q.method === 'POST'), name);
+  }
+});
+
+test('probe: selftest が 60 秒の印に当たった・1 回こけたときは 61 秒待ってやり直す（3 回まで）', async () => {
+  const soon = { ok: false, error: 'too_soon' };
+  const r = await probe([], { selftest: [soon, { ok: false, error: 'server_error', failed: [3] }, { ok: true }] });
+  assert.deepEqual([r.code, r.slept], [0, [61000, 61000]], r.out);
+  const ng = await probe([], { selftest: [soon] });
+  assert.deepEqual([ng.code, ng.slept.length], [1, 2], ng.out);
+});
+
+test('probe --selftest: 始める前（スイッチ off）に、発行だけ試す・知らない指定は 2', async () => {
+  const r = await probe(['--selftest'], { sw: { on: false, slot: { on: true } }, state: 'down' });
+  assert.deepEqual([r.code, r.seen.length, r.seen[0].method], [0, 1, 'POST'], r.out);
+  for (const argv of [['--nope'], ['--base'], ['--base', 'market'], ['--base', 'ftp://x']]) {
+    const bad = await probe(argv);
+    assert.deepEqual([bad.code, bad.seen.length], [2, 0], argv.join(' '));
+  }
+});
+
 /*
 Version History
+- ver1.3 (2026-12-25): スロット B を毎日回せる形に・先着の日（順番・同時・失敗の戻し・回線・expect・境目・special）・selftest・
+  stripe-setup.js の上限／期限／--tier・probe.js のテストを追加（年末の 45 件は変えていない）
 - ver1.2 (2026-12-24): スロット B（market）: 設定・スイッチ・start／spin／使ったかの確かめ・失敗・年末と混ざらないこと・入口の campaign・
   stripe-setup.js の market と --e2e-code のテストを追加（年末の 45 件は変えていない）
 - ver1.1 (2026-12-12): 12/14 までの延長・1 位 33.33%・在庫 10／9（stock:2）・通算 6 回目は 1 位・期限切れのコードは持っていない扱いのテストを追加。

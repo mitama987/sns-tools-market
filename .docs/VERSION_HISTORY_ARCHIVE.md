@@ -1,5 +1,12 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-25 クーポンスロットを毎日回せるように・1/1 だけ先着（API・Stripe の道具・見張り）（branch: `feature/slot-daily-kakuhen`・main に入れていない）
+- 計画は 10_ClaudeCompany `.docs/market-slot-kakuhen-plan.md` の K2。画面（K3）はまだ。スイッチは off のまま・年末スロットの動きは変えない
+- `api/_lib/slot.js` ver1.3: 持っていても 1 日 1 回（`holding` は、持っている額の方が大きいときだけ）・先着の日だけ回した順に 1等 3 名 → 2等 5 名 → 3等 22 名 → ¥2,000（乱数は使わない）・1 回線 1 枚・`expect` と違えば `changed`・返りに `now`／`tiers`／額・`selftest`
+- `slot/config/market.json` に `firstCome`・`assets/market-campaign.json` の `slot` に `special` と `xtp3_full`・`api/slot.js` は頭のコメントだけ
+- `scripts/slot/stripe-setup.js` ver1.2: 先着のクーポン 3 つ（上限・期限・フルだけ）と `--tier`・新 `scripts/slot/probe.js`（夜の見張り）
+- テスト: `slot.test.js` 100 件（年末 45 はそのまま）・`lua_check.py` 69 項目
+
 ## 2026-12-25 プライバシーポリシーに公式LINE の 1 行（branch: `feature/privacy-line`・ゆうさん 12/24 OK）
 - `privacy/index.html` ver1.3: 公式LINE で記録する物（表示名・プロフィール画像・友だち追加の日時・メニューの操作）。受け口は 13_xtools-docs-auth の functions-line
 
