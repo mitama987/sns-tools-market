@@ -1,5 +1,5 @@
 {
   "on": false,
   "bulk": { "on": true, "start": "2027-01-01T00:00:00+09:00", "end": "2027-01-28T23:59:59+09:00" },
-  "slot": { "on": true, "start": "2027-01-01T00:00:00+09:00", "end": null, "skus": ["xtp3_base", "spike_base", "xtp3_full"], "special": "2027-01-01" }
+  "slot": { "on": true, "start": "2027-01-01T00:00:00+09:00", "end": null, "skus": ["xtp3_base", "spike_base", "xtp3_full"], "special": "2027-01-01", "lottery": true }
 }

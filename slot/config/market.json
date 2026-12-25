@@ -3,7 +3,7 @@
   "title": "クーポンスロット",
   "switch": "slot",
   "dailySpins": 1,
-  "ipDailySpins": 5,
+  "ipDailySpins": 3,
   "videoSec": 30,
   "codePrefix": "SLOT",
   "codeLength": 8,
@@ -12,13 +12,13 @@
   "prizes": [
     { "rank": 1, "prob": 1, "stock": null, "amountOff": 2000, "coupon": "MARKET_SLOT_2000", "name": "クーポンスロット ¥2,000引き" }
   ],
-  "firstCome": {
-    "day": "2027-01-01",
-    "redeemBy": "2027-01-05T00:00:00+09:00",
+  "lottery": {
+    "from": "2027-01-01", "to": "2027-01-31", "boostDay": "2027-01-01",
+    "redeemBy": "2027-02-04T00:00:00+09:00",
     "prizes": [
-      { "tier": 1, "stock": 3, "amountOff": 20000, "minAmount": 30000, "only": "xtp3_full", "coupon": "MARKET_SLOT_NY27_20000", "name": "クーポンスロット 1等 ¥20,000引き" },
-      { "tier": 2, "stock": 5, "amountOff": 10000, "minAmount": 30000, "only": "xtp3_full", "coupon": "MARKET_SLOT_NY27_10000", "name": "クーポンスロット 2等 ¥10,000引き" },
-      { "tier": 3, "stock": 22, "amountOff": 5000, "minAmount": 10000, "only": null, "coupon": "MARKET_SLOT_NY27_5000", "name": "クーポンスロット 3等 ¥5,000引き" }
+      { "tier": 1, "prob": "1/100", "boost": "1/10", "stock": 3, "amountOff": 20000, "minAmount": 30000, "only": "xtp3_full", "coupon": "MARKET_SLOT_NY27_20000", "name": "クーポンスロット 1等 ¥20,000引き" },
+      { "tier": 2, "prob": "1/30", "boost": "1/5", "stock": 5, "amountOff": 10000, "minAmount": 30000, "only": "xtp3_full", "coupon": "MARKET_SLOT_NY27_10000", "name": "クーポンスロット 2等 ¥10,000引き" },
+      { "tier": 3, "prob": "1/10", "boost": "1/3", "stock": 30, "amountOff": 5000, "minAmount": 10000, "only": null, "coupon": "MARKET_SLOT_NY27_5000", "name": "クーポンスロット 3等 ¥5,000引き" }
     ]
   }
 }
