@@ -318,6 +318,7 @@ function TopNav() {
   const [, redraw] = React.useState(0);
   React.useEffect(() => (MC ? MC.onChange(() => redraw((n) => n + 1)) : undefined), []);
   const slot = campaignReady && MC.slotOpen(), bulk = campaignReady && MC.bulkOpen();
+  const ny = slot && MC.kakuhen();   // 1/1 の先着が残っている間だけ（残りは API の本物の数・読めなければふだんのまま）
   const onSearch = (e) => {
     e.preventDefault();
     const s = q.trim().toLowerCase();
@@ -329,7 +330,7 @@ function TopNav() {
     document.getElementById('products').scrollIntoView({ behavior: 'smooth' });
   };
   const sub = [
-    ...(slot ? [{ l: 'クーポンスロット', href: B('/slot/'), hot: true, tag: bulk ? 'お年玉' : '' }] : []),
+    ...(slot ? [{ l: ny ? `クーポンスロット（${ny.day} 先着 ${ny.total} 名）` : 'クーポンスロット', href: B('/slot/'), hot: true, tag: ny ? '確変中' : bulk ? 'お年玉' : '' }] : []),
     { l: 'X', href: '#shelf-x' },
     { l: 'Threads・Bluesky・Yay!', href: '#shelf-text' },
     { l: 'Facebook・Instagram', href: '#shelf-meta' },
@@ -394,7 +395,7 @@ function TopNav() {
             すべてのツール
           </a>
           {sub.map((s) => (
-            <a key={s.l} href={s.href} className={"px-3 py-1.5 rounded border border-transparent hover:border-white/60 transition-colors " + (s.hot ? 'text-[#E8A87C] font-medium' : '')}>{s.tag ? <span className="inline-block mr-1.5 px-1.5 rounded-sm bg-[#FBEDD9] text-[#A8432F] text-[11px] font-bold leading-[18px] align-[1px]">{s.tag}</span> : null}{s.l}</a>
+            <a key={s.href} href={s.href} className={"px-3 py-1.5 rounded border border-transparent hover:border-white/60 transition-colors " + (s.hot ? 'text-[#E8A87C] font-medium' : '')}>{s.tag ? <span className="inline-block mr-1.5 px-1.5 rounded-sm bg-[#FBEDD9] text-[#A8432F] text-[11px] font-bold leading-[18px] align-[1px]">{s.tag}</span> : null}{s.l}</a>
           ))}
           <span className="flex-1"></span>
           <a href={NOTE} target="_blank" rel="noopener" className="px-3 py-1.5 rounded border border-transparent hover:border-white/60 transition-colors hidden lg:block">開発者の note</a>
@@ -957,6 +958,7 @@ else start(false);
 
 /*
 Version History
+- ver3.15 (2026-12-25): 1/1 の先着（クーポンスロット）が残っている間だけ、下の帯の札が「確変中」・「（1/1 先着 30 名）」（MC.kakuhen()）。ほかの日は変更なし
 - ver3.14 (2026-12-24): 段の値引きの 1 行に「お年玉値引き」とポチ袋・下の帯の「クーポンスロット」に「お年玉」の札（どちらも段の期間だけ。別の名前で値引きをするときは「お年玉」で検索して外す）
 - ver3.13 (2026-12-24): 下の帯に「クーポンスロット」・そのすぐ下に段の値引きの 1 行（どちらも assets/market-campaign.json の期間だけ・ふだんは出ない）。「/#products」などへ直に来たとき、その場所まで動く（描くのが後なので、一番上に残っていた）
 - ver3.12 (2026-12-23): 7 つ足して 16 個に（Spike・Affilia・X運用かんたん診断・Irodori（Instagram の準備中の枠と入れ替え）・メルカリ再出品・シフト表作成・AIショート動画スキル）。棚「メルカリ・シフト表・動画」を新設・一覧のマスは 8 個 × 2 段・kind に gift（無料で使える物）・期限つきの札と行（until）・件数を 販売中／無料／準備中 に分けた・「SNS 運用ツール 9 種」の言い方と FAQ を直した（ゆうさん）。Irodori は準備中のまま、画面のスクショと「先行登録する」を付けた（ゆうさん「中身のスクショとかもありつつ、Waiting list いれておいて」）

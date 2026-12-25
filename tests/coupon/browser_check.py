@@ -5,6 +5,7 @@
     … --part 390        1 つだけ回す（同時に走らせると速い）。付けなければ全部
 部品:
     360／390／1280  スイッチ off・on・期間の外・設定が読めない・クーポンを持っている × 3 ページ: 文・リンク・はみ出し・1〜2 文字だけの行・コンソール
+    ny360／ny390／ny1280  1/1: 1等・2等・3等・ふだんを持つ人の /xtp3/・/spike/（決済で入る値引きと同じか）・段が終わったあと・トップの「確変中」
     moves           /slot/ →「ツールを見る」で棚まで動く・トップの #・(i)・計測・段だけ／スロットだけ・開いている間に終わる・使ったあと
     shift           設定が遅れて届いても、画面がずれない（layout-shift を数える）
 文の正本は 10_ClaudeCompany .docs/market-coupon-plan.md の 4-1〜4-3。期限は設定の end から作る（ここにも日付を書かない）。
@@ -29,7 +30,7 @@ S = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(S)
 need, flat, server, dev = S.need, S.flat, S.server, S.dev
 
-PARTS = ["360", "390", "1280", "moves", "shift"]
+PARTS = ["360", "390", "1280", "ny360", "ny390", "ny1280", "moves", "shift"]
 PAGES = {"top": "/", "xtp3": "/xtp3/", "spike": "/spike/"}
 CDN = ("https://unpkg.com/", "https://cdn.tailwindcss.com/")
 JST = timezone(timedelta(hours=9))
@@ -150,6 +151,126 @@ def held_until() -> float:
 def alive(route) -> None:
     """GET /api/slot: 持っているコードは生きている"""
     route.fulfill(json={"ok": True, "closed": False, "left": 0, "best": {"rank": 1, "code": CODE, "expiresAt": held_until()}, "gone": None, "nextAt": 0, "amountOff": 2000, "minAmount": 10000, "videoSec": 30})
+
+
+# ── 1/1（先着の日）。決済で入る値引きの表（計画 market-slot-kakuhen-plan.md 4-3）と、画面の額が同じかを見る ──
+LIST = {"xtp3_base": 10000, "spike_base": 10000, "xtp3_full": 30000, "xtp3_full_buzz": 40000}
+BULK = {"xtp3_full": 5000, "xtp3_full_buzz": 10000}
+OFF = {0: 2000, 1: 20000, 2: 10000, 3: 5000}
+NY_UNTIL = datetime(2027, 1, 4, 23, 59, 59, tzinfo=JST).timestamp() * 1000
+
+
+def pays(sku: str, tier: int | None, bulk: bool = True) -> tuple[int, bool]:
+    """決済での値段と、クーポンの方が入るか（段とクーポンの大きい方・同額は段・1等と 2等はフルだけ）"""
+    b = BULK.get(sku, 0) if bulk else 0
+    s = 0 if tier is None or (tier in (1, 2) and sku != "xtp3_full") else OFF[tier]
+    return LIST[sku] - max(b, s), s > b
+
+
+def yen(n: int) -> str:
+    return f"¥{n:,}"
+
+
+def alive_ny(tier: int):
+    best = {"rank": 1, "code": CODE, "expiresAt": NY_UNTIL, "amountOff": OFF[tier], "tier": tier, "only": "xtp3_full" if tier in (1, 2) else None}
+    return lambda r: r.fulfill(json={"ok": True, "closed": False, "left": 0, "best": best, "gone": None, "nextAt": 0, "amountOff": 2000, "minAmount": 10000, "videoSec": 30, "tiers": []})
+
+
+def ny_xtp3(page, L: str, tier: int | None, bulk: bool = True, until: str = "1/4 23:59", day: str = "1/4") -> None:
+    cards = page.locator("#plans .plan")
+    base, full = (flat(cards.nth(i).inner_text()) for i in (1, 2))
+    price, won = pays("xtp3_base", tier, bulk)
+    line = flat(f"クーポンスロットの {yen(LIST['xtp3_base'] - price)} 引きが入ります（{until} まで） 別のコードを使う")
+    need((line in base) == won and ("引きが入ります" in base) == won and (flat(T_GET) in base) == (tier is None), f"{L}: ベースの下 {base[-60:]}")
+    price, won = pays("xtp3_full", tier, bulk)
+    name = f"クーポンスロット {tier}等の" if tier else "クーポンスロットの"
+    line = flat(f"{name} {yen(LIST['xtp3_full'] - price)} 引きが入ります → {yen(price)}（{until} まで）")
+    need((line in full) == won and ("引きが入ります" in full) == won, f"{L}: フルのボタンの下 {full[-90:]}")
+    cta = flat(page.locator(".final a", has_text="フル装備で買う").inner_text())
+    if not bulk:
+        need(cta == flat("フル装備で買う ¥30,000"), f"{L}: 最後の CTA {cta}")
+        return
+    need(cta == flat(f"フル装備で買う ¥30,000（{day if won else '1/28'} まで {yen(price)}）"), f"{L}: 最後の CTA {cta}")
+    pack = flat(cards.nth(3).inner_text())
+    both, _ = pays("xtp3_full_buzz", tier)
+    need(flat(f"フル（いま {yen(price)}）に ＋{yen(both - price)} で、バズ追撃パックが付きます") in pack and flat("引き → ¥30,000") in pack, f"{L}: セットの文の額")
+    note = flat(f"お持ちのクーポン（{tier}等）は、フル買切り用です。セットには入りません")
+    need((note in pack) == (tier in (1, 2)) and ("お持ちのクーポン" in pack) == (tier in (1, 2)), f"{L}: セットの下の 1 行")
+
+
+def ny_spike(page, L: str, tier: int | None) -> None:
+    t = flat(page.inner_text(".hero"))
+    price, won = pays("spike_base", tier)
+    need((flat(f"クーポンスロットの {yen(10000 - price)} 引きが入ります（1/4 23:59 まで）") in t) == won and ("引きが入ります" in t) == won and (flat(T_GET) in t) == (tier is None), f"{L}: 主のボタンの下")
+
+
+def level(page, L: str) -> None:
+    for w in (1280, 1000):
+        page.set_viewport_size({"width": w, "height": 860})
+        ys = page.evaluate("[...document.querySelectorAll('#plans .plan:not(.plan-set) > .btn')].map((b) => Math.round(b.getBoundingClientRect().bottom))")
+        need(len(ys) == 3 and max(ys) - min(ys) <= 2, f"{L}: 3 枚のボタンの高さがそろう（{w}） {ys}")
+    page.set_viewport_size({"width": 1280, "height": 860})
+
+
+def part_ny(kit: Kit, w: int) -> None:
+    with server("ny") as url:
+        for tier in (None, 0, 1, 2, 3):
+            for name, seen in (("xtp3", ny_xtp3), ("spike", ny_spike)):
+                L = f"1/1 {w} {name} {'なし' if tier is None else '¥2,000' if tier == 0 else str(tier) + '等'}"
+                page = kit.open(w, url, PAGES[name], reduced_motion="reduce")
+                if tier is not None:
+                    page.route("**/api/slot?*", alive_ny(tier))
+                    hold(page, NY_UNTIL)          # 額を覚えていない古い記録 → API の返りで直る
+                    page.reload(wait_until="domcontentloaded")
+                    kit.settle(page)
+                    need(page.evaluate("MarketCoupon.get().amountOff") == OFF[tier], f"{L}: 額を API から覚え直す")
+                    need(all(bool(x["slot"]) != bool(x["promo"]) for x in page.evaluate(LINKS)), f"{L}: 購入リンクに slot=（コード欄の道には付けない）")
+                seen(page, L, tier)
+                check(page, L)
+                if name == "xtp3" and w == 1280:
+                    level(page, L)
+                spot(kit, page, name, f"ny{w}_{name}_{'none' if tier is None else tier}")
+                page.context.close()
+        # トップ: 先着が残る間だけ「確変中」
+        def nav(page) -> str:
+            return flat(page.locator("header a", has_text="クーポンスロット").inner_text())
+        page = kit.open(w, url, "/")
+        got: list[str] = []
+        page.on("request", lambda r: got.append(r.url) if "/api/slot" in r.url else None)
+        page.reload(wait_until="domcontentloaded")
+        kit.settle(page)
+        need(nav(page) == flat("確変中 クーポンスロット（1/1 先着 30 名）") and len(got) == 1, f"1/1 {w} トップ: 下の帯 {nav(page)}（読むのは {len(got)} 回）")
+        check(page, f"1/1 {w} トップ")
+        spot(kit, page, "top", f"ny{w}_top")
+        dev(url, "fc?left=0,0,0")
+        page.reload(wait_until="domcontentloaded")
+        kit.settle(page)
+        need(nav(page) == "お年玉クーポンスロット", f"1/1 {w} トップ: 先着が終わったら「お年玉」に戻る {nav(page)}")
+        dev(url, "fc?left=0,0,1")
+        page.route("**/api/slot?*", lambda r: r.fulfill(status=500, json={"ok": False, "error": "server_error"}))
+        page.reload(wait_until="domcontentloaded")
+        kit.settle(page)
+        need(nav(page) == "お年玉クーポンスロット", f"1/1 {w} トップ: 残りが読めなければ出さない")
+        page.unroute("**/api/slot?*")
+        dev(url, "skip?ms=86400000")
+        got.clear()
+        page.reload(wait_until="domcontentloaded")
+        kit.settle(page)
+        need(nav(page) == "お年玉クーポンスロット" and not got, f"1/2 {w} トップ: ふだんのまま・読まない")
+        page.context.close()
+        # 段の期間のあと（2/1）: フルにも、ふだんのクーポンが入る
+        dev(url, "skip?ms=2592000000")
+        until = datetime(2027, 2, 3, 23, 59, 59, tzinfo=JST).timestamp() * 1000
+        page = kit.open(w, url, "/xtp3/", reduced_motion="reduce")
+        page.route("**/api/slot?*", lambda r: r.fulfill(json={"ok": False, "error": "server_error"}))   # 聞けなければ、覚えている物のまま
+        hold(page, until)
+        page.reload(wait_until="domcontentloaded")
+        kit.settle(page)
+        ny_xtp3(page, f"2/1 {w} xtp3 ¥2,000", 0, bulk=False, until="2/3 23:59")
+        check(page, f"2/1 {w} xtp3 ¥2,000")
+        if w == 1280:
+            level(page, "2/1 xtp3 ¥2,000")
+        page.context.close()
 
 
 def body(page) -> str:
@@ -380,6 +501,26 @@ def part_moves(kit: Kit) -> None:
         need("引きが入ります" not in body(page) and not any(x["slot"] for x in page.evaluate(LINKS)), "使ったあと: 行も slot= も消える")
         page.context.close()
 
+        # 開いている間に始まる（12/31 の夜から開いたまま）
+        with server("pre") as pre:
+            st = datetime.fromisoformat(switch(pre)["slot"]["start"]).timestamp()
+            for name in ("top", "spike"):
+                page = kit.page(1280, pre, video="")
+                for c in CDN:
+                    page.route(c + "**", cdn)
+                page.clock.install(time=st - 60)
+                page.goto(pre + PAGES[name], wait_until="domcontentloaded")
+                if name == "top":
+                    page.wait_for_selector("#tools li", timeout=60000)
+                page.evaluate("window.MarketCoupon.ready")
+                page.wait_for_timeout(300)
+                need("クーポンスロット" not in body(page) and "お年玉" not in body(page), f"始まる前: {name} は今のまま")
+                page.clock.run_for(70000)
+                page.wait_for_timeout(200)
+                need("クーポンスロット" in body(page), f"開いている間に始まった: {name} に出る")
+                S.clean(page, f"開いている間に始まった {name}")
+                page.context.close()
+
         # 開いている間に期間が終わる
         for name in ("top", "xtp3"):
             page = kit.page(1280, url, video="")
@@ -448,6 +589,8 @@ def main() -> int:
         for part in [a.part] if a.part else PARTS:
             if part.isdigit():
                 part_width(kit, int(part))
+            elif part[:2] == "ny":
+                part_ny(kit, int(part[2:]))
             else:
                 globals()["part_" + part](kit)
         kit.browser.close()
@@ -460,4 +603,5 @@ if __name__ == "__main__":
     raise SystemExit(main())
 
 # Version History
+# - ver1.1 (2026-12-25): 1/1 の先着（ny360／ny390／ny1280: 決済の表と画面の額が同じか・トップの「確変中」）・開いている間に始まる
 # - ver1.0 (2026-12-24): 新規（トップ・/xtp3/・/spike/ のクーポンの表示）

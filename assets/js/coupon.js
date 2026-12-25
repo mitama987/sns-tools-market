@@ -1,20 +1,22 @@
-// マーケットのクーポン（計画: 10_ClaudeCompany .docs/market-coupon-plan.md）。2 つのことをする（2026-12-24 ver1.1）
+// マーケットのクーポン（計画: 10_ClaudeCompany .docs/market-coupon-plan.md・毎日／1/1 の先着は market-slot-kakuhen-plan.md）。2 つのことをする
 //   A. クーポンスロット（campaign=market）のクーポンを覚えて、購入ボタン（/api/buy/）に slot=<コード> を付ける（下の 1〜4）
 //   B. 販売ページとトップの、キャンペーンの表示を出し入れする（下の 5〜7）
 //
 // 1) スイッチ: assets/market-campaign.json を読む（入・切と期間だけ。止めるのも始めるのもこの 1 ファイル）
-// 2) クーポン: スロットのページ（/slot/）が save() で覚えさせる。保存キー mkt_slot（{code, expiresAt}）・player は mkt_slot_player
+// 2) クーポン: スロットのページ（/slot/）が save() で覚えさせる。保存キー mkt_slot（{code, expiresAt, amountOff, tier, only}）・player は mkt_slot_player
+//    amountOff＝額・tier＝先着の等（0＝ふだん）・only＝使える商品が 1 つに決まっているときの sku（無ければ null）。額の無い古い記録は、ふだんの額
 //    期限切れ・使用済みは「持っていない」。使ったかは、持っている人が開いたときだけ GET /api/slot で確かめる（読めなければ生きている扱い）
 // 3) 購入ボタン: 持っていて、一番上の on が true なら slot=<コード> を付ける。やり方は ref.js の decorate と同じ
 //    （読み込み時＋押す直前。React で後から描くボタンにも効く）。付けない・外すのは: 期限切れ／使用済み／off／promo=1（コード欄を使う道）
 //    どの商品で値引きになるかは決済のサーバー（12_stripe-webhook の /api/buy）が定価で決める。ここでは商品を見分けない
 //    （¥10,000 未満や、段の値引きの方が大きいときは、サーバーが使わずに残す）
-// 4) 表示用: MarketCoupon.shows(sku)＝「¥2,000 引きが入ります」を出すボタンか（market-campaign.json の slot.skus）
+// 4) 表示用: MarketCoupon.shows(sku)＝クーポンスロットの行を出すボタンか（market-campaign.json の slot.skus）
 //
 // 5) 表示: HTML に hidden で書いておいた物を、条件が合ったときだけ出す。off・期間の外・設定が読めないときは何もしない＝今の画面のまま
 //      data-mc-show="bulk"              段の値引き（¥30,000 以上／¥40,000 以上）の期間だけ。セットの棚出しもこれ
 //      data-mc-show="slot-get:<sku>"    スロットを回せる期間で、クーポンを持っていない人（→ /slot/）
-//      data-mc-show="slot-in:<sku>"     クーポンを持っている人（「¥2,000 引きが入ります」）
+//      data-mc-show="slot-in:<sku>"     その商品で、持っているクーポンが本当に入る人だけ（使える商品で、段の値引きより大きい。同額は段＝決済のサーバーと同じ決め方）
+//      data-mc-show="slot-other:<sku>"  別の商品だけのクーポン（1等・2等）を持っている人
 //      data-mc="<名前>"                 文字を入れる所。名前は下の text()（日付は market-campaign.json の end から・額は LIST と TIERS から作る）
 //      data-mc-info（button）           (i)。aria-controls の id を開け閉めする
 // 6) 額: 下の LIST・TIERS・SLOT_OFF だけ直せば、全部のページの文が変わる。値引きを決めるのは決済のサーバー（12_stripe-webhook の billing/campaign.js）
@@ -22,7 +24,9 @@
 // 7) ずれ: 設定を読み終わるまで（長くて 1 秒）<html class="mc-wait"> を付け、ページの CSS が [data-mc-hold] を隠す（script に data-hold を書いたページだけ）。
 //      1 秒を過ぎて届いたときは、もう見えている所には足さない（読んでいる途中で画面が動かないように）
 //
-// 使う側: window.MarketCoupon ＝ { ready, campaign(), isOn(), slotOpen(), bulkOpen(), shows(sku), text(name), onChange(fn), get(), save(best), clear(), player(), refresh() }
+// 8) 1/1 の先着（slot.special の日）: kakuhen()＝{day, total, left}（先着が残っている間だけ。残りは API の本物の数・読めなければ null）。呼ばれたページだけ 1 回読む
+//
+// 使う側: window.MarketCoupon ＝ { ready, campaign(), isOn(), slotOpen(), bulkOpen(), kakuhen(), shows(sku), text(name), onChange(fn), get(), save(best), clear(), player(), refresh() }
 // 計測も通信の失敗も、本体の邪魔をしない（例外は握りつぶす）
 (function () {
   var BUY = '/api/buy/';
@@ -37,7 +41,7 @@
   // ── 額（ここだけ直す。12_stripe-webhook の billing/campaign.js・products/*.js とそろえる） ──
   var LIST = { xtp3_base: 10000, xtp3_full: 30000, xtp3_addon_buzz: 10000, xtp3_full_buzz: 40000, spike_base: 10000 };   // 定価
   var TIERS = [{ min: 40000, off: 10000 }, { min: 30000, off: 5000 }];   // 段の値引き（大きい方から見て、最初に当たった 1 つ）
-  var SLOT_OFF = 2000;                                                   // クーポンスロット
+  var SLOT_OFF = 2000, SLOT_MIN = 10000;                                 // クーポンスロット（ふだんの額・使える定価。1等〜3等の額と使える商品は、API が返した物を覚える）
 
   var mem = {};   // localStorage が使えない端末では、このページの間だけ覚える
   var store = {
@@ -55,16 +59,20 @@
   /** 段の値引きの期間か。「〜まで」と書くので、end が無ければ出さない */
   var bulkOpen = function () { var b = isOn() && camp.bulk; return !!b && within(b, Date.parse(b.end)); };
 
-  /** 期限内のクーポン {code, expiresAt} か null */
+  var pick = function (b) {
+    var off = Number(b.amountOff), tier = Number(b.tier);
+    return { code: b.code, expiresAt: Number(b.expiresAt), amountOff: off > 0 ? off : SLOT_OFF, tier: tier > 0 ? tier : 0, only: typeof b.only === 'string' ? b.only : null };
+  };
+  /** 期限内のクーポン {code, expiresAt, amountOff, tier, only} か null */
   var get = function () {
     var v = null;
     try { v = JSON.parse(store.get(KEY) || 'null'); } catch (e) { v = null; }
     if (!v || typeof v !== 'object' || !CODE.test(v.code) || !(Number(v.expiresAt) > Date.now())) return null;
-    return { code: v.code, expiresAt: Number(v.expiresAt) };
+    return pick(v);
   };
   var save = function (best) {
     if (!best || !CODE.test(best.code) || !(Number(best.expiresAt) > 0)) { clear(); return; }
-    store.set(KEY, JSON.stringify({ code: best.code, expiresAt: Number(best.expiresAt) }));
+    store.set(KEY, JSON.stringify(pick(best)));
     update();
   };
   var clear = function () { store.del(KEY); update(); };
@@ -103,17 +111,31 @@
   var yen = function (n) { return '¥' + n.toLocaleString('ja-JP'); };
   var offOf = function (sku) { var t = TIERS.filter(function (x) { return LIST[sku] >= x.min; })[0]; return t || { min: 0, off: 0 }; };
   var priceOf = function (sku) { return LIST[sku] - offOf(sku).off; };
+  /** 持っているクーポンで、その商品から引ける額（使えなければ 0） */
+  var slotOffOf = function (sku) { var c = get(); return c && LIST[sku] >= SLOT_MIN && (!c.only || c.only === sku) ? c.amountOff : 0; };
+  /** 決済で、段ではなくクーポンの方が入るか */
+  var slotWins = function (sku) { return slotOffOf(sku) > (bulkOpen() ? offOf(sku).off : 0); };
+  /** この人の、決済での値段（クーポンと段の大きい方） */
+  var bestOf = function (sku) { return slotWins(sku) ? LIST[sku] - slotOffOf(sku) : priceOf(sku); };
   var two = function (n) { return (n < 10 ? '0' : '') + n; };
   var jst = function (ms) {
     var d = new Date(ms + 9 * 3600000), day = (d.getUTCMonth() + 1) + '/' + d.getUTCDate();
     return { day: day, week: '日月火水木金土'.charAt(d.getUTCDay()), time: two(d.getUTCHours()) + ':' + two(d.getUTCMinutes()) };
   };
-  /** 画面に入れる文字。例: end＝1/31（日）23:59・endday＝1/31・until＝1/7 23:59（持っているクーポン）・list:／off:／min:／price:<sku>・diff:<sku>:<元の sku> */
+  /** 画面に入れる文字。例: end＝1/31（日）23:59・endday＝1/31・until＝1/7 23:59（持っているクーポン）・list:／off:／min:／price:<sku>・diff:<sku>:<元の sku>
+      slotoff／slottier（1等〜3等。ふだんは空）／slotprice:<sku>＝持っているクーポンの額・等・使ったあとの値段。less:<sku>:<額>＝定価からその額を引いた値段
+      bestprice:／bestday:<sku>・bestdiff:＝price・endday・diff の、クーポンの方が大きい人にはクーポンの額と期限で出す版 */
   var text = function (name) {
     var a = name.split(':'), d, c;
     if (a[0] === 'end' || a[0] === 'endday') { d = jst(Date.parse(camp.bulk.end)); return a[0] === 'end' ? d.day + '（' + d.week + '）' + d.time : d.day; }
     if (a[0] === 'until') { c = get(); d = c && jst(c.expiresAt); return d ? d.day + ' ' + d.time : ''; }
-    if (a[0] === 'slotoff') return yen(SLOT_OFF);
+    if (a[0] === 'slotoff') { c = get(); return yen(c ? c.amountOff : SLOT_OFF); }
+    if (a[0] === 'slottier') { c = get(); return c && c.tier ? c.tier + '等' : ''; }
+    if (a[0] === 'slotprice') return yen(LIST[a[1]] - slotOffOf(a[1]));
+    if (a[0] === 'less') return yen(LIST[a[1]] - Number(a[2]));
+    if (a[0] === 'bestprice') return yen(bestOf(a[1]));
+    if (a[0] === 'bestdiff') return yen(bestOf(a[1]) - bestOf(a[2]));
+    if (a[0] === 'bestday') return slotWins(a[1]) ? jst(get().expiresAt).day : text('endday');
     if (a[0] === 'list') return yen(LIST[a[1]]);
     if (a[0] === 'off') return yen(offOf(a[1]).off);
     if (a[0] === 'min') return yen(offOf(a[1]).min);
@@ -124,7 +146,8 @@
   var wants = function (cond) {
     var a = cond.split(':');
     if (a[0] === 'bulk') return bulkOpen();
-    if (a[0] === 'slot-in') return shows(a[1]) && !!get();       // 配ったコードは、スロットを切っても期限まで効く
+    if (a[0] === 'slot-in') return shows(a[1]) && slotWins(a[1]);   // 配ったコードは、スロットを切っても期限まで効く
+    if (a[0] === 'slot-other') { var c = get(); return isOn() && !!(c && c.only && c.only !== a[1]); }
     if (a[0] === 'slot-get') return shows(a[1]) && slotOpen() && !get();
     return false;
   };
@@ -145,12 +168,35 @@
     decorateAll();
     if (!known) return;
     try { paint(); subs.forEach(function (f) { f(); }); } catch (e) {}
-    // 開いている間に終わる物（段の期間・クーポンの期限）は、その時刻に消す
+    // 開いている間に始まる物・終わる物（段とスロットの期間・クーポンの期限・先着の日）は、その時刻に出し入れする
     clearTimeout(timer);
-    var c = get(), t = Date.now();
-    var next = [bulkOpen() ? Date.parse(camp.bulk.end) : 0, slotOpen() && camp.slot.end ? Date.parse(camp.slot.end) : 0, c ? c.expiresAt : 0]
+    var c = get(), t = Date.now(), b = (isOn() && camp.bulk) || {}, s = (isOn() && camp.slot) || {};
+    var next = [b.start, b.end, s.start, s.end].map(function (x) { return x ? Date.parse(x) : 0; }).concat(c ? c.expiresAt : 0, special() ? dayStart(s.special) + 86400000 : 0)
       .filter(function (x) { return x > t && x - t < 86400000; });
     if (next.length) timer = setTimeout(update, Math.min.apply(null, next) - t + 1000);
+  };
+
+  // ── 1/1 の先着 ──
+  var dayStart = function (day) { return Date.parse(day + 'T00:00:00+09:00'); };
+  /** 今日（日本時間）が先着の日か */
+  var special = function () { var t = slotOpen() ? Date.now() - dayStart(camp.slot.special) : -1; return t >= 0 && t < 86400000; };
+  var tiers = null, asked = false, reading = null;
+  /** GET /api/slot（同時に 2 回は聞かない）。読めなければ null */
+  var read = function () {
+    if (!reading) {
+      reading = fetch(API + '?campaign=market&player=' + encodeURIComponent(player()), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (!j || !j.ok) return null; tiers = Array.isArray(j.tiers) ? j.tiers : []; return j; })
+        .catch(function () { return null; })
+        .then(function (j) { reading = null; return j; });
+    }
+    return reading;
+  };
+  var kakuhen = function () {
+    if (!special()) return null;
+    if (!tiers && !asked) { asked = true; read().then(update); }
+    var sum = function (k) { return (tiers || []).reduce(function (n, x) { return n + (Number(x[k]) || 0); }, 0); };
+    return sum('left') > 0 ? { day: jst(dayStart(camp.slot.special)).day, total: sum('total'), left: sum('left') } : null;
   };
 
   // 設定を待つ間（ver1.1・script に data-hold があるページだけ）
@@ -173,17 +219,13 @@
     update();
   };
 
-  /** 持っている人だけ: 使ったか・期限が切れたかをサーバーに聞いて、覚えている物を直す */
+  /** 持っている人だけ（と、先着の残りを出しているページ）: 使ったか・期限が切れたかをサーバーに聞いて、覚えている物を直す */
   var refresh = function () {
-    var had = get();
-    if (!had || !isOn()) return Promise.resolve(had);
-    return fetch(API + '?campaign=market&player=' + encodeURIComponent(player()), { cache: 'no-store' })
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
-        if (j && j.ok) { if (j.best) save(j.best); else clear(); }
-        return get();
-      })
-      .catch(function () { return get(); });
+    if (!(get() || tiers) || !isOn()) return Promise.resolve(get());
+    return read().then(function (j) {
+      if (j) { if (j.best) save(j.best); else clear(); }
+      return get();
+    });
   };
 
   var ready = fetch(CAMPAIGN_URL, { cache: 'no-cache' })
@@ -200,7 +242,7 @@
     ready: ready,
     campaign: function () { return camp; },
     isOn: isOn,
-    slotOpen: slotOpen, bulkOpen: bulkOpen,
+    slotOpen: slotOpen, bulkOpen: bulkOpen, kakuhen: kakuhen,
     shows: shows, text: text,
     onChange: function (f) { subs.push(f); return function () { subs = subs.filter(function (x) { return x !== f; }); }; },
     get: get, save: save, clear: clear, player: player, refresh: refresh
@@ -243,6 +285,7 @@
 
 /*
 Version History
+- ver1.2 (2026-12-25): 覚える物に額・等・使える商品。「引きが入ります」は、決済で本当に入る商品だけ（段の方が大きい・同額・別の商品だけのクーポンでは出さない）・開いている間に始まる物も出す・1/1 の先着の残り kakuhen()
 - ver1.1 (2026-12-24): 販売ページとトップの表示の出し入れ（data-mc-show・data-mc・(i)）・段の期間 bulkOpen・額の表・遅れて届いたときに画面をずらさない（data-hold）・GA4 の promo_link_click
 - ver1.0 (2026-12-24): 新規。スイッチを読む・クーポンを覚える・購入ボタンに slot= を付ける。この版で読み込んでいたのは slot/ だけ
 */

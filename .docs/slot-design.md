@@ -51,11 +51,12 @@ XTP3 の LINE オプチャ向け「年末大感謝祭 クーポンスロット�
 
 ## 6. 確かめ方
 - `node --test tests/slot/slot.test.js`（偽の Redis と偽の Stripe・100 件＝年末 45＋スロット B 55）
-- `uv run --no-project --with playwright python tests/coupon/browser_check.py --out <フォルダ>`（トップ・/xtp3/・/spike/ の表示。`--part 360／390／1280／moves／shift`）
-- `git archive main | tar -x -C <フォルダ>` → `uv run --no-project --with playwright --with pillow python tests/coupon/same_check.py --base <そのフォルダ> --out <フォルダ>`（スイッチ off・期間の外・設定が読めない とき、main と 1 画素も変わらないか。`--width` で分けられる）
-- `uv run --no-project --with playwright python tests/slot/browser_check.py --out <フォルダ>`（スロット B のページと coupon.js・実際の Chrome・8 つの部品を `--part` で同時に走らせられる・外への通信は全部止める）
+- `uv run --no-project --with playwright python tests/coupon/browser_check.py --out <フォルダ>`（トップ・/xtp3/・/spike/ の表示。`--part 360／390／1280／ny360／ny390／ny1280／moves／shift`。ny＝1/1: 決済の表と画面の額が同じか）
+- `git archive main | tar -x -C <フォルダ>` → `uv run --no-project --with playwright --with pillow python tests/coupon/same_check.py --base <そのフォルダ> --out <フォルダ>`（トップ・/xtp3/・/spike/・/slot/ が、スイッチ off・期間の外・始まる前・設定が読めない とき、main と 1 画素も変わらないか。`--width`・`--page` で分けられる）
+- `uv run --no-project --with playwright python tests/slot/browser_check.py --out <フォルダ>`（スロット B のページと coupon.js・実際の Chrome・12 の部品を `--part` で同時に走らせられる・外への通信は全部止める）
 - `uv run --no-project --with lupa python tests/slot/lua_check.py`（本物の Lua・69 項目＝年末 34＋スロット B 35）
-- `node tests/slot/dev_server.js 5610 [0〜3|rand] [遅れ ms] [今の時刻]` → `http://127.0.0.1:5610/xtp3/slot/`（偽物だけ・Stripe には行かない）。スロット B は 6 つ目に `on`／`off`／`out`（例 `node tests/slot/dev_server.js 5610 rand 0 "" on`）。`/__dev/use?code=`（決済で使ったことにする）・`/__dev/skip?ms=`（API の時計だけ進める）
+- `node tests/slot/dev_server.js 5610 [0〜3|rand] [遅れ ms] [今の時刻]` → `http://127.0.0.1:5610/xtp3/slot/`（偽物だけ・Stripe には行かない）。スロット B は 6 つ目に `on`／`off`／`out`／`pre`（on だが、あした始まる）／`ny`（2027/1/1 にする。サーバーとページの時計を、日付だけずらす）（例 `node tests/slot/dev_server.js 5610 rand 0 "" on`）。`/__dev/use?code=`（決済で使ったことにする）・`/__dev/skip?ms=`（API の時計だけ進める）
+- 1/1 の見本: `node tests/slot/dev_server.js 5610 rand 0 "" ny demo`。先着の残りを変える `/__dev/fc?left=0,5,22`・はじめから `/__dev/reset`・1/2 にする `/__dev/skip?ms=86400000`（どれも、したあとページを読み直す）。1 回線 1 枚も本物どおりなので、1等のあとに別の等を見るときは reset から
 - 見本を人に見せるとき: `node tests/slot/dev_server.js 5610 rand 0 "" on demo`（購入ボタンは本番の決済に行かない・計測のタグを外す）→ `/`・`/xtp3/#plans`・`/spike/`・`/slot/`
 
 ## 7. スロット B（キャンペーン `market`・2026-12-24）
@@ -97,7 +98,7 @@ XTP3 の LINE オプチャ向け「年末大感謝祭 クーポンスロット�
 - `try_again`（発行の失敗）は回数を戻し、動画の開始時刻は残す＝見直さずにもう一度回せる
 
 ### ページ（`slot/index.html`・公開の住所は `/slot/`・noindex・2026-12-24）
-- 見た目は試作 `demo.html`（10_ClaudeCompany `outputs/99_ops/2026-12-24_market-cart-coupon/`・Fable の案）のスロットの面のまま。文の正本は計画の 4-4
+- 見た目は試作 `demo.html`（10_ClaudeCompany `outputs/99_ops/2026-12-24_market-cart-coupon/`・Fable の案）のスロットの面のまま。文の正本は計画の 4-4 と、`market-slot-kakuhen-plan.md` の 5-1
 - 場面（`#slot[data-view]`）: `loading`／`locked`（見る前）／`watching`／`ready`（回せる）／`spinning`／`done`（今届いた札）／`held`（持っている札）／`next`（今日は使い終わり）／`ip`（回線の上限）／`closed`（お休み中。配った札は見せる）
 - 動画: `assets/video/slot-intro.mp4`（＋最初のコマ `slot-intro.jpg`）。**今は仮の 30 秒**。本物は同じ名前で 2 つとも差し替える（長さは 30 秒のまま。変えるなら `slot/config/market.json` の `videoSec` も）
   - 先送り・早回しは戻す（標準の操作は出さない）・別タブにしたら止めて、戻ったら続きから・外から止められたら再生のボタンを出す
@@ -106,19 +107,27 @@ XTP3 の LINE オプチャ向け「年末大感謝祭 クーポンスロット�
 - 回す: 返事を待つ間はリールを同じ速さで回し、返ったら先に coupon.js に覚えさせてから止める。絵柄はいつも 7 がそろう（全員 ¥2,000・絵柄に額は出さない）
 - つながらないとき: 開いたときは「見る」ボタンを残す（押すと `start` からやり直し）。覚えているクーポンがあれば札を出す
 - 音のボタンは動画と効果音で 1 つ。`prefers-reduced-motion` ではリールと紙吹雪なし。押せない間は `disabled` ではなく `aria-disabled`（キーボードの今いる場所を失わないため）。読み上げは `#live`
+- 毎日回せる形: `held` で、`left` が 1 以上・持っている額が「いま回すと」以下なら「今日の分を回す」（押したその場で動画を始める）。今日は回した人には次の日。持っている額の方が大きければ「使うか、期限が切れると」
+  - 見せていた額（`now.amountOff`）を必ず `expect` で送る。`changed` なら、返りの `now`・`tiers` で表示を直してもう一度押してもらう（動画は見直さない）。回線の決まりに途中で当たったときは「いま回すと」の行と読み上げだけ（専用の文は無い）
+- 1/1（`tiers` が空でない日）: 先着が残る間だけ 題の札・案内・残りの表・「いま回すと」を出す。人数と額は API の返りだけから作り、読めないときは出さない。「1/1」「1/2」は `nextAt` から作る
+  - 見る前・再生中・回す前の間だけ、20 秒ごとに GET で残りを読み直す（見ていない間は休む・先着が 0 になったらやめる）
+  - 飾りは 3 つ（札がゆっくり光る・紙吹雪 160 粒・ランプの点滅を長く）。`prefers-reduced-motion` ではどれも出さない
+- 開きっぱなしの人: お休み中で始まりが 24 時間以内なら始まりの 0.5〜2 秒後に、1/1 なら次の 0 時に、自分で読み直す（端末の時計が進んでいてまだ始まっていなければ、10 分まで 20 秒ごと）
 - GA4: `slot_open`・`slot_video_start`・`slot_video_end`（最後まで見たときだけ・読めなくて待った人は数えない）・`slot_spin`（クーポンができたとき）。どれも `campaign: 'market'`。タグは本番ホストだけ読む
 
 ### `assets/js/coupon.js`（`/slot/`・トップ・`/xtp3/`・`/spike/` が読む。直したら 4 ページの `?v=` をそろえる）
-- `assets/market-campaign.json` を読み、クーポン（localStorage `mkt_slot`＝`{code, expiresAt}`・端末の番号 `mkt_slot_player`）を持っていれば、購入ボタン（`/api/buy/`）に `slot=<コード>` を足す。ref.js と同じく、読み込み時と押す直前
+- `assets/market-campaign.json` を読み、クーポン（localStorage `mkt_slot`＝`{code, expiresAt, amountOff, tier, only}`・額の無い古い記録は ¥2,000・端末の番号 `mkt_slot_player`）を持っていれば、購入ボタン（`/api/buy/`）に `slot=<コード>` を足す。ref.js と同じく、読み込み時と押す直前
 - 足さない・外す: 期限切れ／使用済み／一番上の `on` が false／`promo=1`。設定が読めないときは足す（値引きを決めるのは 12 のサーバーなので害がない）
-- 足す先は `/api/buy/` の全部。`slot.skus` は `MarketCoupon.shows(sku)`＝「¥2,000 引きが入ります」を出すボタンの見分けだけに使う（札の文「¥10,000 以上のお買い物で…自動で入ります」と合わせるため。対象外の商品は 12 が無視する）
+- 足す先は `/api/buy/` の全部。`slot.skus` は `MarketCoupon.shows(sku)`＝クーポンスロットの行を出すボタンの見分けだけに使う（札の文「¥10,000 以上のお買い物で…自動で入ります」と合わせるため。対象外の商品は 12 が無視する）
+- `kakuhen()`: `slot.special` の日だけ `{day, total, left}`（先着が残っている間。呼んだページだけ GET を 1 回・持っている人の確かめと同じ通信を使う）。トップの下の帯の「確変中」に使う
 - 使ったかの確かめは、持っている人が開いたときだけ `GET /api/slot`（1 回）。読めなければ生きている扱い
 
 ### トップと販売ページの表示（2026-12-24・文の正本は計画の 4-1〜4-3）
-- 出し入れは coupon.js が 1 か所で決める。HTML には `hidden` で書いておき、`data-mc-show="bulk"`（段の期間）・`"slot-get:<sku>"`（回せて、持っていない）・`"slot-in:<sku>"`（持っている）が合ったときだけ出す。トップ（React）は `MarketCoupon.slotOpen()`・`bulkOpen()`・`text()` を使う
+- 出し入れは coupon.js が 1 か所で決める。HTML には `hidden` で書いておき、`data-mc-show="bulk"`（段の期間）・`"slot-get:<sku>"`（回せて、持っていない）・`"slot-in:<sku>"`（持っているクーポンが、その商品で本当に入る＝使える商品で、段より大きい。同額は段）・`"slot-other:<sku>"`（別の商品だけのクーポンを持っている）が合ったときだけ出す。トップ（React）は `MarketCoupon.slotOpen()`・`bulkOpen()`・`text()` を使う
 - **直す所は 1 か所ずつ**: 期間＝`assets/market-campaign.json` の `bulk.end`（「1/31（日）23:59」「1/31」はここから作る）／額＝coupon.js の頭の `LIST`（定価）・`TIERS`（段）・`SLOT_OFF`。セットの値段・「＋¥5,000 で」・帯の文も、全部ここから計算する。値引きを決めるのは 12_stripe-webhook の `billing/campaign.js` なので、額を変えるときは両方
+- 1等・2等を持つ人の `/xtp3/`: フルのボタンの下に「1等の ¥20,000 引きが入ります → ¥10,000」、セットの下に「セットには入りません」。セットの「フル（いま …）に ＋…」と最後の CTA は、文はそのまま、額と日付だけその人の決済の額にする（`bestprice:`・`bestdiff:`・`bestday:`）。決済の表（計画 4-3）と同じかは tests/coupon の ny で見る
 - `bulk.end` が null のときは段を出さない（文が「〜まで」のため）。12 は null を「区切りなし」と読んで値引きするので、期限なしにするなら文から直す
-- 出ないとき（off・期間の外・設定が読めない）は今の画面のまま。開いている間に期間やクーポンの期限が来たら、その時刻に消す
+- 出ないとき（off・期間の外・設定が読めない）は今の画面のまま。開いている間に期間やクーポンの期限が来たら、その時刻に消す。開いている間に始まったときも、その時刻に出す
 - 画面をずらさない: `/xtp3/`・`/spike/` は head で coupon.js を読み（`data-hold`）、設定が決まるまで長くて 1 秒、動く所（`data-mc-hold`）だけ見せない。1 秒を過ぎて届いたら、もう見えている所には足さない。トップは描く前に設定を待つ（長くて 1 秒・間に合わなければこの回は出さない）
 - セットのカードは、内訳の足し算 → 値引きの順。「定価 → 値引き後」だけを見せない・「別々に買うより ¥10,000 安い」と書かない（計画 3-11）
 - トップの「/#products」など: 棚を後から描くので、ブラウザは行き先を見つけられず一番上に残っていた → 描いたあとに動かす（`goToHash`。3 秒まで合わせ直す・自分で動かし始めたら触らない）。`/#tools`・`/#faq` にも効く
@@ -144,6 +153,7 @@ XTP3 の LINE オプチャ向け「年末大感謝祭 クーポンスロット�
 
 ---
 Version History
+- ver1.6 (2026-12-25): ページの節を、毎日回せる形と 1/1 の先着に・coupon.js の額／等／使える商品・見本の ny／pre・検査の部品
 - ver1.5 (2026-12-25): 7 を、毎日回せる形と先着の日（1/1 の確変中）・API の now／tiers／expect／changed／selftest・見張り probe.js に。6 の件数（ページの節は、画面を直すときに）
 - ver1.4 (2026-12-24): 7 に「トップと販売ページの表示」・6 に tests/coupon と見本の出し方
 - ver1.3 (2026-12-24): 7 にページ（/slot/）と coupon.js・6 に browser_check

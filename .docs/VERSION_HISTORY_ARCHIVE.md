@@ -1,5 +1,13 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-25 クーポンスロットの画面を毎日回せる形に・1/1 だけ「確変中」（branch: `feature/slot-daily-kakuhen`・main に入れていない）
+- 計画の K3。スイッチは off のまま（off・期間の外・始まる前・設定が読めないときは、main と 1 画素も変わらない。/slot/ も比べた）
+- `slot/index.html` ver1.2: 今日の分を回す・今日は回した・先着の表・いま回すと・`changed`・等の札・決まり 6 行（1/1 は 10 行）・20 秒ごとの読み直し・開きっぱなしの人の読み直し・`expect`
+- `assets/js/coupon.js` ver1.2（4 ページ `?v=20261225a`）: 額・等・使える商品を覚える。「引きが入ります」は、決済で本当に入る商品だけ・開いている間に始まる物も出す・`kakuhen()`
+- `xtp3/index.html` ver3.11: フルとセットの下の 1 行（1等・2等を持つ人）・セットの文と最後の CTA の額を、その人の決済の額に。`components-amazon.jsx` ver3.15・`index.html` ver3.17: 先着が残る間だけ、下の帯が「確変中」。`spike/index.html` ver1.5 は `?v=` だけ
+- `tests/slot/dev_server.js` ver1.5: `ny`（2027/1/1 にする）・`pre`（始まる前）・`/__dev/fc`・`/__dev/reset`
+- テスト: slot の画面 12 部品・coupon の画面 8 部品・画素の比べ（4 ページ × 3 幅）・node 100・Lua 69
+
 ## 2026-12-25 クーポンスロットを毎日回せるように・1/1 だけ先着（API・Stripe の道具・見張り）（branch: `feature/slot-daily-kakuhen`・main に入れていない）
 - 計画は 10_ClaudeCompany `.docs/market-slot-kakuhen-plan.md` の K2。画面（K3）はまだ。スイッチは off のまま・年末スロットの動きは変えない
 - `api/_lib/slot.js` ver1.3: 持っていても 1 日 1 回（`holding` は、持っている額の方が大きいときだけ）・先着の日だけ回した順に 1等 3 名 → 2等 5 名 → 3等 22 名 → ¥2,000（乱数は使わない）・1 回線 1 枚・`expect` と違えば `changed`・返りに `now`／`tiers`／額・`selftest`

@@ -70,6 +70,8 @@ main h1,main p{margin:0}
 .pn-h h1{font-size:18px;flex:1;min-width:0;line-height:1.5}
 .oto{display:inline-block;margin-right:8px;padding:0 7px;border-radius:2px;background:var(--paper);color:var(--per-d);font-size:12px;line-height:20px;letter-spacing:.04em;white-space:nowrap;vertical-align:2px}
 .slot[data-view="closed"] .oto{display:none}
+.kaku{background:var(--acc);color:var(--walnut);animation:kaku 2.6s ease-in-out infinite}
+@keyframes kaku{0%,100%{box-shadow:0 0 0 0 rgba(232,168,124,0)}50%{box-shadow:0 0 10px 3px rgba(232,168,124,.6)}}
 .pop{background:#2D2620;color:#F2E3CC;font-size:13px;line-height:1.7;padding:10px 16px;border-bottom:1px solid #3A2F25}
 .pop ul{margin:0;padding-left:18px}
 .pop li,.tk-pop{word-break:auto-phrase;text-wrap:pretty}
@@ -77,6 +79,21 @@ main h1,main p{margin:0}
 .s-lead{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;font-size:17px;font-weight:700;text-align:center}
 .s-chip{background:var(--acc);color:var(--walnut);font-size:13px;font-weight:700;padding:2px 10px;border-radius:2px}
 .s-big{font-size:30px;color:var(--acc);line-height:1}
+/* 1/1 の先着の表（先に回した順） */
+.fc{list-style:none;margin:10px 0 0;padding:0;font-size:14px;line-height:1.5}
+.fc li{display:grid;grid-template-columns:2.4em 1fr auto;align-items:baseline;column-gap:8px;padding:5px 12px;border-radius:4px;color:#E9DCC6}
+.fc li b{white-space:nowrap}
+.fc li .num{white-space:nowrap}
+.fc li.on{background:#3A2F25;box-shadow:inset 0 0 0 2px var(--acc);color:#fff}
+.fc li.gone{color:#b9ab97}
+.fc li.gone b{font-weight:400}
+.fc .here{grid-column:2/-1;justify-self:start;color:var(--acc);font-size:12px;font-weight:700}
+.fc-n{margin-top:6px;text-align:center;font-size:12px;color:#E9DCC6;text-wrap:balance}
+.s-now{margin-bottom:10px;font-size:14px;font-weight:700;color:var(--acc);text-wrap:balance}
+.s-more{margin-top:16px;font-size:13px;color:#E9DCC6;text-wrap:balance}
+.btn.sec{background:none;border-color:var(--acc);color:#fff}
+.btn.sec:hover{background:#2D2620}
+.s-more .btn{margin-top:8px}
 .s-steps{list-style:none;margin:12px 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;counter-reset:st;font-size:12px}
 .s-steps li{counter-increment:st;text-align:center;padding:5px 2px;border-radius:2px;background:#2D2620;color:#b9ab97;white-space:nowrap}
 .s-steps li::before{content:counter(st) " ";font-weight:700}
@@ -133,7 +150,8 @@ main h1,main p{margin:0}
 .tk{border-radius:8px;overflow:hidden;background:#FFFBF3;color:var(--ink);text-align:center}
 .tk-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:10px 16px;background:var(--acc);color:var(--walnut)}
 .tk-h span{font-size:14px;font-weight:700}
-.tk-h b{font-size:26px;line-height:1}
+.tk-h b{font-size:26px;line-height:1;white-space:nowrap}
+@media(max-width:380px){.tk-h.top{padding:10px 12px}.tk-h.top b{font-size:24px}}
 .tk-b{padding:12px 14px 2px;font-size:14px;font-weight:700;text-wrap:balance}
 .tk-e{padding:0 14px 10px;font-size:12px;color:#565959}
 .tk-c{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;padding:10px 12px 12px;border-top:1px dashed var(--line);font-size:14px}
@@ -156,6 +174,7 @@ main h1,main p{margin:0}
   .bulbs i{animation:none !important;background:var(--acc) !important}
   .stamp.on div{animation:none;transform:none;opacity:1}
   .btn{transition:none}
+  .kaku{animation:none}
 }
 </style>
 </head>
@@ -166,12 +185,15 @@ main h1,main p{margin:0}
 <main class="page">
   <section class="slot" id="slot" data-view="loading" aria-labelledby="slotT" aria-busy="true">
     <div class="pn-h">
-      <h1 id="slotT"><span class="oto" data-mc-show="bulk" hidden>お年玉</span>クーポンスロット</h1>
+      <h1 id="slotT"><span class="oto" data-mc-show="bulk" hidden>お年玉</span><span class="oto kaku" id="kaku" hidden>確変中</span>クーポンスロット</h1>
       <button type="button" class="ibtn dark" id="ruleBtn" aria-expanded="false" aria-controls="slotRule" aria-label="スロットの決まり" title="スロットの決まり">i</button>
     </div>
     <div class="pop" id="slotRule" hidden></div>
     <div class="pn-b">
       <p class="s-lead" id="slotLead"></p>
+      <ul class="fc" id="fc" aria-labelledby="slotLead" hidden></ul>
+      <p class="fc-n" id="fcNote" hidden></p>
+      <p class="fc-n" id="over" hidden></p>
       <ol class="s-steps" id="slotSteps"><li>動画を見る</li><li>回す</li><li>クーポンが届く</li></ol>
       <div class="stage">
         <div class="vid" id="vid" hidden>
@@ -200,9 +222,12 @@ main h1,main p{margin:0}
       <p class="s-msg" id="msg"></p>
       <div class="s-act" id="slotAct">
         <p class="s-gone" id="gone" hidden></p>
+        <p class="s-now" id="now" hidden></p>
         <button type="button" class="btn pri big" id="go" hidden></button>
-        <p class="s-sub" id="sub" hidden><span class="b">最後まで見ると、</span><span class="b">スロットを 1 回まわせます</span></p>
+        <p class="s-sub" id="sub" hidden><span class="b">最後まで見ると、</span><span class="b">スロットを 1 回まわせます</span><span id="order" hidden><br><span class="b">順番が決まるのは、</span><span class="b">スロットを回したときです</span></span></p>
         <a class="btn pri big" id="toShop" href="../#products" hidden>ツールを見る</a>
+        <div class="s-more" id="more" hidden><p><span class="b">今日の分を回すと、</span><span class="b">期限が延びます</span><span class="b">（回した日の 3 日後の 23:59 まで）</span></p>
+          <button type="button" class="btn sec big" id="daily"></button></div>
       </div>
       <div class="s-row" id="sndRow" hidden><button type="button" class="s-snd" id="snd" aria-pressed="true">音：オン</button></div>
       <p class="sr" id="live" role="status" aria-live="polite"></p>
@@ -213,7 +238,7 @@ main h1,main p{margin:0}
 <div data-mk-footer></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 
-<script src="../assets/js/coupon.js?v=20261224b"></script>
+<script src="../assets/js/coupon.js?v=20261225a"></script>
 <script>
 (() => {
   'use strict';
@@ -225,13 +250,16 @@ main h1,main p{margin:0}
   const LOGO = '<svg width="38" height="38" viewBox="0 0 22 22" aria-hidden="true"><rect x="1.5" y="1.5" width="19" height="19" rx="4" fill="#C2533C"/><path d="M6 15V7l3 5 3-5v8" fill="none" stroke="#FBEDD9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15.5" cy="15" r="1.2" fill="#FBEDD9"/></svg>';
   const IC_PLAY = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 
-  /* ── 文（正本は 10_ClaudeCompany .docs/market-coupon-plan.md の 4-4）。配列は折り返してよい固まり ── */
+  /* ── 文（正本は 10_ClaudeCompany .docs/market-coupon-plan.md の 4-4 と market-slot-kakuhen-plan.md の 5-1）。配列は折り返してよい固まり ── */
   const TXT = {
     net: ['うまくつながりませんでした。', '少し待って、', 'もう一度お試しください'],
     fail: ['クーポンを作れませんでした。', '回数は減っていません。', 'もう一度お試しください'],
     early: ['動画を最後まで見ると回せます'],
     ip: ['今日は、', 'この回線からの回数が', '上限になりました。', '明日また回せます'],
     closed: ['クーポンスロットは、', 'いまお休み中です'],
+    ipHeld: () => ['この回線では、', '先着のクーポンを', 'お渡し済みです。', `いま回すと ${yen(cur.amountOff)} 引きです`],
+    moved: () => ['順番が進みました。', `いま回すと ${cur.tier}等 ${yen(cur.amountOff)} 引きです。`, 'よければ、', 'もう一度押してください'],
+    ended: () => [`先着 ${fcTotal} 名は終了しました。`, `いま回すと ${yen(cur.amountOff)} 引きです。`, 'よければ、', 'もう一度押してください'],
     novideo: (s) => ['動画を読み込めませんでした。', `${s} 秒たつと回せます`],
   };
   const phr = (a) => a.map((s) => `<span class="b">${s}</span>`).join('');
@@ -243,7 +271,9 @@ main h1,main p{margin:0}
 
   /* ── 状態 ──
      view: loading／locked（見る前）／watching／ready（回せる）／spinning／done（今届いた札）／held（持っている札）／next（今日は使い終わり）／ip／closed */
-  let view = 'loading', best = null, gone = null, nextAt = 0, cool = 0, loadedAt = 0;
+  let view = 'loading', best = null, gone = null, left = 0, nextAt = 0, cool = 0, loadedAt = 0;
+  /* いま回すと届く物と、1/1 の先着の残り（どちらも API の返りだけ。先着の日でなければ tiers は空）。seq は、古い読み直しの返事を捨てるための番号 */
+  let cur = { tier: 0, amountOff: 2000, only: null, ipHeld: false }, tiers = [], fcTotal = 0, seq = 0;
   const F = { amountOff: 2000, minAmount: 10000, videoSec: 30 };   // API が返した値で上書きする（slot/config/market.json と同じ）
   const player = MC.player();
   const RKEY = 'mkt_slot_ready';   // 見終わった印（読み直しても見直さずに済むように。サーバーの記録と同じ 1 時間）
@@ -269,13 +299,29 @@ main h1,main p{margin:0}
 
   function setMsg(parts) { $('msg').innerHTML = parts ? phr(parts) : ''; if (parts) say(parts.join('')); }
   function say(s) { $('live').textContent = s; }
-  function setView(v) { view = v; render(); }
+  function setView(v) { view = v; render(); poll(); }
+  const fcOpen = () => tiers.some((x) => x.left > 0);        // 先着が残っている（1/1 だけ）
+  const canPlay = () => ['locked', 'watching', 'ready', 'spinning'].includes(view);
+  /** 持っていて、今日まだ回せる（持っている額の方が大きい間は回せない） */
+  const canDaily = () => view === 'held' && left > 0 && best.amountOff <= cur.amountOff;
+  const name = (b) => (b.tier ? `クーポン（${b.tier}等）` : 'クーポン');
+  const FULL = 'フル買切り';   // 1等・2等が使える商品（only: xtp3_full）の呼び名
+  function nowParts() {
+    if (!cur.tier) return cur.ipHeld ? TXT.ipHeld() : null;
+    return [`いま回すと ${cur.tier}等 ${yen(cur.amountOff)} 引き`,
+      cur.only ? `（${FULL} ${MC.text('list:' + cur.only)} → ${MC.text(`less:${cur.only}:${cur.amountOff}`)}）` : `（${yen(F.minAmount)} 以上のお買い物に）`];
+  }
 
   function ticketHTML() {
     const auto = !MC.campaign() || MC.isOn();   // 全部を止めている間は、購入ボタンに自動で入らない
+    const bulk = MC.bulkOpen();
+    const use = best.only
+      ? [`XToolsPro3 ${FULL}（${MC.text('list:' + best.only)}）に使えます。`].concat(auto ? ['このブラウザで', '「フル装備で買う」を押すと、', '自動で入ります'] : [])
+      : [`${yen(F.minAmount)} 以上のお買い物で使えます。`].concat(auto ? ['このブラウザで購入ボタンを押すと、', '自動で入ります' + (bulk ? '。' : '')] : [])
+        .concat(bulk ? ['フル買切り・セットは、', 'お年玉値引きの方が入ります'] : []);
     return `<div class="tk" id="ticket" tabindex="-1" role="group" aria-label="クーポン">
-      <div class="tk-h"><span>クーポン</span><b class="num">${yen(F.amountOff)} 引き</b></div>
-      <p class="tk-b">${phr([`${yen(F.minAmount)} 以上のお買い物で使えます。`].concat(auto ? ['このブラウザで購入ボタンを押すと、', '自動で入ります'] : []))}</p>
+      <div class="tk-h${best.tier ? ' top' : ''}"><span class="nw">${name(best)}</span><b class="num">${yen(best.amountOff)} 引き</b></div>
+      <p class="tk-b">${phr(use)}</p>
       <p class="tk-e num">${until(best.expiresAt)} まで</p>
       <div class="tk-c"><span class="nw">コード: <b class="num" id="code">${best.code}</b></span>
         <button type="button" class="tk-copy" id="copy">コピー</button>
@@ -288,8 +334,23 @@ main h1,main p{margin:0}
     const v = view, off = v === 'closed', step = v === 'locked' || v === 'watching' ? 0 : v === 'ready' || v === 'spinning' ? 1 : 2;
     root.dataset.view = v;
     root.setAttribute('aria-busy', v === 'loading');
-    $('slotLead').innerHTML = `<span class="s-chip">はずれなし</span><span class="b">かならず <b class="s-big num">${yen(F.amountOff)}</b> 引き</span>`;
-    $('slotLead').hidden = off || v === 'loading';
+    const lead = !off && v !== 'loading', ny = lead && fcOpen(), day = md(nextAt - 1);   // day は今日（先着の日にだけ使う）
+    $('kaku').hidden = !ny;
+    $('slotLead').innerHTML = ny ? `<span class="s-chip">確変中</span><span class="b">${day} だけ・先に回した順</span>`
+      : `<span class="s-chip">はずれなし</span><span class="b">かならず <b class="s-big num">${yen(F.amountOff)}</b> 引き</span>`;
+    $('slotLead').hidden = !lead;
+    const play = canPlay() || canDaily();
+    $('fc').hidden = $('fcNote').hidden = !(ny && play);
+    $('fc').innerHTML = !ny ? '' : tiers.map((x) => {
+      const on = x.tier === cur.tier;
+      return `<li class="${on ? 'on' : x.left > 0 ? '' : 'gone'}"><b>${x.tier}等</b> <b class="num">${yen(x.amountOff)} 引き</b> <span class="num">${x.left > 0 ? `残り ${x.left}／${x.total} 名` : '終了'}</span>${on ? ' <span class="here">いま回すとここ</span>' : ''}</li>`;
+    }).join('');
+    $('fcNote').innerHTML = phr(['そのあとは、', `全員 ${yen(F.amountOff)} 引き`, '（はずれなし）。', 'くじ引きではありません']);
+    $('over').hidden = !(lead && tiers.length && !ny);
+    $('over').innerHTML = phr([`${day} の先着 ${fcTotal} 名は`, '終了しました']);
+    const nowP = play && v !== 'spinning' ? nowParts() : null;
+    $('now').hidden = !nowP;
+    $('now').innerHTML = nowP ? phr(nowP) : '';
     $('slotSteps').hidden = off || v === 'loading' || v === 'ip';   // 回していない人に「✓ 回す」と出さない
     $('ruleBtn').hidden = off;
     if (off) toggle($('ruleBtn'), $('slotRule'), false);
@@ -306,15 +367,24 @@ main h1,main p{margin:0}
       if (off) h = `<p class="s-res">${phr(TXT.closed)}</p>`;
       if (v === 'held') h = '<p class="s-res">クーポンをお持ちです</p>';
       if (best && (off || v === 'held' || v === 'done')) h += ticketHTML();
-      if (v === 'held') h += `<p class="s-next">${phr(['使うか、期限が切れると、', 'また回せます'])}</p>`;
-      if (v === 'next') h = `<p class="s-next">次に回せるのは <b class="nw">${md(nextAt)} の 0 時</b>からです</p>`;
+      const next = `<p class="s-next">次に回せるのは <b class="nw">${md(nextAt)} の 0 時</b>からです</p>`;
+      /* 今日は回した人は、あしたの額（ふだんの額）と比べる。読めなかったとき（nextAt が無い）は、いつ回せるかを書かない */
+      if (v === 'held' && best.amountOff > (left > 0 ? cur : F).amountOff) h += `<p class="s-next">${phr(['このクーポンを使うか、', '期限が切れると、', 'また回せます'])}</p>`;
+      else if (v === 'held' && !(left > 0) && nextAt) h += next;
+      if (v === 'next') h = next;
       if ($('slotDone').innerHTML !== h) $('slotDone').innerHTML = h;
     }
     const isGone = v === 'locked' && gone && gone.reason === 'expired';
     $('gone').hidden = !isGone;
-    if (isGone) $('gone').innerHTML = phr([`前のクーポン（${yen(F.amountOff)} 引き）は、`, `${md(gone.expiresAt)} で期限が切れました`]);
+    if (isGone) $('gone').innerHTML = phr([`前のクーポン（${yen(gone.amountOff || F.amountOff)} 引き）は、`, `${md(gone.expiresAt)} で期限が切れました`]);
     $('sub').hidden = v !== 'locked';
+    $('order').hidden = !cur.tier;
+    const full = !!(best && best.only) && step === 2;
     $('toShop').hidden = step !== 2 || v === 'loading';
+    $('toShop').textContent = full ? `${FULL}を見る` : 'ツールを見る';
+    $('toShop').setAttribute('href', full ? '../xtp3/#plans' : '../#products');
+    $('more').hidden = !canDaily();
+    $('daily').textContent = `今日の分を回す（動画 ${F.videoSec} 秒）`;
     go.hidden = step === 2 || v === 'loading';
     renderGo();
     $('sndRow').hidden = go.hidden;
@@ -336,28 +406,70 @@ main h1,main p{margin:0}
   function facts(j) {
     ['amountOff', 'minAmount', 'videoSec'].forEach((k) => { if (Number(j[k]) > 0) F[k] = Number(j[k]); });
     if (Number(j.nextAt) > 0) nextAt = Number(j.nextAt);
+    seq++;
+    tiers = Array.isArray(j.tiers) ? j.tiers : [];
+    cur = j.now && Number(j.now.amountOff) > 0 ? j.now : { tier: 0, amountOff: F.amountOff, only: null, ipHeld: false };
+    if (tiers.length) fcTotal = tiers.reduce((n, x) => n + x.total, 0);
+    renderRules();
   }
-  function hold(b) { best = b; gone = null; MC.save(b); ready.set(0); }
+  function hold(b) { MC.save(b); best = Object.assign({ amountOff: F.amountOff, tier: 0, only: null }, b); gone = null; }
   async function load() {
     const [j] = await Promise.all([api('GET'), MC.ready]);
     loadedAt = Date.now();
+    if (view === 'watching' || view === 'spinning') return;   // 返事を待つ間に始めた → 動画とリールを止めない
     if (!j.ok) {
+      facts({});                     // 先着の残りは、読めないときは出さない
       best = MC.get();               // つながらなくても、覚えているクーポンは見せる
       setView(best ? 'held' : 'locked');
       if (!best) setMsg(TXT.net);
       return;
     }
     facts(j);
-    gone = j.gone || null;
+    left = Number(j.left) || 0;
     if (j.best) hold(j.best); else { best = null; MC.clear(); }
+    gone = j.gone || null;
+    const more = left > 0 && !(best && best.amountOff > cur.amountOff);   // 今日まだ回せる（持っていても）
+    if (!more) ready.set(0);
     if (j.closed) setView('closed');
+    else if (more && ready.get()) setView('ready');
     else if (best) setView('held');
-    else if (!(j.left > 0)) setView('next');
-    else setView(ready.get() ? 'ready' : 'locked');
+    else setView(more ? 'locked' : 'next');
+    later(j);
+  }
+  /** 開きっぱなしの人: お休み中で、始まりが 24 時間以内なら始まったときに・1/1 なら次の 0 時に、自分で読み直す（みんなが同時に来ないように 0.5〜2 秒ずらす） */
+  let laterT = 0;
+  function later(j) {
+    clearTimeout(laterT);
+    const t = Date.now(), at = j.closed ? Date.parse(j.start) : tiers.length ? nextAt : 0;
+    if (!(at > t - 600000 && at - t < 86400000)) return;
+    /* もう過ぎている＝端末の時計が進んでいる → 10 分まで、20 秒ごとに聞き直す */
+    laterT = setTimeout(() => { if (['watching', 'ready', 'spinning'].includes(view)) peek(); else { setMsg(null); load(); } }, at > t ? at - t + 500 + Math.random() * 1500 : 20000);
+  }
+  /** 残りと「いま回すと」だけ読み直す（読めなければ、今の表示のまま） */
+  async function peek() {
+    const mine = seq, j = await api('GET');
+    if (!j.ok || mine !== seq || !['locked', 'watching', 'ready'].includes(view)) return;
+    const was = cur.amountOff;
+    facts(j); render();
+    if (cur.amountOff === was) return;
+    if (view === 'ready') setMsg(null);        // 「順番が進みました。いま回すと…」に、前の額を残さない
+    say((nowParts() || []).join(''));
+  }
+  /* 1/1 は、見る前・再生中・回す前の間だけ 20 秒ごとに。先着が 0 になったらやめる */
+  let pollT = 0;
+  const polling = () => fcOpen() && ['locked', 'watching', 'ready'].includes(view);
+  function poll() {
+    if (pollT || !polling()) return;
+    pollT = setTimeout(async () => { if (polling() && !document.hidden) await peek(); pollT = 0; poll(); }, 20000);
   }
   /** 回せない・始められないとき（start と spin で同じ） */
   function refuse(j) {
-    if (j.error === 'holding' && j.best) { hold(j.best); setMsg(null); setView('held'); focusTicket(); return; }
+    if (j.error === 'holding' && j.best) { left = 0; hold(j.best); ready.set(0); setMsg(null); setView('held'); focusTicket(); return; }
+    if (j.error === 'changed') {       // 見せていた額と、いまの額が違う → 何も数えていない。表示を直して、もう一度押してもらう
+      facts(j); render();
+      if (cur.ipHeld) say(TXT.ipHeld().join('')); else setMsg(cur.tier ? TXT.moved() : TXT.ended());
+      return;
+    }
     if (j.error === 'closed' || j.error === 'limit') { ready.set(0); setMsg(null); load(); return; }
     if (j.error === 'ip_limit') { ready.set(0); setView('ip'); setMsg(TXT.ip); return; }
     if (j.error === 'too_early') {
@@ -423,7 +535,7 @@ main h1,main p{margin:0}
       timer = setInterval(tick, 200);
       const j = await api('POST', { action: 'start' });
       if (me !== run) return;
-      if (!j.ok) { stop(); setView('locked'); refuse(j); return; }
+      if (!j.ok) { stop(); setView(best ? 'held' : 'locked'); refuse(j); if (canDaily()) $('daily').focus({ preventScroll: true }); return; }
       if (Number(j.videoSec) > 0) F.videoSec = Number(j.videoSec);
       okAt = now() + (Number(j.waitMs) || 0);
       track('slot_video_start');
@@ -470,7 +582,7 @@ main h1,main p{margin:0}
     win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.45, 0.08 + i * 0.09, 'triangle', 0.08)),
   };
 
-  /* ── リール（全員が同じ ¥2,000。絵柄に額は出さない） ── */
+  /* ── リール（いつも 7 がそろう。絵柄に額は出さない） ── */
   const SYMS = ['7', 'star', 'yen', 'dia', 'm'];
   const ORD = [SYMS, ['star', '7', 'm', 'yen', 'dia'], ['yen', 'dia', '7', 'm', 'star']];
   const PER = SYMS.length, LOOPS = 30;
@@ -523,19 +635,20 @@ main h1,main p{margin:0}
     reelEls.forEach((r) => r.classList.remove('hit')); stamp.classList.remove('on');
     mach.dataset.state = 'spin'; SFX.start();
     const halt = freeSpin();
-    const j = await api('POST', { action: 'spin' });
+    const j = await api('POST', { action: 'spin', expect: cur.amountOff });   // 見せていた額。違えばサーバーが changed を返す
     halt();
     if (!j.ok || !j.best) { restReels(); setView('ready'); refuse(j); return; }
-    facts(j); hold(j.best); track('slot_spin');   // 先に覚える（回っている途中で閉じても、クーポンは残る）
+    facts(j); left = Number(j.left) || 0; hold(j.best); ready.set(0); track('slot_spin');   // 先に覚える（回っている途中で閉じても、クーポンは残る）
     await Promise.all([spinReel(0, '7', 1100), spinReel(1, '7', 1600), spinReel(2, '7', 2200)]);
     mach.dataset.state = 'win'; reelEls.forEach((r) => r.classList.add('hit'));
-    stamp.querySelector('.off').innerHTML = `${yen(F.amountOff)}<small>引き</small>`;
+    stamp.querySelector('.rank').textContent = best.tier ? `${best.tier}等` : 'はずれなし';
+    stamp.querySelector('.off').innerHTML = `${yen(best.amountOff)}<small>引き</small>`;
     stamp.classList.add('on');
-    SFX.win(); if (!reduce) burst(90);
-    await wait(1900);
+    SFX.win(); if (!reduce) burst(best.tier ? 160 : 90);
+    await wait(best.tier && !reduce ? 2800 : 1900);      // 1等〜3等は、ランプの点滅を少し長く
     stamp.classList.remove('on'); reelEls.forEach((r) => r.classList.remove('hit'));
     setView('done');
-    say(`クーポン ${yen(F.amountOff)} 引き ${until(best.expiresAt)} まで`);
+    say(`${name(best)} ${yen(best.amountOff)} 引き ${until(best.expiresAt)} まで`);
     if (mine) focusTicket();
   }
   function focusTicket() { const t = $('ticket'); if (t) t.focus({ preventScroll: true }); }
@@ -562,15 +675,30 @@ main h1,main p{margin:0}
 
   /* ── 押したとき ── */
   function toggle(btn, box, on) { box.hidden = !on; btn.setAttribute('aria-expanded', on); }
-  $('slotRule').innerHTML = '<ul>' + [
-    '回せるのは 1 日 1 回です（0 時に戻ります）',
-    `クーポンは、${yen(F.minAmount)} 以上のお買い物 1 回に使えます`,
-    '期限は、回した日の 3 日後の 23:59 です',
-    '持てるクーポンは 1 枚です。使うか、期限が切れると、また回せます',
-    'ほかの値引き・クーポンコードとは一緒に使えません。大きい方が自動で入ります',
-  ].map((s) => `<li>${s.replace(/¥?[\d,:]+ (?:日後|日|回|枚|時|以上)/g, '<span class="nw">$&</span>')}</li>`).join('') + '</ul>';
+  function renderRules() {
+    const day = md(nextAt - 1);
+    const h = '<ul>' + [
+      ...(tiers.length ? [
+        `${day} は、先に回した順に、${tiers.map((x, i) => `${x.tier}等 ${yen(x.amountOff)} 引き（${i ? '次の ' : ''}${x.total} 名）`).join('・')}です。くじ引きではありません`,
+        '順番は、スロットを回したときに決まります（動画を見始めたときではありません）',
+        `1等・2等は XToolsPro3 ${FULL}（${MC.text('list:xtp3_full')}）だけに使えます。3等は ${yen(F.minAmount)} 以上のお買い物に使えます`,
+        '1等〜3等は、1 つの回線につき 1 枚です',
+        `${fcTotal + 1} 人目からと ${md(nextAt)} 以降は、全員 ${yen(F.amountOff)} 引きです`,
+      ] : []),
+      '回せるのは 1 日 1 回です（0 時に戻ります）',
+      ...(tiers.length ? [] : [`はずれなしで、全員に ${yen(F.amountOff)} 引きのクーポンが届きます`]),
+      `クーポンは、${yen(F.minAmount)} 以上のお買い物 1 回に使えます`,
+      '期限は、回した日の 3 日後の 23:59 です。次の日に回すと、新しいクーポン（新しい期限）が届きます',
+      'お持ちのクーポンの方が大きいときは、使うか期限が切れるまで回せません',
+      'ほかの値引き・クーポンコードとは一緒に使えません。大きい方が自動で入ります',
+    ].map((s) => `<li>${s.replace(/\d等 ¥[\d,]+ 引き|¥?[\d,:]+ (?:日後|日|回|枚|時|以上|名|人目)/g, '<span class="nw">$&</span>')}</li>`).join('') + '</ul>';
+    if ($('slotRule').innerHTML !== h) $('slotRule').innerHTML = h;
+  }
+  renderRules();
   $('ruleBtn').addEventListener('click', () => toggle($('ruleBtn'), $('slotRule'), $('slotRule').hidden));
   go.addEventListener('click', () => { if (view === 'locked') W.begin(); else if (view === 'ready') spin(); });
+  /* 今日の分: 押したその場で動画を始める（押す回数を増やさない）。ボタンが消えるので、今いる所は「あと◯秒」へ */
+  $('daily').addEventListener('click', () => { if (!canDaily()) return; setView('locked'); W.begin(); go.focus({ preventScroll: true }); });
   $('vplay').addEventListener('click', () => { const first = view === 'locked'; W.resume(); if (first) go.focus({ preventScroll: true }); });
   $('snd').addEventListener('click', () => { setSound(!sound); if (sound && view !== 'watching') tone(880, 0.08); });
   $('slotDone').addEventListener('click', async (e) => {
@@ -590,7 +718,7 @@ main h1,main p{margin:0}
     [['codeBtn', 'codeInfo'], ['ruleBtn', 'slotRule']].some(([b, x]) => { if (!$(x) || $(x).hidden) return false; toggle($(b), $(x), false); $(b).focus(); return true; });
   });
   /* 別のタブで買って戻ってきた・日付が変わった → 状態を読み直す（1 分に 1 回まで） */
-  const again = () => { if (['held', 'done', 'next', 'closed', 'ip'].includes(view) && Date.now() - loadedAt > 60000) { loadedAt = Date.now(); setMsg(null); load(); } };
+  const again = () => { if (['held', 'done', 'next', 'closed', 'ip'].includes(view) && Date.now() - loadedAt > 60000) { loadedAt = Date.now(); setMsg(null); load(); } else if (polling()) peek(); };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
   addEventListener('pageshow', (e) => { if (e.persisted) { loadedAt = 0; again(); } });
 
@@ -605,6 +733,7 @@ main h1,main p{margin:0}
 </html>
 <!--
 Version History
+- ver1.2 (2026-12-25): 毎日回せる形（持っていて今日まだ回せる人に「今日の分を回す」・今日は回した人に次の日）と、1/1 だけの先着（確変中の札・残りの表・いま回すと・changed・等の札・20 秒ごとの読み直し）。見せていた額を expect で送る・開きっぱなしの人は始まりと 1/2 の 0 時に自分で読み直す。お休み中の見た目は変更なし
 - ver1.1 (2026-12-24): 題に「お年玉」の札（段の期間だけ。お休み中は出さない）
 - ver1.0 (2026-12-24): 新規。クーポンスロット B（campaign=market・かならず ¥2,000 引き）のページ。見た目は試作 demo.html のスロットの面のまま（カートの言葉・A 抽選・試作の帯は外した）。動画は仮の物（assets/video/slot-intro.mp4・.jpg を同じ名前で差し替える）。noindex・入口はまだ無い（B3）
 -->

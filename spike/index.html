@@ -30,7 +30,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/lp.css?v=20261031">
 <!-- クーポン: 設定を読む・表示の出し入れ・購入ボタンに slot= を付ける。head で読むのは、描く前に決めて画面をずらさないため（data-hold） -->
-<script src="../assets/js/coupon.js?v=20261224b" data-hold></script>
+<script src="../assets/js/coupon.js?v=20261225a" data-hold></script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Spike","url":"https://market.youpapatools.com/spike/","image":"https://market.youpapatools.com/spike/img/og.jpg?v=092","applicationCategory":"BusinessApplication","operatingSystem":"Google Chrome","description":"Chrome 拡張「Spike」— CSV の行を、いまログインしている X のアカウントの「予約投稿」に、上から順に入れます。買い切り 10,000 円・PC 3 台まで・キーなしの体験版は 1 日 5 行まで。","offers":{"@type":"Offer","price":"10000","priceCurrency":"JPY","url":"https://market.youpapatools.com/spike/"},"publisher":{"@type":"Person","name":"Youパパ"}}
 </script>
@@ -278,4 +278,5 @@ Version History
   shot-01／shot-03.webp（.docs/store/shots/01・03.png を WebP に）・og.jpg（.docs/spike-lp/og.html を make_spike_og.py で撮り直し）。古い絵が残らないよう src と og:image に ?v=092。alt を新しい画面に。
   レイアウト・見出し・値段・色は変えていない
 - ver1.4 (2026-12-24): 主の購入ボタンの下に、クーポンスロットの 1 行（持っていない人＝/slot/ へ・持っている人＝入る額と期限）。出し入れは ../assets/js/coupon.js・スイッチは ../assets/market-campaign.json（off の間は見た目の変更なし）
+- ver1.5 (2026-12-25): coupon.js を ?v=20261225a に（クーポンスロットの行の額が、持っているクーポンの本物の額になる・フルだけのクーポンの人には出さない）。HTML の変更なし
 -->

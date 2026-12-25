@@ -3,8 +3,8 @@
 使い方:
     git archive main | tar -x -C <main を出したフォルダ>
     uv run --no-project --with playwright --with pillow python tests/coupon/same_check.py --base <main を出したフォルダ> --out <フォルダ>
-    … --width 390       1 つの幅だけ（同時に走らせると速い）
-トップ・/xtp3/・/spike/ × off・期間の外・設定が読めない を、360・390・1280 でページ全体を撮って比べる。
+    … --width 390 --page xtp3   1 つの幅・1 つのページだけ（同時に走らせると速い）
+トップ・/xtp3/・/spike/・/slot/ × off・期間の外・始まる前（on だが、あした始まる）・設定が読めない を、360・390・1280 でページ全体を撮って比べる。
 両方を同じサーバー・同じ時刻・動きなしで撮る。外は書体と React・Babel・Tailwind だけ読む（計測と動画は止める）。
 """
 from __future__ import annotations
@@ -17,18 +17,22 @@ import json
 import sys
 import threading
 import urllib.request
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
-PAGES = {"top": "/", "xtp3": "/xtp3/", "spike": "/spike/"}
+PAGES = {"top": "/", "xtp3": "/xtp3/", "spike": "/spike/", "slot": "/slot/"}
 # 撮るたびに絵の縮め方や角の丸みがゆれないように（GPU を使わない・絵を後回しにしない・全部描いてから撮る）
 FLAGS = ["--disable-gpu", "--disable-gpu-rasterization", "--disable-checker-imaging", "--disable-partial-raster", "--disable-lcd-text",
          "--disable-threaded-animation", "--disable-threaded-scrolling", "--run-all-compositor-stages-before-draw", "--disable-skia-runtime-opts", "--num-raster-threads=1"]
 OPEN = ("https://unpkg.com/", "https://cdn.tailwindcss.com/", "https://fonts.googleapis.com/", "https://fonts.gstatic.com/")
 SW = json.loads((ROOT / "assets/market-campaign.json").read_text(encoding="utf-8"))
+TOMORROW = (datetime.now(timezone(timedelta(hours=9))) + timedelta(days=1)).strftime("%Y-%m-%dT00:00:00+09:00")
+CLOSED = {"ok": True, "closed": True, "start": TOMORROW, "end": None, "daily": 1, "left": 1, "stock": {}, "best": None, "gone": None, "nextAt": 0,
+          "amountOff": 2000, "minAmount": 10000, "videoSec": 30, "now": {"tier": 0, "amountOff": 2000, "only": None, "ipHeld": False}, "tiers": []}
 _seen: dict[str, tuple[int, bytes, dict]] = {}
 
 
@@ -46,6 +50,9 @@ def serve(folder: Path) -> str:
 def gate(url: str):
     def f(route):
         u = route.request.url
+        if u.startswith(url + "/api/slot"):   # 始まっていない間の API の返り（main の画面も新しい画面も同じ物を受け取る）
+            route.fulfill(json=CLOSED)
+            return
         if u.startswith((url, "data:", "blob:")):
             route.fallback()
             return
@@ -89,6 +96,7 @@ def main() -> int:
     ap.add_argument("--base", required=True, help="main を出したフォルダ")
     ap.add_argument("--out", required=True)
     ap.add_argument("--width", type=int, choices=[360, 390, 1280])
+    ap.add_argument("--page", choices=list(PAGES))
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -98,16 +106,20 @@ def main() -> int:
     past["on"] = True
     for k in ("bulk", "slot"):
         past[k].update(on=True, start="2026-01-01T00:00:00+09:00", end="2026-01-02T00:00:00+09:00")
+    pre = json.loads(json.dumps(past))
+    for k in ("bulk", "slot"):
+        pre[k].update(start=TOMORROW, end="2099-01-01T00:00:00+09:00")
     off = dict(SW, on=False)
     states = {
         "off": lambda r: r.fulfill(json=off),
         "期間の外": lambda r: r.fulfill(json=past),
+        "始まる前": lambda r: r.fulfill(json=pre),
         "設定が読めない": lambda r: r.fulfill(status=404, body=""),
     }
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True, channel="chrome", args=FLAGS)
         for w in [a.width] if a.width else [360, 390, 1280]:
-            for name, where in PAGES.items():
+            for name, where in ([(a.page, PAGES[a.page])] if a.page else PAGES.items()):
                 base = shot(browser, old, where, w)
                 again = shot(browser, old, where, w)
                 need_same = ImageChops.difference(base, again).getbbox() if base.size == again.size else "大きさが違う"
@@ -131,4 +143,5 @@ if __name__ == "__main__":
     raise SystemExit(main())
 
 # Version History
+# - ver1.1 (2026-12-25): /slot/（お休み中）と「始まる前」を足す
 # - ver1.0 (2026-12-24): 新規
