@@ -6,7 +6,7 @@
 // applies_to.products＝[フル買切りの商品] のクーポンを、無ければ作る。あれば金額と商品の限定を確かめるだけ（直さない）。
 // フル買切りの商品は 12_stripe-webhook と同じく Price の lookup_key（設定の stripeProductLookupKey＝xtp3_full）で探す。
 // 商品の lookup_key が無い設定（スロット B＝market の MARKET_SLOT_2000）は、商品の限定なしで作る（コードの最低金額 ¥10,000 で守る）。
-// firstCome（先着の日）がある設定は、その賞のクーポンも作る（例 MARKET_SLOT_NY27_20000）: 使える回数の上限＝人数（stock）・期限＝redeemBy・
+// lottery（抽選）がある設定は、1等〜3等のクーポンも作る（例 MARKET_SLOT_NY27_20000）: 使える回数の上限＝人数（stock）・期限＝redeemBy・
 // 商品の限定＝賞の only（Price の lookup_key で探す）。API が出しすぎても、Stripe がこの上限で止める。
 // プロモーションコード（1 人 1 つ・1 回限り）は API（api/slot.js）が当たりのたびに作る。ここでは作らない。
 //
@@ -15,7 +15,7 @@
 //   node scripts/slot/stripe-setup.js --live                # 本番キー（sk_live_ / rk_live_）は --live が無いと拒否する
 //   node scripts/slot/stripe-setup.js --campaign market     # スロット B のクーポン（テスト。本番は --live）
 //   node scripts/slot/stripe-setup.js --e2e-code            # 通し E2E 用: スロット B のコード SLOT-… を 1 つ作って出す（テストモードだけ・API と同じ条件）
-//   node scripts/slot/stripe-setup.js --e2e-code --tier 1   # 同じく、先着の 1等（1|2|3）のコード
+//   node scripts/slot/stripe-setup.js --e2e-code --tier 1   # 同じく、1等（1|2|3）のコード
 //   オプション: --campaign nenmatsu（既定。--e2e-code のときは market）  --env-file <パス>（KEY=VALUE の行・リポジトリの外に置く）  --product prod_…（フル買切りの商品を探さずに使う）
 //
 // キーは環境変数 STRIPE_SECRET_KEY か --env-file から読む。値は出力しない。
@@ -75,7 +75,7 @@ function couponProblems(c, prize, productId, limits) {
   return out;
 }
 
-/** 通し E2E 用のコードを 1 つ（API の spin と同じ sureCode で作る）。prize はふだんの賞か firstCome の賞。クーポンが無ければ作らない */
+/** 通し E2E 用のコードを 1 つ（API の spin と同じ sureCode で作る）。prize はふだんの賞か lottery の賞。クーポンが無ければ作らない */
 async function makeE2eCode({ api, cfg, prize, dry, log, err, now }) {
   const coupon = await retrieveCoupon(api, prize.coupon);
   if (!coupon) {
@@ -131,9 +131,9 @@ async function run({ argv, env, fetchImpl, log, err = log, now }) {
   let e2ePrize = cfg.prizes[0];
   if (hasFlag('--tier')) {
     const tier = argValue('--tier', '');
-    e2ePrize = e2e && cfg.firstCome ? cfg.firstCome.prizes.find((p) => String(p.tier) === tier) : null;
+    e2ePrize = e2e && cfg.lottery ? cfg.lottery.prizes.find((p) => String(p.tier) === tier) : null;
     if (!e2ePrize) {
-      err('--tier は --e2e-code と一緒に、設定の firstCome にある等（1|2|3）で使います');
+      err('--tier は --e2e-code と一緒に、設定の lottery にある等（1|2|3）で使います');
       return 2;
     }
   }
@@ -153,12 +153,12 @@ async function run({ argv, env, fetchImpl, log, err = log, now }) {
     }
     return products.get(lookupKey);
   };
-  // 作る物: ふだん（年末）の賞と、先着の日の賞。limits はスロット B だけ確かめる（年末のクーポンは上限も期限も付けていない）
-  const fc = cfg.firstCome;
+  // 作る物: ふだん（年末）の賞と、抽選の賞（1等〜3等）。limits はスロット B だけ確かめる（年末のクーポンは上限も期限も付けていない）
+  const lot = cfg.lottery;
   const targets = cfg.prizes.map((prize) => ({ prize, lookupKey: cfg.stripeProductLookupKey, label: `${prize.rank}位`, minAmount: cfg.minAmount,
     limits: cfg.switchKey ? { max: null, redeemBy: null } : null, metadata: { campaign: cfg.campaign, rank: prize.rank } }))
-    .concat((fc ? fc.prizes : []).map((prize) => ({ prize, lookupKey: prize.only, label: `先着 ${prize.tier}等`, minAmount: prize.minAmount,
-      limits: { max: prize.stock, redeemBy: fc.redeemByMs / 1000 }, metadata: { campaign: cfg.campaign, tier: prize.tier } })));
+    .concat((lot ? lot.prizes : []).map((prize) => ({ prize, lookupKey: prize.only, label: `${prize.tier}等`, minAmount: prize.minAmount,
+      limits: { max: prize.stock, redeemBy: lot.redeemByMs / 1000 }, metadata: { campaign: cfg.campaign, tier: prize.tier } })));
 
   let bad = 0;
   for (const { prize, lookupKey, label, minAmount, limits, metadata } of targets) {
@@ -219,6 +219,7 @@ if (require.main === module) {
 module.exports = { couponProblems, findProductId, run };
 
 // Version History
+// ver1.3 - 2026-12-26 - 設定の lottery（抽選）を読む（3等の上限 30・期限 2/4 0:00 は設定のとおり）。先着の日（firstCome）は消した
 // ver1.2 - 2026-12-25 - 先着の日（設定の firstCome）のクーポン 3 つも作る（上限＝人数・期限・フルだけ）。上限と期限も確かめる。--e2e-code に --tier 1|2|3。
 //                       --product は「フル買切りの商品」の指定に（スロット B のふだんの ¥2,000 には付けない）
 // ver1.1 - 2026-12-24 - スロット B（--campaign market・商品の限定なしの MARKET_SLOT_2000）と --e2e-code（テストモードに SLOT- のコードを 1 つ）。テストで動かせるよう main を run({argv, env, fetchImpl, log, err, now}) に

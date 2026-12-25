@@ -9,12 +9,15 @@
        node tests/slot/dev_server.js 5610 rand 0 "" on  → 始まっている（きのうから・段の終わりはファイルの日付。過ぎていれば 28 日後）
          → http://127.0.0.1:5610/slot/（スロット B のページ。動画は 30 秒）
        … off → 一番上の on が false ／ out → on だが期間の外（きのう終わった）／ pre → on だが始まる前（あした始まる）
-       … ny → 2027/1/1（先着の日）にする: サーバーとページの時計を、今の時刻のまま日付だけ 1/1 へずらす。スイッチはファイルのまま on
-         1 回線 1 枚の決まりも本物どおり（別の回線は x-forwarded-for で名乗る）。先着の残りを変える・はじめからやり直すのは下の入口
+       … ny → 2027/1/1（確変の日）にする: サーバーとページの時計を、今の時刻のまま日付だけ 1/1 へずらす。スイッチはファイルのまま on
+         （ふだんの確率の日は /__dev/skip?ms=86400000 で 1/2 に）。1 回線 1 日 3 回も本物どおり（別の回線は x-forwarded-for で名乗る）
+       3 つ目の等の指定（1・seq:1,0,3,2・rand）は、スロット B では「引く等」（0＝¥2,000）。ny のように抽選の日だけ効く。在庫と持っている札の決まりは本物どおり
+         回せた回だけ seq が進む（年末と違い、ページを読み直しても回数と在庫は戻さない。1 日 1 回なので、次の等を見るのは /__dev/reset か /__dev/skip のあと）
+         例: node tests/slot/dev_server.js 5610 seq:1,0,3,2 0 "" ny demo
        … on demo → 見本を人に見せる用: 購入ボタンは本番の決済に行かず「見本です」の画面に・計測のタグを外す
          → http://127.0.0.1:5610/ ・ /xtp3/#plans ・ /spike/
      確認用の入口（本番には無い）: /__dev/use?code=SLOT-…（決済で使ったことにする）・/__dev/skip?ms=86400000（API の時計だけ進める。
-       ny は、読み直すとページの時計も進む＝1/2 の画面）・/__dev/fc?left=0,5,22（先着の残り。回線の印は消さない）・/__dev/reset（全部はじめから） */
+       ny は、読み直すとページの時計も進む＝1/2 の画面）・/__dev/left?n=0,5,30（1等〜3等の残り）・/__dev/reset（回数・在庫・時計をはじめから。seq は続きから） */
 'use strict';
 const http = require('node:http');
 const fs = require('node:fs');
@@ -58,12 +61,19 @@ function campaignJson() {
   Object.assign(j.slot, { on: true, start, end: CAMP === 'out' ? end : null });
   return j;
 }
+/** スロット B: その等を引く目（確変の日と、ふだんの日で境目が違う） */
+function marketRoll(tier) {
+  if (!tier) return S.ROLL_MAX - 1;
+  const boost = S.jstDate(clock()) === LOTTERY.boostDay && campaignJson().slot.special === LOTTERY.boostDay;
+  return LOTTERY.prizes.slice(0, tier - 1).reduce((s, p) => s + (boost ? p.boostBp : p.bp), 0);
+}
 const marketDeps = {
   config: S.loadConfig(path.join(ROOT, 'slot', 'config'), 'market'), redis: new FakeRedis(),
   stripe: S.stripeRest('sk_test_dev_server_fake', stripeApi.fetch), now: clock,
+  roll: SEQ ? () => marketRoll(SEQ[seqAt++ % SEQ.length]) : FIX == null ? undefined : () => marketRoll(FIX),
 };
-const FC = marketDeps.config.firstCome;
-if (CAMP === 'ny') shift = Date.parse(FC.day) - Date.parse(S.jstDate(clock()));
+const LOTTERY = marketDeps.config.lottery;
+if (CAMP === 'ny') shift = Date.parse(LOTTERY.boostDay) - Date.parse(S.jstDate(clock()));
 /** ny: ページの時計もサーバーと同じだけずらす（期限・「1/1」の文・段の期間が、本物の 1/1 と同じになる） */
 const pageClock = () => '<script>(function(){var D=Date,s=' + (clock() - Date.now()) + ';window.Date=new Proxy(D,{construct:function(t,a){return a.length?new t(...a):new t(t.now()+s);},'
   + 'apply:function(){return new D(D.now()+s).toString();},get:function(t,k){return k==="now"?function(){return t.now()+s;}:t[k];}});})();</script>';
@@ -82,9 +92,9 @@ http.createServer((req, res) => {
   if (u.pathname === '/__dev/use') { json(200, { ok: stripeApi.redeem(u.searchParams.get('code')) }); return; }
   if (u.pathname === '/__dev/skip') { skipped += Number(u.searchParams.get('ms')) || 0; json(200, { now: clock() }); return; }
   if (u.pathname === '/__dev/reset') { marketDeps.redis = new FakeRedis(); skipped = 0; json(200, { ok: true }); return; }
-  if (u.pathname === '/__dev/fc') {
-    const left = (u.searchParams.get('left') || '').split(',');
-    FC.prizes.forEach((p, i) => marketDeps.redis.call('HSET', 'slot:market:fc:' + FC.day, p.tier, Number(left[i]) || 0));
+  if (u.pathname === '/__dev/left') {
+    const left = (u.searchParams.get('n') || '').split(',');
+    LOTTERY.prizes.forEach((p, i) => marketDeps.redis.call('HSET', 'slot:market:lot:' + LOTTERY.from, p.tier, Number(left[i]) || 0));
     json(200, { ok: true });
     return;
   }
@@ -96,7 +106,9 @@ http.createServer((req, res) => {
       const q = Object.fromEntries(u.searchParams);
       const campaign = ((req.method === 'POST' ? S.parseBody(raw) : q) || {}).campaign;
       if (campaign === 'market') {
+        const at = seqAt;
         const r = await S.handle(marketSvc(), { method: req.method, query: q, body: raw, ip: req.headers['x-forwarded-for'] || '127.0.0.1' });
+        if (r.status !== 200) seqAt = at; // 断られた回（too_early・limit など）は、次に回した人が同じ等を引く
         json(r.status, r.body);
         return;
       }
@@ -141,6 +153,7 @@ http.createServer((req, res) => {
 
 /*
 Version History
+- ver1.6 (2026-12-26): スロット B でも引く等を決められる（1・seq:1,0,3,2）・ny は確変の日・/__dev/fc → /__dev/left（先に回した順は無くなった）
 - ver1.5 (2026-12-25): 6 つ目に ny（先着の日 2027/1/1 にする）と pre（始まる前）・/__dev/fc・/__dev/reset・別の回線（x-forwarded-for）
 - ver1.4 (2026-12-24): on のとき、段の終わりはファイルの日付のまま（トップ・/xtp3/・/spike/ の見本用）・7 つ目に demo（見本: 購入ボタンを本番につながない）
 - ver1.3 (2026-12-24): 動画の途中から返せる（Range → 206）・起動の表示にスロット B のページ /slot/

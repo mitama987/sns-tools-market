@@ -16,7 +16,7 @@
    作るのに失敗したら回数と在庫を戻して try_again（REFUND_LUA）。
    期間・回数・在庫・確率・クーポン ID は slot/config/<キャンペーン>.json が正本（ページには配らない・vercel.json で塞ぐ）
 
-   スロット B（キャンペーン market・設定に switch がある物）は makeMarketService: 動画を見てから 1 日 1 回・はずれなし。
+   スロット B（キャンペーン market・設定に switch がある物）は makeSureService: 動画を見てから 1 日 1 回・はずれなし。
    設定に lottery があり、スイッチの lottery が true で、日本時間の今日が from〜to の間は、1等〜3等の抽選（当たらなければ、ふだんの ¥2,000）。
    ほかの日は全員が同じ額（乱数も引かない）。確率は、boostDay とスイッチの special と今日が同じ日だけ boost（確変）、ほかは prob。
    確率は、購入の有無・回した回数・回線では変えない。どの確率と在庫かは、spin が届いた時刻の日付で決める。
@@ -446,13 +446,13 @@ async function issueCode({ redis, stripe }, { k, rank, t, keepTtl, create, extra
 }
 
 /**
- * 設定に switch があればスロット B（makeMarketService）、無ければ年末
+ * 設定に switch があればスロット B（makeSureService）、無ければ年末
  * @param {{config:object, redis:{eval:Function, pipeline:Function}, stripe:{createPromotionCode:Function, deactivatePromotionCode:Function},
  *          now?:()=>number, roll?:()=>number, switch?:object|null}} deps
  */
 function makeService(deps) {
   const cfg = deps.config;
-  if (cfg.switchKey) return makeMarketService(deps);
+  if (cfg.switchKey) return makeSureService(deps);
   const redis = deps.redis;
   const stripe = deps.stripe;
   const now = deps.now || Date.now;
@@ -532,7 +532,7 @@ function makeService(deps) {
 
 /** スロット B: 動画を見て（start）→ 回す（spin）。抽選の期間は 1等〜3等を引く（当たらなければ、ふだんの額）・ほかの日は全員ふだんの額。
  *  返りの形は年末の物＋ページが使う項目 */
-function makeMarketService(deps) {
+function makeSureService(deps) {
   const cfg = deps.config;
   const redis = deps.redis;
   const stripe = deps.stripe;

@@ -1,6 +1,6 @@
 # クーポンスロットのサーバー側（年末大感謝祭・スロット B）
 
-1〜6 は年末（キャンペーン `nenmatsu`・2026-12-14 に終了）。スロット B（キャンペーン `market`・かならず ¥2,000 引き）は 7。API と土台は同じで、`campaign` で選ぶ（書かなければ年末）。
+1〜6 は年末（キャンペーン `nenmatsu`・2026-12-14 に終了）。スロット B（キャンペーン `market`・抽選で 1等〜3等・当たらなくても ¥2,000 引き）は 7。API と土台は同じで、`campaign` で選ぶ（書かなければ年末）。
 
 XTP3 の LINE オプチャ向け「年末大感謝祭 クーポンスロット」。ページ `xtp3/slot/index.html` が `/api/slot` を呼ぶ。抽選はサーバーだけ。
 
@@ -50,34 +50,42 @@ XTP3 の LINE オプチャ向け「年末大感謝祭 クーポンスロット�
 3. Preview で 1 回当てて、Stripe のダッシュボードにコードができ、フル買切りの決済で値引きされるのを確かめる
 
 ## 6. 確かめ方
-- `node --test tests/slot/slot.test.js`（偽の Redis と偽の Stripe・100 件＝年末 45＋スロット B 55）
+- `node --test tests/slot/slot.test.js`（偽の Redis と偽の Stripe・107 件＝年末 45＋スロット B 62。本物の乱数で 30 万回引いて、割合が設定の ±5σ に入るかも見る）
 - `uv run --no-project --with playwright python tests/coupon/browser_check.py --out <フォルダ>`（トップ・/xtp3/・/spike/ の表示。`--part 360／390／1280／ny360／ny390／ny1280／moves／shift`。ny＝1/1: 決済の表と画面の額が同じか）
 - `git archive main | tar -x -C <フォルダ>` → `uv run --no-project --with playwright --with pillow python tests/coupon/same_check.py --base <そのフォルダ> --out <フォルダ>`（トップ・/xtp3/・/spike/・/slot/ が、スイッチ off・期間の外・始まる前・設定が読めない とき、main と 1 画素も変わらないか。`--width`・`--page` で分けられる）
 - `uv run --no-project --with playwright python tests/slot/browser_check.py --out <フォルダ>`（スロット B のページと coupon.js・実際の Chrome・12 の部品を `--part` で同時に走らせられる・外への通信は全部止める）
-- `uv run --no-project --with lupa python tests/slot/lua_check.py`（本物の Lua・69 項目＝年末 34＋スロット B 35）
-- `node tests/slot/dev_server.js 5610 [0〜3|rand] [遅れ ms] [今の時刻]` → `http://127.0.0.1:5610/xtp3/slot/`（偽物だけ・Stripe には行かない）。スロット B は 6 つ目に `on`／`off`／`out`／`pre`（on だが、あした始まる）／`ny`（2027/1/1 にする。サーバーとページの時計を、日付だけずらす）（例 `node tests/slot/dev_server.js 5610 rand 0 "" on`）。`/__dev/use?code=`（決済で使ったことにする）・`/__dev/skip?ms=`（API の時計だけ進める）
-- 1/1 の見本: `node tests/slot/dev_server.js 5610 rand 0 "" ny demo`。先着の残りを変える `/__dev/fc?left=0,5,22`・はじめから `/__dev/reset`・1/2 にする `/__dev/skip?ms=86400000`（どれも、したあとページを読み直す）。1 回線 1 枚も本物どおりなので、1等のあとに別の等を見るときは reset から
+- `uv run --no-project --with lupa python tests/slot/lua_check.py`（本物の Lua・74 項目＝年末 34＋スロット B 40）
+- `node tests/slot/dev_server.js 5610 [0〜3|seq:1,0,3,2|rand] [遅れ ms] [今の時刻]` → `http://127.0.0.1:5610/xtp3/slot/`（偽物だけ・Stripe には行かない）。スロット B は 6 つ目に `on`／`off`／`out`／`pre`（on だが、あした始まる）／`ny`（2027/1/1 にする。サーバーとページの時計を、日付だけずらす）（例 `node tests/slot/dev_server.js 5610 rand 0 "" on`）。`/__dev/use?code=`（決済で使ったことにする）・`/__dev/skip?ms=`（API の時計だけ進める）
+- 1/1 の見本: `node tests/slot/dev_server.js 5610 seq:1,0,3,2 0 "" ny demo`（引く等をこの順に。0＝¥2,000）。残りを変える `/__dev/left?n=0,5,30`・回数と在庫と時計をはじめから `/__dev/reset`（seq は続きから＝次の等が見られる）・ふだんの確率の 1/2 にする `/__dev/skip?ms=86400000`（どれも、したあとページを読み直す）。1 日 1 回・1 回線 3 回・在庫・持っている札の決まりは本物どおり
 - 見本を人に見せるとき: `node tests/slot/dev_server.js 5610 rand 0 "" on demo`（購入ボタンは本番の決済に行かない・計測のタグを外す）→ `/`・`/xtp3/#plans`・`/spike/`・`/slot/`
 
 ## 7. スロット B（キャンペーン `market`・2026-12-24）
-計画の正本は 10_ClaudeCompany `.docs/market-coupon-plan.md`（3-3〜3-6・4-4）と、毎日回せる・1/1 の確変中は `.docs/market-slot-kakuhen-plan.md`（2026-12-25）。
+計画の正本は 10_ClaudeCompany `.docs/market-coupon-plan.md`（3-3〜3-6・4-4）と、抽選は `.docs/market-slot-lottery-plan.md`（2026-12-25。先に回した順だった `market-slot-kakuhen-plan.md` は、頭の注記の所だけ生きている）。
 
 ### 決まり（`slot/config/market.json`）
-- 抽選なし（乱数で額を決める道は作らない）。ふだんは全員が同じ ¥2,000（`prizes` は「100%・在庫なし」の 1 つだけ。ほかの形は設定ごと読めない扱い＝景品表示法で「値引き」と言える形を守る）
-- 1 人 1 日 1 回（日本時間 0 時に戻る）・1 IP 1 日 5 回・30 秒の動画を見てから。**持っていても毎日回せる**: 新しいコード（新しい期限）が届き、前のコードは無効にしない（その期限まで使える）。サーバーとブラウザが覚えるのは新しい 1 枚
-- 回せないのは、持っている額の方が、いま回すと届く額より大きい間だけ（`holding`。1等〜3等を持つ人が 1/2 に回して ¥2,000 に下がるのを防ぐ）。使うか期限が切れたら回せる
+- はずれなし: 抽選の期間（下）は 1等〜3等を引き、当たらなければ ¥2,000。ほかの日は全員 ¥2,000（`prizes` は「100%・在庫なし」の 1 つだけ。ほかの形は設定ごと読めない扱い）
+- 1 人 1 日 1 回（日本時間 0 時に戻る）・1 IP 1 日 3 回・30 秒の動画を見てから。**持っていても毎日回せる**: 新しいコード（新しい期限）が届き、前のコードは無効にしない（その期限まで使える）。サーバーとブラウザが覚えるのは 1 枚
+- 持っている札（期限内・未使用）の方が大きい、または同じ等を引いたら `kept`: 回数だけ数え、在庫とコードはそのまま（Stripe は呼ばない）。¥2,000 どうしは新しい 1 枚
 - コード `SLOT-<8 文字>`・1 回限り・¥10,000 以上（`restrictions: {minimum_amount, minimum_amount_currency: "jpy"}`・通貨も必須）・期限は回した日（日本時間）の 3 日後 23:59:59
 - クーポン `MARKET_SLOT_2000`（商品の限定なし）
 
-### 先着の日（1/1 の「確変中」・`market.json` の `firstCome`）
-- **回した順だけ**で決まる: 1等 ¥20,000 引き 3 名 → 2等 ¥10,000 引き 5 名（どちらも `xtp3_full` だけ・コードの最低金額 ¥30,000）→ 3等 ¥5,000 引き 22 名（¥10,000 以上）→ そのあとは全員 ¥2,000
-- 出る条件: 日本時間の今日 ＝ `firstCome.day` ＝ スイッチの `slot.special`。どれかが違えば先着なし（全員 ¥2,000）。`special` を消せば先着だけ止まる
-- 境目はサーバーに届いた時刻: 1/1 23:59:59.999 まで先着・1/2 0:00:00.000 からは、残りがあっても全員 ¥2,000
-- 1等〜3等は 1 つの回線（IP）に 1 枚。2 人目は ¥2,000（残りは減らない）
-- 見せた額と違う額は渡さない: ページが `expect`（見せていた額）を送り、違えば何も数えずに `changed`。無ければ確かめない
-- 発行か保存に失敗したら、残り・回数・回線の印を全部戻す（`REFUND_LUA`。通信が落ちたらもう 1 回だけ呼ぶ。印を消せたときだけ残りを戻すので、2 回呼んでも増えすぎない）
-- 形の確かめ（違えば設定ごと null＝閉じる側）: `tier` は 1 からの連番・`stock` は正の整数・額は大きい順でふだんより大きく最低金額より小さい・`redeemBy` はその日のコードの期限より後
-- Stripe のクーポンにも同じ人数の上限（`max_redemptions`）と期限（`redeem_by`）を付ける＝出しすぎても、使える数はそこで止まる
+### 抽選（`market.json` の `lottery`・2027/1/1〜1/31・1/1 だけ「確変中」）
+| | 値引き | ふだん（`prob`） | 1/1（`boost`） | 期間の合計（`stock`） | 使える商品 |
+|---|---|---|---|---|---|
+| 1等 | ¥20,000 | 1/100（100） | 1/10（1000） | 3 | `xtp3_full` だけ（コードの最低金額 ¥30,000） |
+| 2等 | ¥10,000 | 1/30（334） | 1/5（2000） | 5 | 同じ |
+| 3等 | ¥5,000 | 1/10（1000） | 1/3（3334） | 30 | ¥10,000 以上 |
+| それ以外の全員 | ¥2,000 | 残り（8566） | 残り（3666） | なし | ¥10,000 以上 |
+
+- 確率は文字（`"1/100"`）が正本。サーバーは 1 万分の 1 刻みに**切り上げる**（かっこの中）＝表示より不利にしない。`crypto.randomInt` で 0〜9999 を引き、1等から順に区切る（`rankFromRoll`）
+- 抽選する条件: スイッチの `slot.lottery` が `true` で、日本時間の今日が `from`〜`to`。確変は、さらに `boostDay` ＝ スイッチの `slot.special` ＝ 今日。`special` を消せばふだんの確率に、`lottery` を false にすれば全員 ¥2,000 に（配った札は期限まで使える）
+- 確率は、購入の有無・回した回数・回線・持っている札で変えない
+- 境目は spin がサーバーに届いた時刻: 1/1 23:59:59.999 は確変・1/2 0:00 からはふだん・2/1 0:00 からは在庫があっても全員 ¥2,000
+- 引いた等の在庫が 0 なら、下の等へ（1等 → 2等 → 3等 → ¥2,000。上の等には上がらない）。在庫は期間の合計（1/1 に出た分は 1/2 からも減ったまま）
+- 発行か保存に失敗したら、回数と在庫を戻して `try_again`（もう一度回すと引き直し）。戻しは `REFUND_LUA`・通信が落ちたらもう 1 回だけ呼ぶ・印（`undo`）を消せた 1 回だけ戻すので、2 回呼んでも増えすぎない
+- 形の確かめ（違えば設定ごと null＝閉じる側）: 日付は本当にある日で `from` ≦ `boostDay` ≦ `to`・`tier` は 1 からの連番・`stock` は正の整数・確率は `"1/n"`（n は 10000 まで）で確変の方が高く、確変の合計が 1 まで・額は大きい順でふだんより大きく最低金額より小さい（¥0 にしない）・クーポンの ID は重ならない・`redeemBy` は最後の日のコードの期限より後
+- 別の月に続けるとき: `from`・`to`・`boostDay`（確変をしなくても期間の中の日が要る。`special` が無ければ確変にならない）・`redeemBy` と、Stripe のクーポン 3 つを替える。在庫の鍵は `from` ごとなので、数え直しになる
+- Stripe のクーポンにも同じ人数の上限（`max_redemptions`）と期限（`redeem_by`・2/4 0:00）を付ける＝出しすぎても、使える数はそこで止まる
 
 ### 入・切（`assets/market-campaign.json`）
 - 一番上の `on` と `slot.on` の両方が true で、`slot.start`〜`slot.end`（null は期限なし）の間だけ `start`・`spin` が通る。ほかは `closed`（Redis も Stripe も呼ばない）。日時がおかしいときも `closed`
@@ -86,18 +94,21 @@ XTP3 の LINE オプチャ向け「年末大感謝祭 クーポンスロット�
 - ページと 12_stripe-webhook も同じファイルを読む。関数には `vercel.json` の `includeFiles` で同梱（`/assets/` は配る・`/slot/config/` は配らない）
 
 ### API
-- `GET /api/slot?campaign=market&player=<uuid v4>` → `{ok, closed, start, end:null可, daily:1, left:0|1, stock:{}, best, gone:null|{reason:"used"|"expired", expiresAt(ms), amountOff}, nextAt(ms・次の 0 時), amountOff:2000, minAmount:10000, videoSec:30, now, tiers}`
+- `GET /api/slot?campaign=market&player=<uuid v4>` → `{ok, closed, start, end:null可, daily:1, left:0|1, stock:{}, best, gone:null|{reason:"used"|"expired", expiresAt(ms), amountOff}, nextAt(ms・次の 0 時), amountOff:2000, minAmount:10000, videoSec:30, tiers, boost}`
   - `best`: null か `{rank:1, code, expiresAt(ms), amountOff, tier:0〜3, only:null|"xtp3_full"}`（`tier` 0＝ふだん）。期限内で未使用のコードだけ（年末と違い、切れたら null）。`gone` は前のコードがなぜ無いか（期限のあと 7 日まで）
-  - `now`: `{tier, amountOff, only, ipHeld}`＝この人がいま回すと届く物。`ipHeld` は「先着は残っているが、この回線には渡し済みなので、ふだんの額」
-  - `tiers`: `[{tier, amountOff, total, left}]`（先着の日だけ・`left` は Redis の本物の数）。ほかの日は `[]`
+  - `tiers`: `[{tier, amountOff, total, left, prob, usual}]`（抽選の期間だけ・ほかの日は `[]`）。`left` は Redis の本物の数・`prob` は今日の確率・`usual` はふだんの確率（どちらも設定の文字のまま）
+  - `boost`: 確変中か（1/1 だけ `true`）
   - 一番外の `amountOff`・`minAmount` は、いつもふだんの額。届いた額は `best.amountOff`
 - `POST {campaign:"market", action:"start", player}`（再生を始めたとき・見直すと数え直し）→ `{ok, videoSec, waitMs:27000}`
-- `POST {campaign:"market", action:"spin", player, expect:<見せていた額>}` → `{ok, rank:1, left:0, stock:{}, best, replaced:null, kept:false, nextAt, amountOff, minAmount, tier, now, tiers}`（`now`・`tiers` は回した後の物）。`expect` は 0 以上の整数か、無し（形が違えば `bad_request`）
-- `POST {campaign:"market", action:"selftest"}` → `{ok:true}`: 本番の鍵で発行できるかの試し。ふだんのクーポンと、先着の日が終わるまでは残りのある等のクーポンで、`SLOTTEST-<8 文字>`・120 秒のコードを作って、すぐ無効にする。60 秒に 1 回（ほかは `too_soon` 429）・先着も回数も変えない・スイッチが off でも動く。失敗は `server_error` と `failed`（だめだった等・0＝ふだん）
-- 失敗 `{ok:false, error}`: 年末の物に加えて `holding` 409（`best` つき・持っている額の方が大きい）・`too_early` 409（`waitMs` つき・見始めていない／1 時間たったら null）・`changed` 409（`now`・`tiers` つき。動画の開始時刻は残るので、見直さずにもう一度押せる）。`start` でも `closed`・`holding`・`limit`・`ip_limit` を返す（見る前に知らせる）。許可リストに無い `campaign` は `bad_request`
+- `POST {campaign:"market", action:"spin", player}` → `{ok, rank:1, left:0, stock:{}, best, replaced:null, kept, nextAt, amountOff, minAmount, tier, tiers, boost}`
+  - `tier`: 今回出た等（下の等へ落とした後・0＝¥2,000）。`kept` が `true` なら `best` は前から持っている札のまま（`tier` と `best.tier` が違うことがある）。`tiers` は回した後の残り
+- `POST {campaign:"market", action:"selftest"}` → `{ok:true}`: 本番の鍵で発行できるかの試し。ふだんのクーポンと、抽選の期間が終わるまでは残りのある等のクーポンで、`SLOTTEST-<8 文字>`・120 秒のコードを作って、すぐ無効にする。60 秒に 1 回（ほかは `too_soon` 429）・在庫も回数も変えない・スイッチが off でも動く。失敗は `server_error` と `failed`（だめだった等・0＝ふだん）
+- 失敗 `{ok:false, error}`: 年末の物に加えて `too_early` 409（`waitMs` つき・見始めていない／1 時間たったら null）。`start` でも `closed`・`limit`・`ip_limit` を返す（見る前に知らせる）。許可リストに無い `campaign` は `bad_request`
 - `try_again`（発行の失敗）は回数を戻し、動画の開始時刻は残す＝見直さずにもう一度回せる
 
 ### ページ（`slot/index.html`・公開の住所は `/slot/`・noindex・2026-12-24）
+> 2026-12-26 の時点で、この節と下の coupon.js・トップの節は**作り直す前の画面**（先に回した順・`now`・`expect`・`changed`）のまま。API は抽選に替わったので、今のページは動かない。L2 で画面と一緒に書き直す
+
 - 見た目は試作 `demo.html`（10_ClaudeCompany `outputs/99_ops/2026-12-24_market-cart-coupon/`・Fable の案）のスロットの面のまま。文の正本は計画の 4-4 と、`market-slot-kakuhen-plan.md` の 5-1
 - 場面（`#slot[data-view]`）: `loading`／`locked`（見る前）／`watching`／`ready`（回せる）／`spinning`／`done`（今届いた札）／`held`（持っている札）／`next`（今日は使い終わり）／`ip`（回線の上限）／`closed`（お休み中。配った札は見せる）
 - 動画: `assets/video/slot-intro.mp4`（＋最初のコマ `slot-intro.jpg`）。**今は仮の 30 秒**。本物は同じ名前で 2 つとも差し替える（長さは 30 秒のまま。変えるなら `slot/config/market.json` の `videoSec` も）
@@ -140,19 +151,20 @@ XTP3 の LINE オプチャ向け「年末大感謝祭 クーポンスロット�
 - `spins`・`ipspins`・`best`・`lock` は年末と同じ形（`best` は期限＋7 日で消える）。`stock`・`total`・`orphans` は使わない
 - `slot:market:start:<player>`: 動画を見始めた時刻（1 時間。発行できたら消す）
 - `slot:market:days`: HASH 日本の日付 → 発行できた数（消えない。週ごとに回した数を見る用。`spins` は 2 日で消えるため）
-- `slot:market:fc:<日付>`: HASH 等 → 先着の残り（消えない・無ければ設定の人数から）／`slot:market:fcip:<日付>:<IP>`: その回線に 1等〜3等を渡した印（2 日）／`slot:market:selftest`: 60 秒の印
+- `slot:market:lot:<from>`: HASH 等 → 抽選の残り（消えない・無ければ設定の数から）／`slot:market:undo:<player>`: 発行に失敗したら戻す印（20 秒）／`slot:market:selftest`: 60 秒の印
 - `best` に `off`（額）・`tier`・`only` を足した。`off` が無い記録は、ふだんの額として扱う
-- 判定と加算は `SURE_LUA` の 1 回の EVAL（busy → いまの等を決める → holding → limit → ip_limit → too_early → changed → win）。同時に押されても先着の数を超えない。戻しは `REFUND_LUA` を共用（`KEYS[6]` の回線の印は、1等〜3等を渡したときだけ渡す）。並びを変えたら `slot.js`・`fakes.js`・`lua_check.py` をそろえる
+- 判定と加算は `DRAW_LUA` の 1 回の EVAL（busy → limit → ip_limit → too_early〔ここまで何も書かない〕→ 在庫が無ければ下の等 → 持っている札と比べて kept → win）。同時に押されても在庫を超えない。戻しは `REFUND_LUA` を共用（`KEYS[6]` の印はスロット B だけ渡す）。並びを変えたら `slot.js`・`fakes.js`・`lua_check.py` をそろえる
 
 ### 始める前にやること
 - `node scripts/slot/stripe-setup.js --campaign market --dry-run` → `--dry-run` なし（本番は `--live`）
-  - ふだんの 1 つと、先着の 3 つ（`MARKET_SLOT_NY27_20000`・`_10000`・`_5000`。上限 3・5・22 回・期限 1/5 0:00・1等と 2等はフルだけ）。既にあれば、額・商品の限定・上限・期限を確かめるだけ
-- 通し E2E 用のコード: `node scripts/slot/stripe-setup.js --e2e-code`（先着の等は `--tier 1|2|3`。テストモードのキーだけ。本番キーは `--live` でも拒否）
+  - ふだんの 1 つと、1等〜3等の 3 つ（`MARKET_SLOT_NY27_20000`・`_10000`・`_5000`。上限 3・5・30 回・期限 2/4 0:00・1等と 2等はフルだけ）。既にあれば、額・商品の限定・上限・期限を確かめるだけ
+- 通し E2E 用のコード: `node scripts/slot/stripe-setup.js --e2e-code`（1等〜3等は `--tier 1|2|3`。テストモードのキーだけ。本番キーは `--live` でも拒否）
 - 発行の試し: `node scripts/slot/probe.js --selftest`（スイッチが off でも使える）
-- 1/1 の夜の見張り: `node scripts/slot/probe.js`（スイッチ・GET の 3 段・selftest。終了コード 0＝全部 OK・1＝NG）。回す・見始めは送らないので、先着は減らない
+- 1/1 の夜の見張り: `node scripts/slot/probe.js`（スイッチ・GET の残りと確率・確変が日付どおりか・selftest。終了コード 0＝全部 OK・1＝NG）。回す・見始めは送らないので、在庫は減らない
 
 ---
 Version History
+- ver1.7 (2026-12-26): 7 のサーバーの節を抽選に（決まり・抽選の表・API の tiers／boost／kept・鍵・DRAW_LUA）・6 の件数と見本の seq／left。ページの節は L2 で
 - ver1.6 (2026-12-25): ページの節を、毎日回せる形と 1/1 の先着に・coupon.js の額／等／使える商品・見本の ny／pre・検査の部品
 - ver1.5 (2026-12-25): 7 を、毎日回せる形と先着の日（1/1 の確変中）・API の now／tiers／expect／changed／selftest・見張り probe.js に。6 の件数（ページの節は、画面を直すときに）
 - ver1.4 (2026-12-24): 7 に「トップと販売ページの表示」・6 に tests/coupon と見本の出し方

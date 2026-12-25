@@ -1,5 +1,13 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-26 クーポンスロットを「先に回した順」から抽選に（API・設定・道具）（branch: `feature/slot-daily-kakuhen`・main に入れていない）
+- 計画は 10_ClaudeCompany `.docs/market-slot-lottery-plan.md` の L1。**画面（L2）はまだ**＝この枝の `/slot/` は、新しい API とは合わない。一番上のスイッチは off のまま・年末スロットは変えていない
+- `api/_lib/slot.js` ver1.4: 1/1〜1/31 に 1等 1/100・2等 1/30・3等 1/10（1/1 は 1/10・1/5・1/3）を `crypto.randomInt` で抽選・1 月の合計 3・5・30・無ければ下の等・当たらなくても ¥2,000・持っている札の方が大きいか同じ等なら `kept`・返りに `tiers`（残りと確率）と `boost`
+- 消した物: 先に回した順（`firstCome`）・`expect`／`changed`・`now`・`ipHeld`・1 回線 1 枚の印・`holding`
+- `slot/config/market.json`: `firstCome` → `lottery`・1 回線 1 日 5 → 3 回。`assets/market-campaign.json`: `slot.lottery: true`
+- `scripts/slot/stripe-setup.js` ver1.3（3等の上限 30・期限 2/4 0:00）・`probe.js` ver1.1（確率と確変が日付どおりか）・`tests/slot/dev_server.js` ver1.6（スロット B でも `seq:`・`/__dev/left`）・`api/slot.js` ver1.3 は頭のコメントだけ
+- テスト: `slot.test.js` 107 件（年末 45 はそのまま）・`lua_check.py` 74 項目
+
 ## 2026-12-25 クーポンスロットの画面を毎日回せる形に・1/1 だけ「確変中」（branch: `feature/slot-daily-kakuhen`・main に入れていない）
 - 計画の K3。スイッチは off のまま（off・期間の外・始まる前・設定が読めないときは、main と 1 画素も変わらない。/slot/ も比べた）
 - `slot/index.html` ver1.2: 今日の分を回す・今日は回した・先着の表・いま回すと・`changed`・等の札・決まり 6 行（1/1 は 10 行）・20 秒ごとの読み直し・開きっぱなしの人の読み直し・`expect`

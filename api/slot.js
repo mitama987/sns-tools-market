@@ -3,17 +3,16 @@
    POST /api/slot {action:'spin', player}    → {ok, rank:0〜3, left, stock, best, replaced:null|{rank, code}, kept}
    キャンペーンは campaign で選ぶ（GET は ?campaign=・POST は本文の campaign・許可リストだけ・無ければ年末 nenmatsu）
    market（スロット B・入切は assets/market-campaign.json）は、上の形に項目が増え、start（動画を見始めた）が要る。持っていても 1 日 1 回まわせる:
-   GET  ?campaign=market&player=            → {…, best, gone:null|{reason:'used'|'expired', expiresAt, amountOff}, nextAt, amountOff, minAmount, videoSec, now, tiers}
+   GET  ?campaign=market&player=            → {…, best, gone:null|{reason:'used'|'expired', expiresAt, amountOff}, nextAt, amountOff, minAmount, videoSec, tiers, boost}
    POST {campaign:'market', action:'start', player} → {ok, videoSec, waitMs}
-   POST {campaign:'market', action:'spin', player, expect?}  → {…, best, nextAt, amountOff, minAmount, tier, now, tiers}
-   POST {campaign:'market', action:'selftest'}      → {ok}（発行の試し・60 秒に 1 回・コードは返さない・先着も回数も変えない・スイッチが off でも動く）
-     best ＝ {rank, code, expiresAt, amountOff, tier, only}（tier は 0＝ふだん・1〜3＝1/1 の先着の等。only は使える商品・null は限定なし）
-     now ＝ {tier, amountOff, only, ipHeld}（この人がいま回すと届く物。ipHeld は、先着は残っているが、この回線には渡し済み）
-     tiers ＝ [{tier, amountOff, total, left}]（先着の日だけ。ほかの日は []）
-     expect ＝ ページが見せていた額（整数・省ける）。サーバーの額と違えば、何も数えずに changed
+   POST {campaign:'market', action:'spin', player}  → {…, best, kept, nextAt, amountOff, minAmount, tier, tiers, boost}
+   POST {campaign:'market', action:'selftest'}      → {ok}（発行の試し・60 秒に 1 回・コードは返さない・在庫も回数も変えない・スイッチが off でも動く）
+     best ＝ {rank, code, expiresAt, amountOff, tier, only}（tier は 0＝ふだん・1〜3＝抽選の等。only は使える商品・null は限定なし）
+     tier ＝ 今回出た等（在庫が無くて下の等に落ちた後・0＝¥2,000）。kept ＝ 持っている札の方が大きいか同じ等なので、札（best）はそのまま
+     tiers ＝ [{tier, amountOff, total, left, prob, usual}]（抽選の期間だけ。ほかの日は []）。prob は今日の確率・usual はふだんの確率（どちらも "1/100" の文字）
+     boost ＝ 確変中か（1/1 だけ true）
      一番外の amountOff・minAmount は、いつもふだんの額（¥2,000・¥10,000）。届いた額は best を見る
-   market だけの失敗: holding（持っている額の方が大きい・best つき）・too_early（waitMs つき・見始めていなければ null）・
-     changed（now・tiers つき）・selftest は too_soon（60 秒以内）と server_error（failed＝だめだった等・0 はふだん）
+   market だけの失敗: too_early（waitMs つき・見始めていなければ null）・selftest は too_soon（60 秒以内）と server_error（failed＝だめだった等・0 はふだん）
    失敗は {ok:false, error}（closed・limit・ip_limit・bad_player・bad_request・try_again・server_error）
    Upstash の URL と鍵（KV_REST_API_URL / KV_REST_API_TOKEN）と Stripe の制限つきキー（STRIPE_SECRET_KEY・プロモーションコードの書き込み）は
    Vercel の環境変数。コードには書かない・ログに出さない */
@@ -59,6 +58,7 @@ module.exports.CAMPAIGNS = CAMPAIGNS;
 
 /*
 Version History
+- ver1.3 (2026-12-26): 頭のコメントだけ: market の抽選（tier・kept・tiers の prob／usual・boost）。now／expect／changed／holding は無くなった
 - ver1.2 (2026-12-25): 頭のコメントだけ: market の now／tiers／expect／changed／selftest
 - ver1.1 (2026-12-24): キャンペーンを選べる形に（campaign・許可リスト・無ければ年末のまま）。スロット B（market）のスイッチを読む
 - ver1.0 (2026-12-07): 新規。年末大感謝祭クーポンスロット（キャンペーン nenmatsu）
