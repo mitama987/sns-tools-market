@@ -192,6 +192,8 @@ RND = {True: "[.1,.2,.3,.05]", False: "[.5,.7,.9,.45]"}
 
 
 class Kit:
+    fonts = True   # 書体を読むか（tests/coupon は止める。差し替わりのずれを数えないように）
+
     def __init__(self, p, out: Path):
         self.out = out
         self.browser = p.chromium.launch(headless=True, channel="chrome", args=["--mute-audio"])
@@ -232,7 +234,7 @@ class Kit:
             if u.startswith(url) or u.startswith(("data:", "blob:")):
                 route.fallback()
                 return
-            if u.startswith(FONTS):
+            if self.fonts and u.startswith(FONTS):
                 font(route)
                 return
             page.outside.append(u)
@@ -557,6 +559,7 @@ def part_prev(kit: Kit) -> None:
         need(seen(page, "#msg") == flat("前のクーポン（20,000円引き）は、1/5 で期限が切れました") + T_SUB and not page.is_visible("#ticket"), f"期限が切れた: {seen(page, '#msg')}")
         need(page.evaluate("MarketCoupon.get()") is None, "期限が切れた: 購入ボタンにも付けない")
         layout(page, "期限が切れた")
+        page.evaluate("document.querySelector('#msg').scrollIntoView({ block: 'center' })")
         kit.shot(page, "expired")
         # 使ったあと（次の日）: 券も「期限が切れた」も出さない
         watch(page, url)

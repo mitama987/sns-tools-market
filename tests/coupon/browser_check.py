@@ -112,6 +112,8 @@ def cdn(route) -> None:
 
 
 class Kit(S.Kit):
+    fonts = False
+
     def open(self, w: int, url: str, where: str, *, wait: bool = True, sw=None, init: str = "", **kw):
         """sw: 設定の返し方（関数）を差し替える"""
         page = self.page(w, url, video="", **kw)

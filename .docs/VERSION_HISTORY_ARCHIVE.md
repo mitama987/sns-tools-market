@@ -1,5 +1,13 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-26 `/slot/` を前の年末スロットの画面で作り直し（branch: `feature/slot-daily-kakuhen`・main に入れていない）
+- 計画は 10_ClaudeCompany `.docs/market-slot-lottery-plan.md` の L2。一番上のスイッチは off のまま（off・期間の外・始まる前・設定が読めないとき、トップ・/xtp3/・/spike/ は main と 1 画素も変わらない）
+- `slot/index.html` ver2.0: `xtp3/slot/index.html` ver1.4 が土台（CSS・機械・リーチ・音・券は同じ）。30 秒の動画は機械の中・1/1 の確変中・¥2,000 のはんこ・賞の一覧に確率と 4 行目・持っている札のままの文・抽選しない日・お休み中
+- `assets/js/coupon.js` ver1.4（4 ページ `?v=20261226a`）: 「（先に回した順の 1等）」→「（1等）」・`kakuhen()` は確率アップ中で残りがあるときだけ
+- `components-amazon.jsx` ver3.17: 1/1 の下の帯「クーポンスロット（1/1 だけ 当たる確率アップ）」・640px 未満「スロット・1/1 は確率アップ」
+- `vercel.json`: `/xtp3/slot/` → `/slot/`（年末の URL から来た人のため）
+- テスト: `tests/slot/browser_check.py` ver2.0（作り直し・16 部品）・`tests/coupon/browser_check.py` ver1.2・`same_check.py` ver1.2
+
 ## 2026-12-26 クーポンスロットを「先に回した順」から抽選に（API・設定・道具）（branch: `feature/slot-daily-kakuhen`・main に入れていない）
 - 計画は 10_ClaudeCompany `.docs/market-slot-lottery-plan.md` の L1。**画面（L2）はまだ**＝この枝の `/slot/` は、新しい API とは合わない。一番上のスイッチは off のまま・年末スロットは変えていない
 - `api/_lib/slot.js` ver1.4: 1/1〜1/31 に 1等 1/100・2等 1/30・3等 1/10（1/1 は 1/10・1/5・1/3）を `crypto.randomInt` で抽選・1 月の合計 3・5・30・無ければ下の等・当たらなくても ¥2,000・持っている札の方が大きいか同じ等なら `kept`・返りに `tiers`（残りと確率）と `boost`
