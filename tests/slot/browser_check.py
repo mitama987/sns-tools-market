@@ -36,7 +36,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
 WIDTHS = (360, 390, 1280)
-PARTS = [f"{d}{w}" for d in ("ny", "day") for w in WIDTHS] + ["left", "kept", "prev", "feb", "clock", "video", "novideo", "trouble", "keys", "coupon"]
+PARTS = [f"{d}{w}" for d in ("ny", "day") for w in WIDTHS] + ["left", "kept", "prev", "feb", "clock", "video", "order", "tail", "novideo", "trouble", "keys", "coupon"]
 JST = timezone(timedelta(hours=9))
 DAY = 86400000
 CODE = re.compile(r"^SLOT-[A-HJ-NP-Z2-9]{8}$")
@@ -77,6 +77,7 @@ T_FAIL = "クーポンの発行に失敗しました。回数は減っていな�
 T_NET = "通信に失敗しました。少し待ってから、もう一度お試しください"
 T_EARLY = "動画を最後まで見ると回せます"
 T_NOVIDEO = "動画を読み込めませんでした。30秒たつと回せます"
+T_MORE = "もう回せます。動画の続きも見られます"
 T_CLOSED = "クーポンスロットは、いまお休み中です"
 STEPS = ["30秒の紹介動画を見る", "スロットを回す（1日1回・毎日0時に戻ります）", "このブラウザで購入ボタンを押すと、クーポンが自動で入ります"]
 RULES = [
@@ -261,7 +262,7 @@ class Kit:
         page.route("**/*", gate)
         if video == "short":
             body = self.short_video()
-            page.route("**/slot-intro.mp4*", lambda r: r.fulfill(status=200, body=body, content_type="video/mp4"))
+            page.route("**/assets/video/*.mp4*", lambda r: r.fulfill(status=200, body=body, content_type="video/mp4"))
 
             def sooner(route):
                 """画面が待つ秒（start の waitMs・27 秒）も短く。サーバーの時計は watch() で進める"""
@@ -275,7 +276,7 @@ class Kit:
                 route.fulfill(status=r.status, json=j)
             page.route("**/api/slot", sooner)
         elif video == "none":
-            page.route("**/slot-intro.mp4*", lambda r: r.fulfill(status=404, body=""))
+            page.route("**/assets/video/*.mp4*", lambda r: r.fulfill(status=404, body=""))
         return page
 
     def shot(self, page, name: str) -> None:
@@ -825,6 +826,92 @@ def part_video(kit: Kit) -> None:
         page.context.close()
 
 
+VIDEOS = re.findall(r"'([a-z0-9-]+)'", re.search(r"const VIDEOS = \[(.*?)\]", (ROOT / "slot/index.html").read_text(encoding="utf-8")).group(1))
+NOW_VIDEO = "(document.querySelector('video').getAttribute('src') || '').replace(/^.*slot-|\\.mp4$/g, '')"
+DAY_MS = 86400000
+
+
+def part_order(kit: Kit) -> None:
+    """同じ人が毎日来たとき: 上から順に 1 本ずつ・全部見るまで同じ物は出ない・途中でやめたら同じ物から・覚えられない端末は日替わり"""
+    n = len(VIDEOS)
+    for v in VIDEOS:
+        need((ROOT / f"assets/video/slot-{v}.mp4").stat().st_size > 100000 and (ROOT / f"assets/video/slot-{v}.jpg").exists(), f"順番: {v} の動画と最初のコマがある")
+    with server("on", "0") as url:
+        page = kit.page(390, url)
+        goto(page, url, "locked")
+        first = page.evaluate(NOW_VIDEO)
+        page.reload(wait_until="networkidle")
+        wait_view(page, "locked")
+        need(first == page.evaluate(NOW_VIDEO) == VIDEOS[0], f"順番: 見る前に読み直しても、1 本目のまま（{first}）")
+        got = []
+        for i in range(n + 2):
+            wait_view(page, "locked")
+            got.append(page.evaluate(NOW_VIDEO))
+            watch(page, url)
+            need(json.loads(page.evaluate("localStorage.getItem('mkt_slot_videos')"))[-1] == got[-1], f"順番: {i + 1} 日目に見た物を覚える（{got[-1]}）")
+            spin(page)
+            dev(url, f"skip?ms={DAY_MS}")
+            page.reload(wait_until="networkidle")
+        need(got[:n] == VIDEOS, f"順番: {n} 日、上から順に別の動画（{got[:n]}）")
+        need(got[n:] == VIDEOS[:2], f"順番: 全部見たら、最初に見た物から（{got[n:]}）")
+        # あとから足した動画（まだ見ていない物）は、先に出る
+        page.evaluate("localStorage.setItem('mkt_slot_videos', JSON.stringify(%s))" % json.dumps([v for v in VIDEOS if v != VIDEOS[4]] + ["mukashi"]))
+        page.reload(wait_until="networkidle")
+        wait_view(page, "locked")
+        need(page.evaluate(NOW_VIDEO) == VIDEOS[4], "順番: まだ見ていない物が先・無くなった動画の名前は気にしない")
+        page.evaluate("localStorage.setItem('mkt_slot_videos', '{こわれた')")
+        page.reload(wait_until="networkidle")
+        wait_view(page, "locked")
+        need(page.evaluate(NOW_VIDEO) == VIDEOS[0], "順番: 記録が壊れていたら、はじめから")
+        clean(page, "順番")
+        page.context.close()
+
+        page = kit.page(390, url)
+        page.add_init_script("Storage.prototype.setItem = () => { throw new Error('x'); };")
+        goto(page, url, "locked")
+        want = VIDEOS[page.evaluate("Math.floor((Date.now() + 9 * 3600e3) / 864e5)") % n]
+        need(page.evaluate(NOW_VIDEO) == want, f"順番: 覚えられない端末は日替わり（{want}）")
+        page.context.close()
+
+
+def part_tail(kit: Kit) -> None:
+    """30 秒より長い動画: 30 秒で回せる・続きは流れたまま・回したら止まる・最後まで見たら機械に戻る"""
+    v = "document.querySelector('video')"
+    with server("on", "0") as url:
+        for end in (False, True):
+            L = "続き（最後まで）" if end else "続き（途中で回す）"
+            page = kit.page(390, url, video="real")
+            page.add_init_script("if (!localStorage.getItem('mkt_slot_videos')) localStorage.setItem('mkt_slot_videos', '[\"intro\",\"xtp6\"]');")
+            goto(page, url, "locked")
+            need(page.evaluate(NOW_VIDEO) == "spike" and page.evaluate(f"{v}.duration") > 35, f"{L}: 30 秒より長い動画")
+            t0 = time.time()
+            page.click("#spin")
+            wait_view(page, "ready", timeout=45000)
+            need(29.5 <= time.time() - t0 <= 34, f"{L}: 30 秒で回せる（{time.time() - t0:.1f} 秒）")
+            page.wait_for_timeout(700)
+            a = page.evaluate(f"{v}.currentTime")
+            need(a > 30 and not page.evaluate(f"{v}.paused") and page.is_visible("#screen") and button(page) == (B_SPIN, True), f"{L}: 動画は流れたまま、ボタンは押せる")
+            need(seen(page, "#msg") == T_MORE and not page.is_visible("#vplay"), f"{L}: 文 {seen(page, '#msg')}")
+            layout(page, L)
+            page.evaluate(SETHIDDEN, True)
+            page.wait_for_timeout(200)
+            need(page.evaluate(f"{v}.paused"), f"{L}: 別タブにしたら止まる")
+            page.evaluate(SETHIDDEN, False)
+            page.wait_for_timeout(500)
+            need(not page.evaluate(f"{v}.paused"), f"{L}: 戻ったら続きから")
+            if end:
+                page.wait_for_function("document.querySelector('#slot').dataset.tail === undefined", timeout=20000)
+                page.wait_for_timeout(500)
+                need(not page.is_visible("#screen") and seen(page, "#msg") == "" and button(page) == (B_SPIN, True), f"{L}: 機械に戻る・文は消える")
+            else:
+                kit.shot(page, "video_tail")
+            spin(page)
+            need(page.evaluate(f"{v}.paused") and not page.is_visible("#screen") and page.is_visible("#ticket"), f"{L}: 回したら動画は止まる・券まで")
+            need("slot_video_end" in events(page), f"{L}: 見た数に入る")
+            clean(page, L)
+            page.context.close()
+
+
 def part_novideo(kit: Kit) -> None:
     with server("ny", "seq:0") as url:
         page = kit.page(360, url, video="none")
@@ -1118,6 +1205,7 @@ if __name__ == "__main__":
     raise SystemExit(main())
 
 # Version History
+# - ver2.2 (2026-12-26): 紹介動画の順番（order）と、30 秒より長い動画の続き（tail）
 # - ver2.1 (2026-12-26): 見せる前のレビューの直し 8 つ（値段の上の 2 行・お年玉の行・賞の一覧は 2 行・前の札の行と ¥2,000・決まりは 1/1 と 1/2 からと抽選しない日で替わる）。行を分ける所まで見る
 # - ver2.0 (2026-12-26): 抽選と前の画面（黒×金）に合わせて作り直し（文は market-slot-lottery-plan.md の 4-2）。先に回した順の筋書きは消した
 # - ver1.2 (2026-12-25): 毎日回せる形（今日の分・今日は回した・額の大きい方）と 1/1 の先着（ny360／ny390／ny1280・clock）

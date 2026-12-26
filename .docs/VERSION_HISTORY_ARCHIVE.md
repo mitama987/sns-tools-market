@@ -1,5 +1,10 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-26 紹介動画を 10 本に・1 人ずつ順番に（branch: `feature/slot-daily-kakuhen`・main に入れていない）
+- `slot/index.html` ver2.2: `VIDEOS` の上から 1 日 1 本。見た物はブラウザが覚え、全部見るまで同じ物は出ない（覚えられない端末は日替わり）。30 秒より長い物は 30 秒で回せて、回すまで続きが流れる
+- `assets/video/slot-*.mp4`・`.jpg`: 9 本を足した（1280x720・計 27 MB。元のファイルと切った所は 10_ClaudeCompany `outputs/99_ops/2026-12-26_slot-videos/src.txt`）
+- `tests/slot/browser_check.py` ver2.2: 部品 `order`・`tail`・`.docs/slot-design.md` ver1.9
+
 ## 2026-12-26 `/slot/` の見せる前のレビュー（Fable）の直し 8 つ（branch: `feature/slot-daily-kakuhen`・main に入れていない）
 - `slot/index.html` ver2.1: 3等・¥2,000 の券に使える額の 2 行／お年玉の行に製品名／見る前の「30秒の紹介動画のあと…」を消した／賞の一覧の説明は 2 行（430px 以下は絵の下に置く）／前の札の行に期限・¥2,000 の札も（1等か 2等が出たとき）／「1/1だけ」の決まりは API の `boost` の日だけ／抽選しない日の決まりと賞の一覧。`coupon.js` は変えていないので `?v=` はそのまま
 - `tests/slot/browser_check.py` ver2.1（行を分ける所まで見る）・`.docs/slot-design.md`

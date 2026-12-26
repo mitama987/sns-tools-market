@@ -313,7 +313,7 @@ main[data-view="closed"] .late, main[data-view="failed"] .late{display:none}
 /* 紹介動画: 機械の黒い面に映す（電球と名札は残す・機械の高さは変わらない） */
 .screen{position:absolute; left:0; right:0; top:60px; bottom:0; z-index:4; border-radius:0 0 14px 14px; overflow:hidden; background:#050403; display:flex; align-items:center;
   visibility:hidden; opacity:0; transition:opacity .35s, visibility 0s .35s}
-main[data-view="watching"] .screen{visibility:visible; opacity:1; transition:opacity .35s}
+main[data-view="watching"] .screen, main[data-view="ready"][data-tail] .screen{visibility:visible; opacity:1; transition:opacity .35s}
 .vid{position:relative; width:100%; aspect-ratio:16/9; background:#000}
 .vid video{display:block; width:100%; height:100%; object-fit:contain; pointer-events:none}
 .vid-b{position:absolute; left:0; right:0; bottom:-6px; height:4px; background:rgba(255,255,255,.14)}
@@ -387,9 +387,9 @@ main[data-view="watching"] .screen{visibility:visible; opacity:1; transition:opa
           <div class="payline"></div>
           <div class="reach" id="reach">リーチ！</div>
         </div>
-        <!-- 紹介動画（30 秒・assets/video/ の同じ名前の 2 つを差し替える。長さを変えるなら slot/config/market.json の videoSec も） -->
+        <!-- 紹介動画（どれを映すかは下の VIDEOS。1 人ずつ順番に替わる） -->
         <div class="screen" id="screen"><div class="vid">
-          <video id="v" src="../assets/video/slot-intro.mp4" poster="../assets/video/slot-intro.jpg" preload="metadata" playsinline disablepictureinpicture disableremoteplayback tabindex="-1" aria-label="紹介動画"></video>
+          <video id="v" preload="metadata" playsinline disablepictureinpicture disableremoteplayback tabindex="-1" aria-label="紹介動画"></video>
           <div class="vid-b" aria-hidden="true"><i id="vidBar"></i></div>
           <button type="button" class="vplay" id="vplay" aria-label="紹介動画の続きを見る" hidden><span><svg width="28" height="28" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button>
         </div></div>
@@ -537,6 +537,7 @@ main[data-view="watching"] .screen{visibility:visible; opacity:1; transition:opa
     net: ['通信に失敗しました。', '少し待ってから、', 'もう一度お試しください'],
     early: ['動画を最後まで見ると回せます'],
     novideo: (s) => ['動画を読み込めませんでした。', `${s}秒たつと回せます`],
+    more: ['もう回せます。', '動画の続きも見られます'],
     closed: ['クーポンスロットは、', 'いまお休み中です'],
     gone: (off, day) => [`前のクーポン（${num(off)}円引き）は、`, `${day} で期限が切れました`],
     zero: (off, near) => [near ? 'おしい！ でも、はずれなし。' : 'はずれなし。', `${num(off)}円引きの`, 'クーポンが届きました'],
@@ -582,7 +583,7 @@ main[data-view="watching"] .screen{visibility:visible; opacity:1; transition:opa
 
   function say(s) { $('live').textContent = s; }
   /** 画面を替える。l は機械の下の 1 行（省くと、その場面のいつもの文・[] なら空） */
-  function setView(v, l = null) { view = v; line = l; render(); }
+  function setView(v, l = null) { if (v !== 'ready') W.quit(); if (v === 'locked') W.pick(); view = v; line = l; render(); }
   function facts(j) {
     ['amountOff', 'minAmount', 'videoSec'].forEach((k) => { if (Number(j[k]) > 0) F[k] = Number(j[k]); });
     if (Number(j.nextAt) > 0) nextAt = Number(j.nextAt);
@@ -638,24 +639,57 @@ main[data-view="watching"] .screen{visibility:visible; opacity:1; transition:opa
     if (cool > performance.now()) { renderGo(); setTimeout(coolTick, 200); } else setView('ready');
   }
 
-  /* ── 動画（先送りさせない・見ていない間は止める・読めないときは秒を待つ） ── */
+  /* ── 紹介動画の順番 ──
+     assets/video/slot-<名前>.mp4 と .jpg。上から順に 1 日 1 本。30 秒見た物を、このブラウザが覚える（古い順）。
+     まだ見ていない物を上から出し、全部見たら、いちばん前に見た物から。足すときは、好きな所に 1 行足すだけ（見た人には、まずそれが出る）。
+     覚えられない端末は日替わり */
+  const VIDEOS = ['intro', 'xtp6', 'spike', 'ttp2', 'relist', 'reply', 'affilia', 'buzz', 'hikaku', 'aian'];
+  const PL = (() => {
+    const KEY = 'mkt_slot_videos';
+    const seen = () => { let a; const t = localStorage.getItem(KEY); try { a = JSON.parse(t); } catch (e) { /* 壊れていたら、はじめから */ } return Array.isArray(a) ? a.filter((x) => VIDEOS.includes(x)) : []; };
+    return {
+      next() {
+        try { localStorage.setItem(KEY + '_t', '1'); localStorage.removeItem(KEY + '_t'); const s = seen(); return VIDEOS.find((x) => !s.includes(x)) || s[0]; }
+        catch (e) { return VIDEOS[Math.floor((Date.now() + 9 * 3600e3) / DAY) % VIDEOS.length]; }
+      },
+      done(id) { try { localStorage.setItem(KEY, JSON.stringify([...seen().filter((x) => x !== id), id])); } catch (e) { /* 保存できない端末 */ } },
+    };
+  })();
+
+  /* ── 動画（先送りさせない・見ていない間は止める・読めないときは秒を待つ） ──
+     30 秒より長い物は、30 秒で回せるようになり、回すまで続きが流れる（tail） */
   const STALL = 8000;   // 再生中のはずなのに、これだけ進まなければ「読めない」とみなす（ms）
   const W = (() => {
-    let run = 0, timer = 0, seen = 0, ended = false, wall = 0, okAt = 0, startedAt = 0, moved = 0;
+    let run = 0, timer = 0, seen = 0, ended = false, wall = 0, okAt = 0, startedAt = 0, moved = 0, id = '', tail = false;
     const now = () => performance.now();
     const dur = () => (video.duration > 0 && isFinite(video.duration) ? video.duration : F.videoSec);
+    /** 見る秒。ほぼ 30 秒の物は最後まで、長い物は 30 秒まで */
+    const goal = () => (dur() > F.videoSec + 1 ? F.videoSec : dur());
+    const met = () => ended || (goal() < dur() && seen >= goal());
     /** 残り（秒）。okAt＝サーバーが回してよいと言う時刻（start の返りから） */
     function left() {
       const server = okAt ? (okAt - now()) / 1000 : 0;
       if (wall) return Math.max(server, (wall - now()) / 1000);
-      return ended ? server : dur() - seen;
+      return met() ? server : goal() - seen;
     }
     function paint() {
-      const total = wall || view !== 'watching' ? F.videoSec : dur(), t = view !== 'watching' ? 0 : wall ? Math.min(total, total - left()) : Math.min(total, seen);
+      const total = wall || view !== 'watching' ? F.videoSec : goal(), t = view !== 'watching' ? 0 : wall ? Math.min(total, total - left()) : Math.min(total, seen);
       $('vidBar').style.width = `${(Math.max(0, t) / total * 100).toFixed(1)}%`;
     }
-    function stop() { run++; clearInterval(timer); timer = 0; video.pause(); }
+    function setTail(on) { tail = on; if (on) $('slot').dataset.tail = ''; else delete $('slot').dataset.tail; }
+    function stop() { run++; clearInterval(timer); timer = 0; setTail(false); video.pause(); }
+    /** 続きを流すのをやめる（回した・終わった） */
+    function quit() { if (tail) stop(); }
+    /** 次の 1 本を用意する（回せる日だけ。もう用意してあれば、そのまま） */
+    function pick() {
+      const n = PL.next();
+      if (n === id) return;
+      id = n;
+      video.poster = `../assets/video/slot-${id}.jpg`;
+      video.src = `../assets/video/slot-${id}.mp4`;
+    }
     function fallback() {
+      if (tail) { quit(); setView('ready'); return; }
       if (view !== 'watching' || wall || ended) return;
       wall = startedAt + F.videoSec * 1000;
       video.pause(); setView('watching', TXT.novideo(F.videoSec));
@@ -663,15 +697,16 @@ main[data-view="watching"] .screen{visibility:visible; opacity:1; transition:opa
     function play() {
       video.muted = !sound;
       const p = video.play();
-      if (p && p.catch) p.catch((e) => { if (e && e.name === 'NotSupportedError') fallback(); else if (view === 'watching') render(); });
+      if (p && p.catch) p.catch((e) => { if (e && e.name === 'NotSupportedError') fallback(); else if (view === 'watching' || tail) render(); });
     }
     function tick() {
       if (view !== 'watching') return;
       if (!document.hidden && !video.paused && !wall && now() - moved > STALL) fallback();
-      if ((wall || ended) && okAt && left() <= 0) {
-        const full = !wall;
-        stop(); ready.set(Date.now() + 55 * 60000);
-        setView('ready'); say('スロットを回す'); SFX.ready();
+      if ((wall || met()) && okAt && left() <= 0) {
+        const full = !wall, more = full && !ended;
+        if (more) { clearInterval(timer); timer = 0; setTail(true); } else stop();
+        PL.done(id); ready.set(Date.now() + 55 * 60000);
+        setView('ready', more ? TXT.more : null); say('スロットを回す'); SFX.ready();
         if (full) track('slot_video_end');
         return;
       }
@@ -693,19 +728,20 @@ main[data-view="watching"] .screen{visibility:visible; opacity:1; transition:opa
       okAt = now() + (Number(j.waitMs) || 0);
       track('slot_video_start');
     }
-    const resume = () => { if (view === 'watching' && !wall && !ended) { moved = now(); play(); } };
+    const showing = () => tail || (view === 'watching' && !wall && !ended);
+    const resume = () => { if (showing()) { moved = now(); play(); } };
     video.addEventListener('timeupdate', () => { if (!video.seeking && video.currentTime > seen) { if (video.currentTime - seen < 2) { seen = video.currentTime; moved = now(); } else video.currentTime = seen; } });
     video.addEventListener('seeking', () => { if (video.currentTime > seen + 0.5) video.currentTime = seen; });
     video.addEventListener('ratechange', () => { if (video.playbackRate !== 1) video.playbackRate = 1; });
-    video.addEventListener('ended', () => { if (view === 'watching' && seen > dur() - 1.5) { ended = true; tick(); } });
+    video.addEventListener('ended', () => { if (tail) { quit(); setView('ready'); } else if (view === 'watching' && seen > dur() - 1.5) { ended = true; tick(); } });
     video.addEventListener('error', fallback);
-    video.addEventListener('play', () => { if (view !== 'watching') video.pause(); else { moved = now(); render(); } });
-    video.addEventListener('pause', () => { if (view === 'watching') render(); });
+    video.addEventListener('play', () => { if (view !== 'watching' && !tail) video.pause(); else { moved = now(); render(); } });
+    video.addEventListener('pause', () => { if (view === 'watching' || tail) render(); });
     document.addEventListener('visibilitychange', () => {
-      if (view !== 'watching' || wall || ended) return;
+      if (!showing()) return;
       if (document.hidden) video.pause(); else resume();
     });
-    return { begin, resume, left, paint, running: () => !!wall || ended || !video.paused };
+    return { begin, resume, left, paint, pick, quit, tail: () => tail, running: () => !!wall || ended || !video.paused };
   })();
 
   /* ── 抽選の結果 → 演出の筋書き（図柄・リーチ・ためが何段まで上がるか・前ぶれ） ──
@@ -1082,7 +1118,7 @@ main[data-view="watching"] .screen{visibility:visible; opacity:1; transition:opa
     document.querySelector('.left').hidden = view === 'closed';
     $('leftNum').textContent = known ? n : '-';
     put('coins', `<span class="coin${known && !n ? ' used' : ''}"></span>`);
-    $('vplay').hidden = view !== 'watching' || W.running();
+    $('vplay').hidden = !(view === 'watching' || W.tail()) || W.running();
     if (view === 'locked' || view === 'watching') W.paint();
     if (view === 'ready') machine.dataset.state = 'idle';
     const base = { over: TXT.limit, ip: TXT.ip, closed: TXT.closed, failed: TXT.net }[view] || [];
@@ -1186,6 +1222,7 @@ main[data-view="watching"] .screen{visibility:visible; opacity:1; transition:opa
 </html>
 <!--
 Version History
+- ver2.2 (2026-12-26): 紹介動画を 10 本に。1 人ずつ順番に 1 日 1 本（見た物をこのブラウザが覚える・覚えられない端末は日替わり）。30 秒より長い物は、30 秒で回せるようになり、回すまで続きが流れる
 - ver2.1 (2026-12-26): 見せる前のレビューの直し（Fable）8 つ。3等と 2,000円引きの券に使える額の 2 行・お年玉の行に製品名・見る前の「30秒の紹介動画のあと…」を消した・賞の一覧の説明は 2 行・前の札の行に期限（2,000円引きの札も、1等か 2等が出たとき）・「1/1だけ」の決まりは確変中だけ・抽選しない日の決まりと賞の一覧
 - ver2.0 (2026-12-26): 年末のスロット（xtp3/slot/index.html ver1.4）の画面で作り直し。毎日 1 回の抽選・1/1 だけ「確変中」・当たらなくても 2,000円引き。30 秒の紹介動画は機械の黒い面に映す。残り・確率・額は API の返りだけ。先に回した順の表・「いま回すと」・20 秒ごとの読み直しは消した。もう出ない等の図柄ではリーチしない
 - ver1.3 (2026-12-25): 見せる前のレビューの直し（Fable）。1等〜3等の札に「先に回した順でお渡しした」の行・使ったあとの値段・1等/2等の (i)、回せない間は「かならず ¥2,000 引き」を出さない、押した瞬間に同じ回線の決まりに当たったときの文
