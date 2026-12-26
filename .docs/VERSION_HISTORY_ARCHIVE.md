@@ -1,5 +1,9 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-26 `/slot/` の見せる前のレビュー（Fable）の直し 8 つ（branch: `feature/slot-daily-kakuhen`・main に入れていない）
+- `slot/index.html` ver2.1: 3等・¥2,000 の券に使える額の 2 行／お年玉の行に製品名／見る前の「30秒の紹介動画のあと…」を消した／賞の一覧の説明は 2 行（430px 以下は絵の下に置く）／前の札の行に期限・¥2,000 の札も（1等か 2等が出たとき）／「1/1だけ」の決まりは API の `boost` の日だけ／抽選しない日の決まりと賞の一覧。`coupon.js` は変えていないので `?v=` はそのまま
+- `tests/slot/browser_check.py` ver2.1（行を分ける所まで見る）・`.docs/slot-design.md`
+
 ## 2026-12-26 `/slot/` を前の年末スロットの画面で作り直し（branch: `feature/slot-daily-kakuhen`・main に入れていない）
 - 計画は 10_ClaudeCompany `.docs/market-slot-lottery-plan.md` の L2。一番上のスイッチは off のまま（off・期間の外・始まる前・設定が読めないとき、トップ・/xtp3/・/spike/ は main と 1 画素も変わらない）
 - `slot/index.html` ver2.0: `xtp3/slot/index.html` ver1.4 が土台（CSS・機械・リーチ・音・券は同じ）。30 秒の動画は機械の中・1/1 の確変中・¥2,000 のはんこ・賞の一覧に確率と 4 行目・持っている札のままの文・抽選しない日・お休み中

@@ -6,15 +6,15 @@
 部品（ny＝1/1 の確変中・day＝1/2 のふだん）:
     ny360／ny390／ny1280／day360／day390／day1280  最初の画面 → 動画（2 秒の物に差し替え）→ 1等・2等・3等・¥2,000（リーチあり・なし）→ 券 → 今日は終わり
     left            残っている一番上の等が 2等／3等／なしのとき（ふだんと 1/1）・賞の一覧の線・当たらない等ではリーチしない
-    kept／prev      持っている方が大きい・同じ等・¥2,000／前の札の行・次の日・期限が切れた・使ったあと・開いている間に切れた
+    kept／prev      持っている方が大きい・同じ等・¥2,000／前の札の行（等・¥2,000）・次の日・期限が切れた・使ったあと・開いている間に切れた
     feb             抽選しない日（2/1）
-    clock           0 時をまたいだ読み直し（1/1 → 1/2）・始まる前から開いたまま → 始まる
+    clock           0 時をまたいだ読み直し（1/1 → 1/2）・端末の日付がずれていても決まりは API の日付・始まる前から開いたまま → 始まる
     video           30 秒をそのまま最後まで（先送りできない・別タブで止まる・音のボタン・あと◯秒・機械の高さが変わらない）
     novideo         動画が読めない → 30 秒待てば回せる
     trouble         お休み中・期間の外・始まる前・つながらない・発行の失敗・回線の上限・早すぎる・別のタブで回していた
     keys            キーボードだけ＋prefers-reduced-motion・読み上げの文・レバー
     coupon          購入ボタンに slot= が付く・期限切れ／使用済み／off では付かない（/xtp3/・/spike/。表示の方は tests/coupon/browser_check.py）
-文の正本は 10_ClaudeCompany .docs/market-slot-lottery-plan.md の 4-2（ここの T_ は一字一句そのまま）。
+文の正本は 10_ClaudeCompany .docs/market-slot-lottery-plan.md の 4-2（ここの T_ は一字一句そのまま）。見せる前のレビューの直し（2026-12-26）は、ここの T_ と L_ が正。
 サーバーは tests/slot/dev_server.js（空いているポート・引く等は seq: で決める）。外への通信は、書体（Google Fonts・見た目の幅が変わるため）のほかは全部止める。ブラウザは PC の Chrome（playwright install はしない）。
 """
 from __future__ import annotations
@@ -59,7 +59,7 @@ T_HEAD = {
 T_HEAD0, T_LEAD0 = "はずれなしで全員 2,000円引き", "¥10,000 以上の買い切りに使えます"
 B_PLAY, B_SPIN, B_BUSY, B_NEXT = "紹介動画を見て回す（30秒）", "スロットを回す", "回転中…", "また明日0時から"
 B_WAIT, B_FAIL, B_CLOSED = "準備中…", "読み込めませんでした", "いまお休み中です"
-T_SUB = "30秒の紹介動画のあと、1回まわせます"
+OLD_SUB = "1回まわせます"   # 見る前の 1 行はやめた（ボタンと同じことを言うため）
 T_STOCK_END = "1等〜3等は、1月分が終了しました"
 T_STAMP = {0: "はずれなし 2,000円引き", 1: "1等 当たり！ 20,000円引き", 2: "2等 当たり！ 10,000円引き", 3: "3等 当たり！ 5,000円引き"}
 T_ZERO = {True: "おしい！ でも、はずれなし。2,000円引きのクーポンが届きました", False: "はずれなし。2,000円引きのクーポンが届きました"}
@@ -68,7 +68,9 @@ T_CODE_L, T_COPY, T_COPIED = "クーポンコード（別の端末・アプリ�
 T_PRICE = {0: "通常 ¥10,000 ¥8,000（税込）", 1: "通常 ¥30,000 ¥10,000（税込）", 2: "通常 ¥30,000 ¥20,000（税込）", 3: "通常 ¥10,000 ¥5,000（税込）"}
 T_BUY = {True: "このクーポンでフル買切りを買う", False: "使えるツールを見る"}
 T_NOTE = {True: "このブラウザなら、押すだけでクーポンが入ります", False: "このブラウザなら、購入ボタンを押すだけでクーポンが入ります"}
-T_BULK = "フル買切り・セットは、お年玉値引きの方が入ります"
+# 行を分ける所まで決まっている文（L_ は、画面の行ごと）
+L_BULK = ["XToolsPro3 のフル買切り・セットは、", "お年玉値引きの方が入ります"]
+L_MIN = ["¥10,000 以上の買い切りに使えます。", "¥10,000 のツールなら"]
 T_DONE = "今日の分は終わりです。また明日0時から回せます"
 T_IP = "同じ回線からの回数が上限に届きました。また明日0時から回せます"
 T_FAIL = "クーポンの発行に失敗しました。回数は減っていないので、もう一度回してください"
@@ -80,7 +82,7 @@ STEPS = ["30秒の紹介動画を見る", "スロットを回す（1日1回・�
 RULES = [
     "回せるのは1日1回です（毎日0時に戻ります）。買わなくても回せます",
     "抽選で1等〜3等が当たります。当たらなかった方にも、全員に2,000円引きのクーポンが届きます",
-    "当たる確率は、1等 1/100・2等 1/30・3等 1/10 です。1/1だけ、1等 1/10・2等 1/5・3等 1/3 になります",
+    "当たる確率は、1等 1/100・2等 1/30・3等 1/10 です。" + "1/1だけ、1等 1/10・2等 1/5・3等 1/3 になります",
     "確率は、スロットを回したときの日付で決まります",
     "1等〜3等は、1月の合計で3名・5名・30名までです。なくなった等を引いたときは、下の等になります",
     "1等・2等は XToolsPro3 フル買切り（¥30,000）だけに、3等と2,000円引きは ¥10,000 以上の買い切りに使えます",
@@ -88,6 +90,12 @@ RULES = [
     "より大きいクーポンをお持ちの間に小さいものを引いたときは、お持ちのクーポンのままです",
     "ほかの値引き・クーポンコードとは一緒に使えません。大きい方が自動で入ります",
 ]
+RULE_FLAT = "スロットを回した方全員に、2,000円引きのクーポンが届きます。¥10,000 以上の買い切りに使えます"
+RULES_OF = {   # 1/1 は 9 つ・1/2 からは「1/1だけ」と 4 番が無い・抽選しない日は 2〜6 番が 1 つに
+    "ny": RULES,
+    "day": RULES[:2] + ["当たる確率は、1等 1/100・2等 1/30・3等 1/10 です。"] + RULES[4:],
+    "feb": [RULES[0], RULE_FLAT] + RULES[6:],
+}
 T_ODDS = {"day": {1: "確率 1/100", 2: "確率 1/30", 3: "確率 1/10"}, "ny": {1: "確率 1/10（ふだん 1/100）", 2: "確率 1/5（ふだん 1/30）", 3: "確率 1/3（ふだん 1/10）"}}
 T_USE = {1: "XToolsPro3 フル買切りが ¥10,000", 2: "XToolsPro3 フル買切りが ¥20,000", 3: "¥10,000 以上の買い切りに"}
 OLD_WORDS = ("先に回した", "先着", "くじ引き", "XTP3 JACKPOT", "オプチャ", "プロモーションコード", "本数")   # 前の画面・前の決まりの言葉が残っていない
@@ -95,7 +103,17 @@ OLD_WORDS = ("先に回した", "先着", "くじ引き", "XTP3 JACKPOT", "オ�
 
 def t_prizes(day: str, left: tuple[int, int, int]) -> list[str]:
     """賞の一覧（右は残り。4 行目は ∞）"""
-    return [flat(f"{k}等 {OFF[k]}円引き {T_USE[k]}・{T_ODDS[day][k]} 残り{left[k - 1]}名") for k in (1, 2, 3)] + [flat("はずれなし 2,000円引き ¥10,000 以上の買い切りに・当たらなかった全員 ∞")]
+    return [flat(f"{k}等 {OFF[k]}円引き {T_USE[k]} {T_ODDS[day][k]} 残り{left[k - 1]}名") for k in (1, 2, 3)] + [flat("はずれなし 2,000円引き ¥10,000 以上の買い切りに 当たらなかった全員 ∞")]
+
+
+def l_prizes(day: str) -> list[list[str]]:
+    """賞の一覧の説明。どの幅でも 2 行"""
+    return [[T_USE[k], T_ODDS[day][k]] for k in (1, 2, 3)] + [["¥10,000 以上の買い切りに", "当たらなかった全員"]]
+
+
+def l_prev(name: str, old: dict) -> list[str]:
+    end = datetime.fromtimestamp(old["expiresAt"] / 1000, JST)
+    return [f"前の{name}（{old['code']}）も、", f"{end.month}/{end.day} 23:59 まで使えます"]
 
 
 def t_stock(left: tuple[int, int, int]) -> str:
@@ -282,6 +300,41 @@ def seen(page, sel: str) -> str:
     return flat(e.inner_text()) if e.is_visible() else ""
 
 
+LINES = """(e) => {
+  const rows = [], w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+  for (let n = w.nextNode(); n; n = w.nextNode()) for (let i = 0; i < n.data.length; i++) {
+    const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1);
+    const b = r.getBoundingClientRect(); if (!b.height || !n.data[i].trim()) continue;
+    const y = b.top + b.height / 2, last = rows[rows.length - 1];
+    if (last && Math.abs(last.y - y) < 8) last.t += n.data[i]; else rows.push({ y, t: n.data[i] });
+  }
+  return rows.map((x) => x.t);
+}"""
+
+
+def lines(page, sel: str) -> list[str]:
+    """見えている文を、画面の行ごとに（見えていなければ空）"""
+    e = page.locator(sel)
+    return e.evaluate(LINES) if e.is_visible() else []
+
+
+def same_lines(got: list[str], want: list[str]) -> bool:
+    return got == [flat(x) for x in want]
+
+
+def rules(page, L: str, day: str) -> None:
+    """決まり（開いてあること）。3 番の「1/1だけ」は、必ず行の頭から・確率の途中では折れない"""
+    got = [flat(x) for x in page.locator(".rules li:visible").all_inner_texts()]
+    want = [flat(x) for x in RULES_OF[day]]
+    need(got == want, f"{L}: 決まり {len(want)} 行 {[x for x in got if x not in want]}")
+    if day == "feb":
+        return
+    odds = lines(page, ".rules li:nth-child(3)")
+    k = [i for i, x in enumerate(odds) if x.startswith("1/1だけ、")]
+    head = "".join(odds[:k[0]] if k else odds)
+    need(head == flat(RULES_OF["day"][2]) and bool(k) == (day == "ny") and all(x[-1] in "、。す" for x in odds), f"{L}: 決まり 3 の行 {odds}")
+
+
 def layout(page, label: str) -> None:
     d = page.evaluate(LAYOUT)
     need(d["over"] <= 0, f"{label}: 横はみ出し {d['over']}")
@@ -355,7 +408,7 @@ def first_screen(kit: Kit, page, url: str, L: str, day: str) -> None:
     need([flat(x) for x in page.locator(".facts li").all_inner_texts()] == [flat(x) for x in T_FACTS], f"{L}: 3 つの点")
     need(button(page) == (B_PLAY, True), f"{L}: ボタン {button(page)}")
     need(seen(page, ".left") == flat("今日の残り 1 回 音：オン"), f"{L}: ボタンの下 {seen(page, '.left')}")
-    need(seen(page, "#msg") == T_SUB, f"{L}: 見る前の 1 行 {seen(page, '#msg')}")
+    need(seen(page, "#msg") == "" and flat(OLD_SUB) not in text(page), f"{L}: ボタンの下に、紹介動画の 1 行は無い {seen(page, '#msg')}")
     need(seen(page, "#stockline") == t_stock(left), f"{L}: 残り ＝ API の数 {seen(page, '#stockline')}")
     need(not page.is_visible("#ticket"), f"{L}: 券はまだ無い")
     need(page.locator("details.fold[open]").count() == 0, f"{L}: 3 つはたたんである")
@@ -366,13 +419,15 @@ def first_screen(kit: Kit, page, url: str, L: str, day: str) -> None:
     rows = [flat(x) for x in page.locator("#prizes li").all_inner_texts()]
     drop = lambda s: s.replace("777", "").replace("BARBAR" * 3, "").replace("★" * 3, "").replace("¥◆XTP", "", 1)  # noqa: E731  図柄の字
     need([drop(x) for x in rows] == t_prizes(day, left), f"{L}: 賞の一覧 {rows}")
+    two = [lines(page, f"#prizes li:nth-child({i}) .pz-txt > span") for i in (1, 2, 3, 4)]
+    need(all(same_lines(a, b) for a, b in zip(two, l_prizes(day))), f"{L}: 賞の一覧の説明は 2 行 {two}")
     shown = re.findall(r"確率(1/\d+)", "".join(rows))
     need(shown == [x["prob"] for x in api["tiers"]], f"{L}: 画面の確率 ＝ API の prob {shown}")
     need([flat(x) for x in page.locator(".steps li").all_inner_texts()] == [flat(x) for x in STEPS], f"{L}: 使い方")
-    rules = [flat(x) for x in page.locator(".rules li:visible").all_inner_texts()]
-    need(rules == [flat(x) for x in RULES], f"{L}: 決まり 9 行 {[x for x in rules if x not in [flat(y) for y in RULES]]}")
+    rules(page, L, day)
     want = "・".join(f"{c['tier']}等 {{0[{i}]}}" for i, c in enumerate(CONFIG))
-    need(flat("当たる確率は、" + want.format([c["prob"] for c in CONFIG]) + " です。1/1だけ、" + want.format([c["boost"] for c in CONFIG]) + " になります") in rules, f"{L}: 決まりの確率 ＝ 設定の文字")
+    odds = "当たる確率は、" + want.format([c["prob"] for c in CONFIG]) + " です。" + ("1/1だけ、" + want.format([c["boost"] for c in CONFIG]) + " になります" if day == "ny" else "")
+    need(seen(page, ".rules li:nth-child(3)") == flat(odds), f"{L}: 決まりの確率 ＝ 設定の文字")
     need(not [x for x in OLD_WORDS if flat(x) in text(page)], f"{L}: 前の言葉が残っていない {[x for x in OLD_WORDS if flat(x) in text(page)]}")
     layout(page, f"{L}（全部開いた）")
 
@@ -388,7 +443,15 @@ def ticket(page, L: str, tier: int, best: dict, bulk: bool = True) -> None:
     need(flat(T_CODE_L) in t and seen(page, "#copy") == T_COPY, f"{L}: コードの見出しとボタン")
     need(seen(page, ".price") == flat(T_PRICE[tier]), f"{L}: 値段 {seen(page, '.price')}")
     need(seen(page, "#buyFull" if full else "#buyTools") == T_BUY[full] and not page.is_visible("#buyTools" if full else "#buyFull"), f"{L}: ボタンは 1 つ")
-    need((seen(page, "#tNote"), seen(page, "#tBulk")) == (T_NOTE[full], T_BULK if bulk and not full else ""), f"{L}: ボタンの下 {seen(page, '#tNote')} {seen(page, '#tBulk')}")
+    need(seen(page, "#tNote") == T_NOTE[full], f"{L}: ボタンの下 {seen(page, '#tNote')}")
+    need(same_lines(lines(page, "#tBulk"), L_BULK if bulk and not full else []), f"{L}: お年玉の行 {lines(page, '#tBulk')}")
+    need(same_lines(lines(page, "#tMin"), [] if full else L_MIN), f"{L}: 値段の上の 2 行 {lines(page, '#tMin')}")
+    if full:
+        gap = page.evaluate("document.querySelector('.price').getBoundingClientRect().top - document.querySelector('.expire').getBoundingClientRect().bottom")
+        need(gap >= 15, f"{L}: 値段の上の余白は前のまま（{gap:.0f}px）")
+    else:
+        gap = page.evaluate("document.querySelector('.price').getBoundingClientRect().top - document.querySelector('#tMin').getBoundingClientRect().bottom")
+        need(0 <= gap <= 16, f"{L}: 値段のすぐ上（{gap:.0f}px）")
     if full:
         href = page.get_attribute("#buyFull", "href")
         need("/api/buy/xtp3_full" in href and f"slot={best['code']}" in href and "a_src=" in href, f"{L}: 購入ボタンに slot= と流入元")
@@ -521,7 +584,7 @@ def part_kept(kit: Kit) -> None:
             L = f"持っている方が大きい {day} {T_STAMP[tier][:2] if tier else '¥2,000'}"
             dev(url, f"skip?ms={DAY}")
             goto(page, url, "locked")
-            need(button(page) == (B_PLAY, True) and seen(page, "#msg") == T_SUB, f"{L}: 持っていても回せる")
+            need(button(page) == (B_PLAY, True) and seen(page, "#msg") == "", f"{L}: 持っていても回せる")
             ticket(page, f"{L}（回す前）", 1, first)
             layout(page, f"{L}（回す前）")
             stock = seen(page, "#stockline")
@@ -548,7 +611,7 @@ def part_prev(kit: Kit) -> None:
         goto(page, url, "locked")
         watch(page, url)
         j = spin(page)
-        need(seen(page, "#tPrev") == flat(f"前の3等（{old['code']}）も、期限まで使えます") and seen(page, "#msg") == "", f"前の札: {seen(page, '#tPrev')}")
+        need(same_lines(lines(page, "#tPrev"), l_prev("3等", old)) and "1/423:59" in seen(page, "#tPrev") and seen(page, "#msg") == "", f"前の札: {lines(page, '#tPrev')}")
         ticket(page, "前の札", 1, j["best"])
         layout(page, "前の札")
         page.wait_for_timeout(3500)
@@ -556,7 +619,7 @@ def part_prev(kit: Kit) -> None:
         # 期限が切れた（1/2 の券は 1/5 まで → 1/6）
         dev(url, f"skip?ms={4 * DAY}")
         goto(page, url, "locked")
-        need(seen(page, "#msg") == flat("前のクーポン（20,000円引き）は、1/5 で期限が切れました") + T_SUB and not page.is_visible("#ticket"), f"期限が切れた: {seen(page, '#msg')}")
+        need(seen(page, "#msg") == flat("前のクーポン（20,000円引き）は、1/5 で期限が切れました") and not page.is_visible("#ticket"), f"期限が切れた: {seen(page, '#msg')}")
         need(page.evaluate("MarketCoupon.get()") is None, "期限が切れた: 購入ボタンにも付けない")
         layout(page, "期限が切れた")
         page.evaluate("document.querySelector('#msg').scrollIntoView({ block: 'center' })")
@@ -570,7 +633,7 @@ def part_prev(kit: Kit) -> None:
         need(not page.is_visible("#ticket") and seen(page, "#msg") == T_DONE, "使ったあと（同じ日）: 券は消える・今日は終わり")
         dev(url, f"skip?ms={DAY}")
         goto(page, url, "locked")
-        need(not page.is_visible("#ticket") and seen(page, "#msg") == T_SUB, "使ったあと（次の日）: また回せる")
+        need(not page.is_visible("#ticket") and button(page) == (B_PLAY, True) and seen(page, "#msg") == "", "使ったあと（次の日）: また回せる")
         clean(page, "前の札")
         page.context.close()
 
@@ -592,6 +655,32 @@ def part_prev(kit: Kit) -> None:
         page.context.close()
 
 
+    # 前の札が ¥2,000: 新しい札が 1等・2等のときだけ書く（3等・¥2,000 のときは書かない）
+    for tier, widths in ((1, WIDTHS), (2, WIDTHS), (3, (360,)), (0, (360,))):
+        for w in widths:
+            with server("ny", f"seq:0,{tier}") as url:
+                L = f"前の札が ¥2,000 → {f'{tier}等' if tier else '¥2,000'} {w}"
+                page = kit.page(w, url)
+                old = play(page, url)["best"]
+                dev(url, f"skip?ms={DAY}")
+                goto(page, url, "locked")
+                need(not page.is_visible("#tPrev"), f"{L}: 回す前は出さない")
+                watch(page, url)
+                j = spin(page)
+                need(j["tier"] == tier and not j["kept"] and j["best"]["code"] != old["code"], f"{L}: （サーバーの結果）")
+                need(same_lines(lines(page, "#tPrev"), l_prev("2,000円引き", old) if tier in (1, 2) else []), f"{L}: 行 {lines(page, '#tPrev')}")
+                ticket(page, L, tier, j["best"])
+                layout(page, L)
+                if tier in (1, 2):
+                    # 字の幅がいちばん広いコードでも、同じ 2 行
+                    page.evaluate("(c) => { const w = document.createTreeWalker(document.querySelector('#tPrev'), NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) n.data = n.data.replace(c, 'SLOT-WWWWWWWW'); }", old["code"])
+                    need(same_lines(lines(page, "#tPrev"), l_prev("2,000円引き", {**old, "code": "SLOT-WWWWWWWW"})), f"{L}: 幅の広いコード {lines(page, '#tPrev')}")
+                    layout(page, f"{L}（幅の広いコード）")
+                need(dev(url, "use?code=" + old["code"])["ok"], f"{L}: 前のコードは、まだ使える")
+                clean(page, L)
+                page.context.close()
+
+
 def part_feb(kit: Kit) -> None:
     """抽選しない日（2/1）: 全員 ¥2,000。1等〜3等・確率・抽選のことは書かない"""
     with server("ny", "seq:0") as url:
@@ -605,7 +694,10 @@ def part_feb(kit: Kit) -> None:
             page.evaluate("document.querySelectorAll('details.fold').forEach((d) => { d.open = true; })")
             t = text(page)
             need(not [x for x in ("1等", "2等", "3等", "抽選", "確率", "当てよう") if x in t], f"{L}: 抽選のことを書かない {[x for x in ('1等', '2等', '3等', '抽選', '確率', '当てよう') if x in t]}")
-            need(page.locator("#prizes li").count() == 1 and page.locator(".rules li:visible").count() == 5, f"{L}: 賞の一覧 1 行・決まり {page.locator('.rules li:visible').count()} 行")
+            rules(page, L, "feb")
+            row = flat(page.inner_text("#prizes")).replace("¥◆XTP", "", 1)
+            need(page.locator("#prizes li").count() == 1 and row == flat("はずれなし 2,000円引き ¥10,000 以上の買い切りに使えます ∞"), f"{L}: 賞の一覧 1 行 {row}")
+            need(same_lines(lines(page, "#prizes .pz-txt > span"), ["¥10,000 以上の買い切りに使えます"]), f"{L}: 賞の一覧の説明は 1 行 {lines(page, '#prizes .pz-txt > span')}")
             layout(page, L)
             page.evaluate("document.querySelectorAll('details.fold').forEach((d) => { d.open = false; })")
             kit.shot(page, f"feb{w}_first")
@@ -632,19 +724,37 @@ def part_clock(kit: Kit) -> None:
         c.evaluate("localStorage.setItem('mkt_slot_ready', String(Date.now() + 2 * 86400000))")
         goto(c, url, "ready")
         top_text(a, "1/1 23:59（見る前）", "ny", 1)
+        unfold = "document.querySelectorAll('details.fold').forEach((d) => { d.open = true; })"
+        a.evaluate(unfold)
+        rules(a, "1/1 23:59", "ny")
         need(seen(b, "#msg") == T_DONE and button(b)[0] == B_NEXT, "1/1 23:59（今日は終わり）")
         a.wait_for_function("document.querySelector('#chips').innerText.includes('毎日1回')", timeout=20000)
         top_text(a, "0 時をまたいだ（見る前）", "day", 1)
+        rules(a, "0 時をまたいだ", "day")
         need(a.locator("#prizes").evaluate("(e) => e.textContent").count("ふだん") == 0, "0 時をまたいだ: 賞の一覧の確率も、ふだんに")
         wait_view(b, "locked", timeout=20000)
-        need(button(b) == (B_PLAY, True) and b.is_visible("#ticket") and seen(b, "#msg") == T_SUB, "0 時をまたいだ（今日は終わり）: また回せる・券はそのまま")
+        need(button(b) == (B_PLAY, True) and b.is_visible("#ticket") and seen(b, "#msg") == "", "0 時をまたいだ（今日は終わり）: また回せる・券はそのまま")
         c.wait_for_function("document.querySelector('#chips').innerText.includes('毎日1回')", timeout=20000)
         need(button(c) == (B_SPIN, True), "0 時をまたいだ（回す前）: 見直さずに回せる")
         top_text(c, "0 時をまたいだ（回す前）", "day", 1)
         for x in (a, b, c):
             clean(x, "0 時をまたいだ")
             x.context.close()
-        # 端末の時計が 3 分進んでいる: 0 時（端末）に聞き直しても、まだ前の日 → 始まるまで聞き直す
+    # 端末の日付が 1 日ずれている: 決まりは、API の日付で出す
+    with server("ny", "seq:0") as url:
+        for off, day in ((1, "ny"), (-1, "day")):
+            if day == "day":
+                dev(url, f"skip?ms={DAY}")
+            page = kit.page(390, url)
+            page.add_init_script("(() => { const D = Date, s = %d; window.Date = new Proxy(D, { construct: (t, a) => a.length ? new t(...a) : new t(t.now() + s), get: (t, k) => k === 'now' ? () => t.now() + s : t[k] }); })();" % (off * DAY))
+            goto(page, url, "locked")
+            page.evaluate(unfold)
+            real, dev_day = md(dev(url, "skip?ms=0")["now"]), md(page.evaluate("Date.now()"))
+            need(real != dev_day, f"端末の日付が {dev_day}・本当は {real}（検査の前提）")
+            rules(page, f"端末の日付が {dev_day}・本当は {real}", day)
+            clean(page, "端末の日付のずれ")
+            page.context.close()
+    # 端末の時計が 3 分進んでいる: 0 時（端末）に聞き直しても、まだ前の日 → 始まるまで聞き直す
     with server("pre") as url:
         st = datetime.fromisoformat(json.loads(urllib.request.urlopen(url + "/assets/market-campaign.json").read())["slot"]["start"]).timestamp()
         page = kit.page(390, url)
@@ -1008,6 +1118,7 @@ if __name__ == "__main__":
     raise SystemExit(main())
 
 # Version History
+# - ver2.1 (2026-12-26): 見せる前のレビューの直し 8 つ（値段の上の 2 行・お年玉の行・賞の一覧は 2 行・前の札の行と ¥2,000・決まりは 1/1 と 1/2 からと抽選しない日で替わる）。行を分ける所まで見る
 # - ver2.0 (2026-12-26): 抽選と前の画面（黒×金）に合わせて作り直し（文は market-slot-lottery-plan.md の 4-2）。先に回した順の筋書きは消した
 # - ver1.2 (2026-12-25): 毎日回せる形（今日の分・今日は回した・額の大きい方）と 1/1 の先着（ny360／ny390／ny1280・clock）
 # - ver1.1 (2026-12-24): coupon.js はページが自分で読む（差し込むのをやめた）・4 ページの版がそろっているか
