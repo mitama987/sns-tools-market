@@ -318,7 +318,7 @@ function TopNav() {
   const [, redraw] = React.useState(0);
   React.useEffect(() => (MC ? MC.onChange(() => redraw((n) => n + 1)) : undefined), []);
   const slot = campaignReady && MC.slotOpen(), bulk = campaignReady && MC.bulkOpen();
-  const ny = slot && MC.kakuhen();   // 1/1 の先着が残っている間だけ（残りは API の本物の数・読めなければふだんのまま）
+  const ny = slot && MC.kakuhen();   // 1/1 で、1等〜3等が残っている間だけ（API の返り・読めなければふだんのまま）
   const onSearch = (e) => {
     e.preventDefault();
     const s = q.trim().toLowerCase();
@@ -330,7 +330,7 @@ function TopNav() {
     document.getElementById('products').scrollIntoView({ behavior: 'smooth' });
   };
   const sub = [
-    ...(slot ? [{ l: ny ? `クーポンスロット（${ny.day} 先着 ${ny.total} 名）` : 'クーポンスロット', short: ny ? `スロット・${ny.day} 先着 ${ny.total} 名` : '', href: B('/slot/'), hot: true, tag: ny ? '確変中' : bulk ? 'お年玉' : '' }] : []),
+    ...(slot ? [{ l: ny ? `クーポンスロット（${ny.day} だけ 当たる確率アップ）` : 'クーポンスロット', short: ny ? `スロット・${ny.day} は確率アップ` : '', href: B('/slot/'), hot: true, tag: ny ? '確変中' : bulk ? 'お年玉' : '' }] : []),
     { l: 'X', href: '#shelf-x' },
     { l: 'Threads・Bluesky・Yay!', href: '#shelf-text' },
     { l: 'Facebook・Instagram', href: '#shelf-meta' },
@@ -958,6 +958,7 @@ else start(false);
 
 /*
 Version History
+- ver3.17 (2026-12-26): 1/1 の下の帯の文を抽選に（「1/1 だけ 当たる確率アップ」・640px 未満は「スロット・1/1 は確率アップ」）。ほかの日は変更なし
 - ver3.16 (2026-12-25): 先着の札の文を、640px 未満だけ短く（「先着 30 名」が切れないように）
 - ver3.15 (2026-12-25): 1/1 の先着（クーポンスロット）が残っている間だけ、下の帯の札が「確変中」・「（1/1 先着 30 名）」（MC.kakuhen()）。ほかの日は変更なし
 - ver3.14 (2026-12-24): 段の値引きの 1 行に「お年玉値引き」とポチ袋・下の帯の「クーポンスロット」に「お年玉」の札（どちらも段の期間だけ。別の名前で値引きをするときは「お年玉」で検索して外す）

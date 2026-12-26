@@ -4,7 +4,7 @@
     git archive main | tar -x -C <main を出したフォルダ>
     uv run --no-project --with playwright --with pillow python tests/coupon/same_check.py --base <main を出したフォルダ> --out <フォルダ>
     … --width 390 --page xtp3   1 つの幅・1 つのページだけ（同時に走らせると速い）
-トップ・/xtp3/・/spike/・/slot/ × off・期間の外・始まる前（on だが、あした始まる）・設定が読めない を、360・390・1280 でページ全体を撮って比べる。
+トップ・/xtp3/・/spike/ × off・期間の外・始まる前（on だが、あした始まる）・設定が読めない を、360・390・1280 でページ全体を撮って比べる。
 両方を同じサーバー・同じ時刻・動きなしで撮る。外は書体と React・Babel・Tailwind だけ読む（計測と動画は止める）。
 """
 from __future__ import annotations
@@ -24,7 +24,7 @@ from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
-PAGES = {"top": "/", "xtp3": "/xtp3/", "spike": "/spike/", "slot": "/slot/"}
+PAGES = {"top": "/", "xtp3": "/xtp3/", "spike": "/spike/"}
 # 撮るたびに絵の縮め方や角の丸みがゆれないように（GPU を使わない・絵を後回しにしない・全部描いてから撮る）
 FLAGS = ["--disable-gpu", "--disable-gpu-rasterization", "--disable-checker-imaging", "--disable-partial-raster", "--disable-lcd-text",
          "--disable-threaded-animation", "--disable-threaded-scrolling", "--run-all-compositor-stages-before-draw", "--disable-skia-runtime-opts", "--num-raster-threads=1"]
@@ -32,7 +32,7 @@ OPEN = ("https://unpkg.com/", "https://cdn.tailwindcss.com/", "https://fonts.goo
 SW = json.loads((ROOT / "assets/market-campaign.json").read_text(encoding="utf-8"))
 TOMORROW = (datetime.now(timezone(timedelta(hours=9))) + timedelta(days=1)).strftime("%Y-%m-%dT00:00:00+09:00")
 CLOSED = {"ok": True, "closed": True, "start": TOMORROW, "end": None, "daily": 1, "left": 1, "stock": {}, "best": None, "gone": None, "nextAt": 0,
-          "amountOff": 2000, "minAmount": 10000, "videoSec": 30, "now": {"tier": 0, "amountOff": 2000, "only": None, "ipHeld": False}, "tiers": []}
+          "amountOff": 2000, "minAmount": 10000, "videoSec": 30, "tiers": [], "boost": False}
 _seen: dict[str, tuple[int, bytes, dict]] = {}
 
 
@@ -143,5 +143,6 @@ if __name__ == "__main__":
     raise SystemExit(main())
 
 # Version History
+# - ver1.2 (2026-12-26): /slot/ を外す（作り直したので main と違う）・API の返りを抽選の形に
 # - ver1.1 (2026-12-25): /slot/（お休み中）と「始まる前」を足す
 # - ver1.0 (2026-12-24): 新規

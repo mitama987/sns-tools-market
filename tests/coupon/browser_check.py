@@ -6,7 +6,7 @@
 部品:
     360／390／1280  スイッチ off・on・期間の外・設定が読めない・クーポンを持っている × 3 ページ: 文・リンク・はみ出し・1〜2 文字だけの行・コンソール
     ny360／ny390／ny1280  1/1: 1等・2等・3等・ふだんを持つ人の /xtp3/・/spike/（決済で入る値引きと同じか）・段が終わったあと・トップの「確変中」
-    moves           /slot/ →「ツールを見る」で棚まで動く・トップの #・(i)・計測・段だけ／スロットだけ・開いている間に終わる・使ったあと
+    moves           /slot/ →「使えるツールを見る」で棚まで動く・トップの #・(i)・計測・段だけ／スロットだけ・開いている間に終わる・使ったあと
     shift           設定が遅れて届いても、画面がずれない（layout-shift を数える）
 文の正本は 10_ClaudeCompany .docs/market-coupon-plan.md の 4-1〜4-3。期限は設定の end から作る（ここにも日付を書かない）。
 「off のとき今の画面と 1 画素も変わらない」は tests/coupon/same_check.py。
@@ -153,7 +153,7 @@ def alive(route) -> None:
     route.fulfill(json={"ok": True, "closed": False, "left": 0, "best": {"rank": 1, "code": CODE, "expiresAt": held_until()}, "gone": None, "nextAt": 0, "amountOff": 2000, "minAmount": 10000, "videoSec": 30})
 
 
-# ── 1/1（先着の日）。決済で入る値引きの表（計画 market-slot-kakuhen-plan.md 4-3）と、画面の額が同じかを見る ──
+# ── 1/1（確変の日）。文は計画 market-slot-lottery-plan.md 4-3・決済で入る値引きの表（market-slot-kakuhen-plan.md 4-3）と、画面の額が同じかを見る ──
 LIST = {"xtp3_base": 10000, "spike_base": 10000, "xtp3_full": 30000, "xtp3_full_buzz": 40000}
 BULK = {"xtp3_full": 5000, "xtp3_full_buzz": 10000}
 OFF = {0: 2000, 1: 20000, 2: 10000, 3: 5000}
@@ -183,7 +183,7 @@ def ny_xtp3(page, L: str, tier: int | None, bulk: bool = True, until: str = "1/4
     line = flat(f"クーポンスロットの {yen(LIST['xtp3_base'] - price)} 引きが入ります（{until} まで） 別のコードを使う")
     need((line in base) == won and ("引きが入ります" in base) == won and (flat(T_GET) in base) == (tier is None), f"{L}: ベースの下 {base[-60:]}")
     price, won = pays("xtp3_full", tier, bulk)
-    name = ("お年玉値引きではなく、" if bulk else "") + f"クーポンスロット（先に回した順の {tier}等）の" if tier else "クーポンスロットの"
+    name = ("お年玉値引きではなく、" if bulk else "") + f"クーポンスロット（{tier}等）の" if tier else "クーポンスロットの"
     need((flat(T_CODE) in full) == (bulk or won), f"{L}: フルの、コードの道")
     line = flat(f"{name} {yen(LIST['xtp3_full'] - price)} 引きが入ります → {yen(price)}（{until} まで）")
     need((line in full) == won and ("引きが入ります" in full) == won, f"{L}: フルのボタンの下 {full[-90:]}")
@@ -195,7 +195,7 @@ def ny_xtp3(page, L: str, tier: int | None, bulk: bool = True, until: str = "1/4
     pack = flat(cards.nth(3).inner_text())
     both, _ = pays("xtp3_full_buzz", tier)
     need(flat(f"フル（いま {yen(price)}）に ＋{yen(both - price)} で、バズ追撃パックが付きます") in pack and flat("引き → ¥30,000") in pack, f"{L}: セットの文の額")
-    note = flat(f"お持ちのクーポン（先に回した順の {tier}等）は、フル買切り用です。セットには入りません")
+    note = flat(f"お持ちのクーポン（{tier}等）は、フル買切り用です。セットには入りません")
     need((note in pack) == (tier in (1, 2)) and ("お持ちのクーポン" in pack) == (tier in (1, 2)), f"{L}: セットの下の 1 行")
 
 
@@ -232,7 +232,7 @@ def part_ny(kit: Kit, w: int) -> None:
                     level(page, L)
                 spot(kit, page, name, f"ny{w}_{name}_{'none' if tier is None else tier}")
                 page.context.close()
-        # トップ: 先着が残る間だけ「確変中」
+        # トップ: 1/1 で、1等〜3等が残る間だけ「確変中」
         def nav(page) -> str:
             return flat(page.locator("header a", has_text="スロット").inner_text())
         page = kit.open(w, url, "/")
@@ -240,14 +240,22 @@ def part_ny(kit: Kit, w: int) -> None:
         page.on("request", lambda r: got.append(r.url) if "/api/slot" in r.url else None)
         page.reload(wait_until="domcontentloaded")
         kit.settle(page)
-        need(nav(page) == flat("確変中 クーポンスロット（1/1 先着 30 名）" if w >= 640 else "確変中 スロット・1/1 先着 30 名") and len(got) == 1, f"1/1 {w} トップ: 下の帯 {nav(page)}（読むのは {len(got)} 回）")
+        need(nav(page) == flat("確変中 クーポンスロット（1/1 だけ 当たる確率アップ）" if w >= 640 else "確変中 スロット・1/1 は確率アップ") and len(got) == 1, f"1/1 {w} トップ: 下の帯 {nav(page)}（読むのは {len(got)} 回）")
         check(page, f"1/1 {w} トップ")
         spot(kit, page, "top", f"ny{w}_top")
-        dev(url, "fc?left=0,0,0")
+        dev(url, "left?n=0,0,0")
         page.reload(wait_until="domcontentloaded")
         kit.settle(page)
-        need(nav(page) == "お年玉クーポンスロット", f"1/1 {w} トップ: 先着が終わったら「お年玉」に戻る {nav(page)}")
-        dev(url, "fc?left=0,0,1")
+        need(nav(page) == "お年玉クーポンスロット", f"1/1 {w} トップ: 1等〜3等が無くなったら「お年玉」に戻る {nav(page)}")
+        dev(url, "left?n=0,0,1")
+        page.route("**/api/slot?*", lambda r: r.fulfill(json=dict(r.fetch().json(), boost=False)))
+        page.reload(wait_until="domcontentloaded")
+        kit.settle(page)
+        need(nav(page) == "お年玉クーポンスロット", f"1/1 {w} トップ: 確率アップを止めていたら出さない（special と API が合わない）")
+        page.unroute("**/api/slot?*")
+        page.reload(wait_until="domcontentloaded")
+        kit.settle(page)
+        need("確変中" in nav(page), f"1/1 {w} トップ: 3等が 1 名でも残れば出す")
         page.route("**/api/slot?*", lambda r: r.fulfill(status=500, json={"ok": False, "error": "server_error"}))
         page.reload(wait_until="domcontentloaded")
         kit.settle(page)
@@ -419,13 +427,13 @@ def part_moves(kit: Kit) -> None:
         page = kit.open(390, url, "/slot/", wait=False)
         page.route("**/api/slot?*", alive)
         page.reload(wait_until="domcontentloaded")
-        S.wait_view(page, "held")
-        page.click("#toShop")
+        S.wait_view(page, "over")
+        page.click("#buyTools")
         page.wait_for_selector("#products", timeout=60000)
         page.wait_for_timeout(1500)
         y = page.evaluate(TOP_OF, "products")
-        need(page.url.endswith("/#products") and -5 <= y <= 40, f"「ツールを見る」→ 棚まで動く（top {y}）")
-        S.clean(page, "ツールを見る")
+        need(page.url.endswith("/#products") and -5 <= y <= 40, f"「使えるツールを見る」→ 棚まで動く（top {y}）")
+        S.clean(page, "使えるツールを見る")
         page.context.close()
         for w in (390, 1280):
             for h in ("products", "faq", "tools"):
@@ -604,5 +612,6 @@ if __name__ == "__main__":
     raise SystemExit(main())
 
 # Version History
+# - ver1.2 (2026-12-26): 抽選に（「（1等）」・トップの「当たる確率アップ」・確率アップを止めていたら出さない）・/slot/ の新しい部品の名前
 # - ver1.1 (2026-12-25): 1/1 の先着（ny360／ny390／ny1280: 決済の表と画面の額が同じか・トップの「確変中」）・開いている間に始まる
 # - ver1.0 (2026-12-24): 新規（トップ・/xtp3/・/spike/ のクーポンの表示）

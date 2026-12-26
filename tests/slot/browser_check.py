@@ -2,17 +2,20 @@
 
 使い方:
     uv run --no-project --with playwright python tests/slot/browser_check.py --out <フォルダ>
-    … --part 390        1 つだけ回す（同時に走らせると速い）。付けなければ全部
-部品:
-    360／390／1280  開く → 動画（2 秒の物に差し替え）→ 回す → 札 → 読み直しても札・今日は回した → 次の日は持っていても回せる → 使ったあと → 期限切れ
-    ny360／ny390／ny1280  1/1（先着の日）: 回す前の表 → 1等の札 → 順番が変わった → 2等 → 同じ回線 → 3等 → 先着の終わり → 1/2
-    clock           時計で変わる物: 始まる前から開いたまま → 0 時に始まる・1/1 の 20 秒ごとの読み直し・1/1 から 1/2 へ
-    video           仮の 30 秒をそのまま最後まで（先送りできない・別タブで止まる・音のボタン・あと◯秒）
-    novideo         動画が読めない → 30 秒待てば回せる（長さは API の videoSec）
-    trouble         お休み中・期間の外・つながらない・発行の失敗・回線の上限・早すぎる
-    keys            キーボードだけ＋prefers-reduced-motion・読み上げの文
+    … --part ny390        1 つだけ回す（同時に走らせると速い）。付けなければ全部
+部品（ny＝1/1 の確変中・day＝1/2 のふだん）:
+    ny360／ny390／ny1280／day360／day390／day1280  最初の画面 → 動画（2 秒の物に差し替え）→ 1等・2等・3等・¥2,000（リーチあり・なし）→ 券 → 今日は終わり
+    left            残っている一番上の等が 2等／3等／なしのとき（ふだんと 1/1）・賞の一覧の線・当たらない等ではリーチしない
+    kept／prev      持っている方が大きい・同じ等・¥2,000／前の札の行・次の日・期限が切れた・使ったあと・開いている間に切れた
+    feb             抽選しない日（2/1）
+    clock           0 時をまたいだ読み直し（1/1 → 1/2）・始まる前から開いたまま → 始まる
+    video           30 秒をそのまま最後まで（先送りできない・別タブで止まる・音のボタン・あと◯秒・機械の高さが変わらない）
+    novideo         動画が読めない → 30 秒待てば回せる
+    trouble         お休み中・期間の外・始まる前・つながらない・発行の失敗・回線の上限・早すぎる・別のタブで回していた
+    keys            キーボードだけ＋prefers-reduced-motion・読み上げの文・レバー
     coupon          購入ボタンに slot= が付く・期限切れ／使用済み／off では付かない（/xtp3/・/spike/。表示の方は tests/coupon/browser_check.py）
-サーバーは tests/slot/dev_server.js（空いているポート）。外への通信は全部止める。ブラウザは PC の Chrome（playwright install はしない）。
+文の正本は 10_ClaudeCompany .docs/market-slot-lottery-plan.md の 4-2（ここの T_ は一字一句そのまま）。
+サーバーは tests/slot/dev_server.js（空いているポート・引く等は seq: で決める）。外への通信は、書体（Google Fonts・見た目の幅が変わるため）のほかは全部止める。ブラウザは PC の Chrome（playwright install はしない）。
 """
 from __future__ import annotations
 
@@ -32,59 +35,78 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
-PARTS = ["360", "390", "1280", "ny360", "ny390", "ny1280", "clock", "video", "novideo", "trouble", "keys", "coupon"]
+WIDTHS = (360, 390, 1280)
+PARTS = [f"{d}{w}" for d in ("ny", "day") for w in WIDTHS] + ["left", "kept", "prev", "feb", "clock", "video", "novideo", "trouble", "keys", "coupon"]
 JST = timezone(timedelta(hours=9))
 DAY = 86400000
 CODE = re.compile(r"^SLOT-[A-HJ-NP-Z2-9]{8}$")
 BUY = 'a[href*="/api/buy/"]'
+CONFIG = json.loads((ROOT / "slot/config/market.json").read_text(encoding="utf-8"))["lottery"]["prizes"]
 
-T_LEAD = "かならず ¥2,000 引き"
-T_PLAY = "紹介動画を見る（30 秒）"
-T_SUB = "最後まで見ると、スロットを 1 回まわせます"
-T_USE = "¥10,000 以上のお買い物で使えます。このブラウザで購入ボタンを押すと、自動で入ります"
-T_HOLD = "クーポンをお持ちです"
-T_AGAIN = "このクーポンを使うか、期限が切れると、また回せます"
-T_DAILY = "今日の分を回すと、期限が延びます（回した日の 3 日後の 23:59 まで）"
-T_DAILY_BTN = "今日の分を回す（動画 30 秒）"
+# ── 文（計画 4-2。一字一句） ──
+T_TITLE = "Youパパツールマーケット クーポンスロット"
+T_CHIPS = {"day": ["毎日1回", "はずれなし"], "ny": ["確変中", "1/1だけ"]}
+T_FACTS = ["1日1回", "買わなくても回せます", "登録なし・無料"]
+T_PLATE = {"day": "MARKET JACKPOT EVERY DAY", "ny": "MARKET JACKPOT NEW YEAR 2027"}
+T_ROTATE = "スロットを回して、割引クーポンを当てよう"
+T_ONE = {1: "1等は XToolsPro3 フル買切り（¥30,000）が ¥10,000 に", 2: "2等は XToolsPro3 フル買切り（¥30,000）が ¥20,000 に", 3: "3等は ¥10,000 以上の買い切りが 5,000円引きに"}
+T_UP = {1: "今日だけ、1等が当たる確率 1/100 → 1/10", 2: "今日だけ、2等が当たる確率 1/30 → 1/5", 3: "今日だけ、3等が当たる確率 1/10 → 1/3"}
+OFF = {0: "2,000", 1: "20,000", 2: "10,000", 3: "5,000"}
+T_HEAD = {
+    "day": {k: f"はずれなしで最大 {OFF[k]}円引き" for k in (1, 2, 3)},
+    "ny": {1: "1等の確率10倍・最大 20,000円引き", 2: "確変中・最大 10,000円引き", 3: "確変中・最大 5,000円引き"},
+}
+T_HEAD0, T_LEAD0 = "はずれなしで全員 2,000円引き", "¥10,000 以上の買い切りに使えます"
+B_PLAY, B_SPIN, B_BUSY, B_NEXT = "紹介動画を見て回す（30秒）", "スロットを回す", "回転中…", "また明日0時から"
+B_WAIT, B_FAIL, B_CLOSED = "準備中…", "読み込めませんでした", "いまお休み中です"
+T_SUB = "30秒の紹介動画のあと、1回まわせます"
+T_STOCK_END = "1等〜3等は、1月分が終了しました"
+T_STAMP = {0: "はずれなし 2,000円引き", 1: "1等 当たり！ 20,000円引き", 2: "2等 当たり！ 10,000円引き", 3: "3等 当たり！ 5,000円引き"}
+T_ZERO = {True: "おしい！ でも、はずれなし。2,000円引きのクーポンが届きました", False: "はずれなし。2,000円引きのクーポンが届きました"}
+T_TICKET = {0: "あなたのクーポン 2,000円引き", 1: "1等のクーポン 20,000円引き", 2: "2等のクーポン 10,000円引き", 3: "3等のクーポン 5,000円引き"}
+T_CODE_L, T_COPY, T_COPIED = "クーポンコード（別の端末・アプリの中で買うとき用）", "コードをコピー", "コピーしました"
+T_PRICE = {0: "通常 ¥10,000 ¥8,000（税込）", 1: "通常 ¥30,000 ¥10,000（税込）", 2: "通常 ¥30,000 ¥20,000（税込）", 3: "通常 ¥10,000 ¥5,000（税込）"}
+T_BUY = {True: "このクーポンでフル買切りを買う", False: "使えるツールを見る"}
+T_NOTE = {True: "このブラウザなら、押すだけでクーポンが入ります", False: "このブラウザなら、購入ボタンを押すだけでクーポンが入ります"}
 T_BULK = "フル買切り・セットは、お年玉値引きの方が入ります"
-T_USE_FULL = "XToolsPro3 フル買切り（¥30,000 → ¥10,000）に使えます。このブラウザで「フル装備で買う」を押すと、自動で入ります"
-T_USE_FULL2 = T_USE_FULL.replace("→ ¥10,000", "→ ¥20,000")
-T_GIVEN = "1/1 に、先に回した順でお渡ししたクーポンです"
-T_HELDNOW = "いま回すと届く額が変わりました。よければ、もう一度押してください"
-T_NY = "確変中 1/1 だけ・先に回した順"
-T_NY_FOOT = "そのあとは、全員 ¥2,000 引き（はずれなし）。くじ引きではありません"
-T_NY_OVER = "1/1 の先着 30 名は終了しました"
-T_NOW = {1: "いま回すと 1等 ¥20,000 引き（XToolsPro3 フル買切り ¥30,000 → ¥10,000）", 2: "いま回すと 2等 ¥10,000 引き（XToolsPro3 フル買切り ¥30,000 → ¥20,000）",
-         3: "いま回すと 3等 ¥5,000 引き（¥10,000 以上のお買い物に）"}
-T_IPHELD = "この回線では、先着のクーポンをお渡し済みです。いま回すと ¥2,000 引きです"
-T_ORDER = "順番が決まるのは、スロットを回したときです"
-T_MOVED = "順番が進みました。いま回すと 2等 ¥10,000 引きです。よければ、もう一度押してください"
-T_ENDED = "先着 30 名は終了しました。いま回すと ¥2,000 引きです。よければ、もう一度押してください"
-BANNED = ("当たる", "抽選", "確率", "運だめし")   # 使わない言葉（先に回した順で、くじではない）
-T_CLOSED = "クーポンスロットは、いまお休み中です"
-T_NET = "うまくつながりませんでした。少し待って、もう一度お試しください"
-T_FAIL = "クーポンを作れませんでした。回数は減っていません。もう一度お試しください"
+T_DONE = "今日の分は終わりです。また明日0時から回せます"
+T_IP = "同じ回線からの回数が上限に届きました。また明日0時から回せます"
+T_FAIL = "クーポンの発行に失敗しました。回数は減っていないので、もう一度回してください"
+T_NET = "通信に失敗しました。少し待ってから、もう一度お試しください"
 T_EARLY = "動画を最後まで見ると回せます"
-T_IP = "今日は、この回線からの回数が上限になりました。明日また回せます"
-T_NOVIDEO = "動画を読み込めませんでした。30 秒たつと回せます"
+T_NOVIDEO = "動画を読み込めませんでした。30秒たつと回せます"
+T_CLOSED = "クーポンスロットは、いまお休み中です"
+STEPS = ["30秒の紹介動画を見る", "スロットを回す（1日1回・毎日0時に戻ります）", "このブラウザで購入ボタンを押すと、クーポンが自動で入ります"]
 RULES = [
-    "回せるのは 1 日 1 回です（0 時に戻ります）",
-    "はずれなしで、全員に ¥2,000 引きのクーポンが届きます",
-    "クーポンは、¥10,000 以上のお買い物 1 回に使えます",
-    "期限は、回した日の 3 日後の 23:59 です。次の日に回すと、新しいクーポン（新しい期限）が届きます",
-    "お持ちのクーポンの方が大きいときは、使うか期限が切れるまで回せません",
+    "回せるのは1日1回です（毎日0時に戻ります）。買わなくても回せます",
+    "抽選で1等〜3等が当たります。当たらなかった方にも、全員に2,000円引きのクーポンが届きます",
+    "当たる確率は、1等 1/100・2等 1/30・3等 1/10 です。1/1だけ、1等 1/10・2等 1/5・3等 1/3 になります",
+    "確率は、スロットを回したときの日付で決まります",
+    "1等〜3等は、1月の合計で3名・5名・30名までです。なくなった等を引いたときは、下の等になります",
+    "1等・2等は XToolsPro3 フル買切り（¥30,000）だけに、3等と2,000円引きは ¥10,000 以上の買い切りに使えます",
+    "クーポンは1回限りで、期限は回した日の3日後の 23:59 です",
+    "より大きいクーポンをお持ちの間に小さいものを引いたときは、お持ちのクーポンのままです",
     "ほかの値引き・クーポンコードとは一緒に使えません。大きい方が自動で入ります",
 ]
-RULES_NY = [
-    "1/1 は、先に回した順に、1等 ¥20,000 引き（3 名）・2等 ¥10,000 引き（次の 5 名）・3等 ¥5,000 引き（次の 22 名）です。くじ引きではありません",
-    "順番は、スロットを回したときに決まります（動画を見始めたときではありません）",
-    "1等・2等は XToolsPro3 フル買切り（¥30,000）だけに使えます。3等は ¥10,000 以上のお買い物に使えます",
-    "1等〜3等は、1 つの回線につき 1 枚です",
-    "31 人目からと 1/2 以降は、全員 ¥2,000 引きです",
-    RULES[0], *RULES[2:],
-]
-T_INFO = "別の端末や、アプリの中の購入画面では、決済画面の「プロモーションコード」にこのコードを入れてください"
-T_INFO_FULL = "別の端末では XToolsPro3 のページの「クーポンコードをお持ちの方」から、アプリの中ではフル買切りの購入から進み、決済画面の「プロモーションコード」にこのコードを入れてください"
+T_ODDS = {"day": {1: "確率 1/100", 2: "確率 1/30", 3: "確率 1/10"}, "ny": {1: "確率 1/10（ふだん 1/100）", 2: "確率 1/5（ふだん 1/30）", 3: "確率 1/3（ふだん 1/10）"}}
+T_USE = {1: "XToolsPro3 フル買切りが ¥10,000", 2: "XToolsPro3 フル買切りが ¥20,000", 3: "¥10,000 以上の買い切りに"}
+OLD_WORDS = ("先に回した", "先着", "くじ引き", "XTP3 JACKPOT", "オプチャ", "プロモーションコード", "本数")   # 前の画面・前の決まりの言葉が残っていない
+
+
+def t_prizes(day: str, left: tuple[int, int, int]) -> list[str]:
+    """賞の一覧（右は残り。4 行目は ∞）"""
+    return [flat(f"{k}等 {OFF[k]}円引き {T_USE[k]}・{T_ODDS[day][k]} 残り{left[k - 1]}名") for k in (1, 2, 3)] + [flat("はずれなし 2,000円引き ¥10,000 以上の買い切りに・当たらなかった全員 ∞")]
+
+
+def t_stock(left: tuple[int, int, int]) -> str:
+    return flat("・".join(f"{k}等 残り{n}名" if n else f"{k}等 終了" for k, n in zip((1, 2, 3), left))) if any(left) else flat(T_STOCK_END)
+
+
+def t_held(tier: int, best: int) -> str:
+    if not tier:
+        return f"今日は2,000円引きでした。お持ちの{best}等のほうが上なので、クーポンはそのままです"
+    return f"{tier}等！ 同じ{tier}等をお持ちなので、クーポンはそのままです" if tier == best else f"{tier}等！ ただ、お持ちの{best}等のほうが上なので、クーポンはそのままです"
+
 
 bad: list[str] = []
 
@@ -96,11 +118,11 @@ def need(ok: bool, what: str) -> None:
 
 
 @contextmanager
-def server(camp: str = "on"):
+def server(camp: str = "on", draw: str = "rand", delay: int = 0):
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
-    p = subprocess.Popen(["node", str(ROOT / "tests/slot/dev_server.js"), str(port), "rand", "0", "", camp],
+    p = subprocess.Popen(["node", str(ROOT / "tests/slot/dev_server.js"), str(port), draw, str(delay), "", camp],
                          cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     url = f"http://127.0.0.1:{port}"
     try:
@@ -124,10 +146,10 @@ def dev(url: str, path: str) -> dict:
 LAYOUT = """() => {
   const main = document.querySelector('main');
   const shown = (e) => { const b = e.getBoundingClientRect(); return b.width > 1 && b.height > 1 && getComputedStyle(e).visibility !== 'hidden'; };
-  const blocks = [...main.querySelectorAll('h1,p,li,button,a,b')].filter((e) => shown(e) && !e.closest('.sr,#reels,.stamp'));
+  const blocks = [...main.querySelectorAll('h1,h1 .title,p,li,button,a,b,summary,.headline,.ticket-head,.code,.price,.logo,.left,.pz-txt b,.pz-txt > span')].filter((e) => shown(e) && !e.matches('.prizes li') && !(e.closest('details:not([open])') && !e.closest('summary')) && !e.closest('.sr,#reels,.stamp,.lever,.pz-sym,#screen,#vplay'));
   const short = [], cut = [];
   for (const e of blocks) {
-    if (!e.matches(".ibtn") && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') cut.push(e.innerText.slice(0, 30));
+    if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') cut.push(e.innerText.slice(0, 30));
     const lines = new Map(), w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
     for (let n = w.nextNode(); n; n = w.nextNode()) {
       for (let i = 0; i < n.data.length; i++) {
@@ -150,14 +172,34 @@ def flat(s: str) -> str:
     return re.sub(r"\s+", "", s)
 
 
+FONTS = ("https://fonts.googleapis.com/", "https://fonts.gstatic.com/")
+_fonts: dict[str, tuple[bytes, str]] = {}
+
+
+def font(route) -> None:
+    """書体は 1 回だけ読んで使い回す"""
+    u = route.request.url
+    if u not in _fonts:
+        ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+        with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": ua}), timeout=30) as r:
+            _fonts[u] = (r.read(), r.headers.get("content-type", "text/css"))
+    body, kind = _fonts[u]
+    route.fulfill(status=200, body=body, content_type=kind, headers={"access-control-allow-origin": "*"})
+
+
+# リーチの出方を決める（ページの Math.random。0.4 より小さければリーチ）。抽選はサーバーなので、結果は変わらない
+RND = {True: "[.1,.2,.3,.05]", False: "[.5,.7,.9,.45]"}
+
+
 class Kit:
     def __init__(self, p, out: Path):
         self.out = out
         self.browser = p.chromium.launch(headless=True, channel="chrome", args=["--mute-audio"])
         self.short = None
+        self.n = 0
 
     def short_video(self) -> bytes:
-        """仮の 30 秒の頭 2 秒（待ち時間を縮めるため。サーバー側の 30 秒は /__dev/skip で進める）"""
+        """30 秒の頭 2 秒（待ち時間を縮めるため。サーバー側の 30 秒は /__dev/skip で進める）"""
         if self.short is None:
             f = Path(tempfile.mkdtemp()) / "short.mp4"
             subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(ROOT / "assets/video/slot-intro.mp4"), "-t", "2",
@@ -167,13 +209,18 @@ class Kit:
             f.parent.rmdir()
         return self.short
 
-    def page(self, w: int, url: str, video: str = "short", **kw):
+    def page(self, w: int, url: str, video: str = "short", reach: bool | None = None, **kw):
+        self.n += 1
+        kw.setdefault("extra_http_headers", {"x-forwarded-for": f"10.0.0.{self.n}"})   # 1 人ずつ別の回線（1 回線 1 日 3 回に当たらないように）
         ctx = self.browser.new_context(viewport={"width": w, "height": 860}, locale="ja-JP", timezone_id="Asia/Tokyo", **kw)
         ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=url)
         page = ctx.new_page()
         page.errs = []
         page.outside = []
         page.allow = ()
+        if reach is not None:
+            page.add_init_script(f"(() => {{ const s = {RND[reach]}; let i = 0; Math.random = () => s[i++ % s.length]; }})();")
+
         def on_console(m):
             if m.type == "error" and not any(x in m.text for x in page.allow):
                 page.errs.append(m.text)
@@ -185,8 +232,11 @@ class Kit:
             if u.startswith(url) or u.startswith(("data:", "blob:")):
                 route.fallback()
                 return
+            if u.startswith(FONTS):
+                font(route)
+                return
             page.outside.append(u)
-            # 外の書体・計測は空の返事で止める（ネットに出ない・コンソールにも出さない）
+            # 計測などは空の返事で止める（ネットに出ない・コンソールにも出さない）
             route.fulfill(status=200, body="", content_type="text/javascript" if route.request.resource_type == "script" else "text/css" if route.request.resource_type == "stylesheet" else "text/plain")
         page.route("**/*", gate)
         if video == "short":
@@ -224,6 +274,12 @@ def text(page) -> str:
     return flat(page.inner_text("main"))
 
 
+def seen(page, sel: str) -> str:
+    """見えている文（見えていなければ空）"""
+    e = page.locator(sel)
+    return flat(e.inner_text()) if e.is_visible() else ""
+
+
 def layout(page, label: str) -> None:
     d = page.evaluate(LAYOUT)
     need(d["over"] <= 0, f"{label}: 横はみ出し {d['over']}")
@@ -244,164 +300,387 @@ def events(page) -> list[str]:
     return page.evaluate("(window.dataLayer || []).filter((a) => a[0] === 'event').map((a) => a[1])")
 
 
+def goto(page, url: str, *views: str) -> None:
+    page.goto(url + "/slot/", wait_until="networkidle")
+    wait_view(page, *views)
+
+
 def watch(page, url: str) -> None:
     """locked → ready（短い動画。見始めたあと API の時計を 30 秒進める）"""
     with page.expect_response(lambda r: "/api/slot" in r.url and r.request.method == "POST"):
-        page.click("#go")
+        page.click("#spin")
     dev(url, "skip?ms=30000")
+    wait_view(page, "ready")
 
 
-def flow(kit: Kit, w: int) -> None:
-    with server("on") as url:
-        page = kit.page(w, url)
-        page.goto(url + "/slot/", wait_until="networkidle")
-        L = str(w)
-        need(wait_view(page, "locked") == "locked", f"{L}: 最初は「動画を見る」")
-        need(page.get_attribute('meta[name="robots"]', "content").startswith("noindex"), f"{L}: noindex")
-        need(flat(page.inner_text("h1")) == "お年玉クーポンスロット", f"{L}: 題（段の期間は「お年玉」の札つき）")
-        t = text(page)
-        need("はずれなし" in t and flat(T_LEAD) in t, f"{L}: 頭の 1 行")
-        need([flat(x) for x in page.locator("#slotSteps li").all_inner_texts()] == ["動画を見る", "回す", "クーポンが届く"], f"{L}: 3 つの段")
-        need(flat(page.inner_text("#go")) == flat(T_PLAY) and flat(T_SUB) in t, f"{L}: 回す前のボタンと、その下")
-        need(not page.query_selector("#slot[data-view=locked] video[controls]"), f"{L}: 動画に標準の操作（先送り）が無い")
-        need(page.get_attribute("video", "preload") == "metadata" and page.evaluate("document.querySelector('video').paused"), f"{L}: preload=metadata・押すまで再生しない")
-        need(not [x for x in ("カート", "試作", *BANNED) if x in t], f"{L}: 使わない言葉が無い")
-        need(not [x for x in ("確変中", "いま回すと", "1等", "先着", flat(T_ORDER)) if x in t], f"{L}: ふだんは先着の物が 1 つも出ない")
-        need(page.locator(".mk-back").count() == 1 and page.locator("[data-mkf]").count() == 1, f"{L}: 共通の帯とフッター")
-        layout(page, f"{L} 回す前")
-        kit.shot(page, f"{w}_1_before")
-        page.click("#ruleBtn")
-        need([flat(x) for x in page.locator("#slotRule li").all_inner_texts()] == [flat(x) for x in RULES], f"{L}: 決まり（(i) の中）")
-        layout(page, f"{L} 決まり")
-        kit.shot(page, f"{w}_1_rule")
-        page.click("#ruleBtn")
+def spin(page) -> dict:
+    """回して、結果（券か、そのままの文）が出るまで待つ"""
+    with page.expect_response(lambda r: "/api/slot" in r.url and r.request.method == "POST") as got:
+        page.click("#spin")
+    page.wait_for_selector("#stamp.on", timeout=20000)
+    wait_view(page, "over")
+    return got.value.json()
 
-        watch(page, url)
-        need(bool(re.fullmatch(r"あと\d+秒で回せます", flat(page.inner_text("#go")))) or page.get_attribute("#slot", "data-view") == "ready", f"{L}: 再生中のボタン")
-        wait_view(page, "ready")
-        need(flat(page.inner_text("#go")) == "スロットを回す", f"{L}: 見終わったボタン")
-        layout(page, f"{L} 回せる")
-        kit.shot(page, f"{w}_2_ready")
-        with page.expect_request(lambda r: "/api/slot" in r.url and r.method == "POST") as q:
-            page.click("#go")
-        wait_view(page, "spinning")
-        need(json.loads(q.value.post_data).get("expect") == 2000, f"{L}: 見せていた額を送る {q.value.post_data}")
-        need(flat(page.inner_text("#go")) == "回転中…", f"{L}: 回転中…")
-        page.wait_for_selector("#stamp.on")
-        need(page.evaluate("[...document.querySelectorAll('#reels .reel')].length") == 3 and "¥2,000" in page.inner_text("#stamp"), f"{L}: はんこ ¥2,000 引き")
-        kit.shot(page, f"{w}_3_win")
-        wait_view(page, "done")
-        code = page.inner_text("#code")
-        need(bool(CODE.match(code)), f"{L}: コードの形")
-        saved = page.evaluate("window.MarketCoupon.get()")
-        need(bool(saved) and (saved["code"], saved["amountOff"], saved["tier"], saved["only"]) == (code, 2000, 0, None), f"{L}: ブラウザが覚えた {saved}")
-        t = text(page)
-        until = md(saved["expiresAt"]) + " 23:59 まで"
-        need(flat("クーポン ¥2,000 引き") in t and flat(T_USE + "。" + T_BULK) in t and flat(until) in t and flat("コード: " + code) in t, f"{L}: 札の文（{until}）")
-        need(md(saved["expiresAt"]) == md(dev(url, "skip?ms=0")["now"] + 3 * DAY), f"{L}: 期限は 3 日後")
-        layout(page, f"{L} 札")
-        kit.shot(page, f"{w}_4_ticket")
-        page.click("#copy")
-        page.wait_for_timeout(150)
-        need(page.evaluate("navigator.clipboard.readText()") == code, f"{L}: コピー")
-        page.click("#codeBtn")
-        need(flat(T_INFO) in text(page), f"{L}: 札の (i)")
-        layout(page, f"{L} 札の (i)")
-        kit.shot(page, f"{w}_4_ticket_info")
-        tops = page.evaluate("['#code', '#copy', '#codeBtn'].map((s) => { const b = document.querySelector(s).getBoundingClientRect(); return Math.round(b.top + b.height / 2); })")
-        need(max(tops) - min(tops) <= 3, f"{L}: コード・コピー・(i) が 1 行に並ぶ {tops}")
-        need(page.get_attribute("#toShop", "href") == "../#products" and page.inner_text("#toShop") == "ツールを見る", f"{L}: ツールを見る")
-        ev = events(page)
-        need([e for e in ev if e.startswith("slot_")] == ["slot_open", "slot_video_start", "slot_video_end", "slot_spin"], f"{L}: GA4 のイベント {ev}")
 
-        page.reload(wait_until="networkidle")
-        wait_view(page, "held")
-        t = text(page)
-        nxt = md(dev(url, "skip?ms=0")["now"] + DAY)
-        need(flat(T_HOLD) in t and code in t and flat(f"次に回せるのは {nxt} の 0 時からです") in t and flat(T_AGAIN) not in t, f"{L}: 読み直しても札がある・今日は回した")
-        need(not page.is_visible("#go") and not page.is_visible("#daily"), f"{L}: 回すボタンが無い")
-        layout(page, f"{L} お持ち（今日は回した）")
-        kit.shot(page, f"{w}_5_held_done")
+def play(page, url: str, *views: str) -> dict:
+    goto(page, url, "locked")
+    watch(page, url)
+    return spin(page)
 
-        # 次の日: 持っていても回せる。押したその場で動画が始まる。前のコードは死なない
-        old = page.evaluate("window.MarketCoupon.get()")
+
+def button(page) -> tuple[str, bool]:
+    return flat(page.inner_text("#spin")), page.get_attribute("#spin", "aria-disabled") != "true"
+
+
+def top_text(page, L: str, day: str, top: int) -> None:
+    """見出しと一言（残っている一番上の等。0＝全部終了）。確変の札は、等が残っている 1/1 だけ"""
+    hot = day == "ny" and top > 0
+    need([flat(x) for x in page.locator("#chips .chip").all_inner_texts()] == T_CHIPS["ny" if hot else "day"], f"{L}: 札")
+    need(seen(page, ".logo") == flat(T_PLATE["ny" if hot else "day"]), f"{L}: 機械の名札 {seen(page, '.logo')}")
+    head = T_HEAD["ny" if hot else "day"][top] if top else T_HEAD0
+    need(seen(page, ".headline") == flat(head), f"{L}: 見出し {seen(page, '.headline')}")
+    lead = (T_UP[top] if hot else T_ROTATE) + T_ONE[top] if top else T_LEAD0
+    need(seen(page, "#lead") == flat(lead), f"{L}: 一言 {seen(page, '#lead')}")
+
+
+def first_screen(kit: Kit, page, url: str, L: str, day: str) -> None:
+    api = page.evaluate("fetch('/api/slot?campaign=market&player=' + MarketCoupon.player()).then((r) => r.json())")
+    need(api["boost"] == (day == "ny") and [x["prob"] for x in api["tiers"]] == [c["boost" if day == "ny" else "prob"] for c in CONFIG] and [x["usual"] for x in api["tiers"]] == [c["prob"] for c in CONFIG], f"{L}: API の確率 ＝ 設定の文字")
+    left = tuple(x["left"] for x in api["tiers"])
+    need(page.get_attribute('meta[name="robots"]', "content").startswith("noindex"), f"{L}: noindex")
+    need(seen(page, "h1") == flat(T_TITLE), f"{L}: 題 {seen(page, 'h1')}")
+    top_text(page, L, day, 1)
+    need([flat(x) for x in page.locator(".facts li").all_inner_texts()] == [flat(x) for x in T_FACTS], f"{L}: 3 つの点")
+    need(button(page) == (B_PLAY, True), f"{L}: ボタン {button(page)}")
+    need(seen(page, ".left") == flat("今日の残り 1 回 音：オン"), f"{L}: ボタンの下 {seen(page, '.left')}")
+    need(seen(page, "#msg") == T_SUB, f"{L}: 見る前の 1 行 {seen(page, '#msg')}")
+    need(seen(page, "#stockline") == t_stock(left), f"{L}: 残り ＝ API の数 {seen(page, '#stockline')}")
+    need(not page.is_visible("#ticket"), f"{L}: 券はまだ無い")
+    need(page.locator("details.fold[open]").count() == 0, f"{L}: 3 つはたたんである")
+    if day == "day":
+        need("確率" not in text(page) and "確変" not in text(page), f"{L}: ふだんの確率は、たたんだ中だけ")
+    layout(page, L)
+    page.evaluate("document.querySelectorAll('details.fold').forEach((d) => { d.open = true; })")
+    rows = [flat(x) for x in page.locator("#prizes li").all_inner_texts()]
+    drop = lambda s: s.replace("777", "").replace("BARBAR" * 3, "").replace("★" * 3, "").replace("¥◆XTP", "", 1)  # noqa: E731  図柄の字
+    need([drop(x) for x in rows] == t_prizes(day, left), f"{L}: 賞の一覧 {rows}")
+    shown = re.findall(r"確率(1/\d+)", "".join(rows))
+    need(shown == [x["prob"] for x in api["tiers"]], f"{L}: 画面の確率 ＝ API の prob {shown}")
+    need([flat(x) for x in page.locator(".steps li").all_inner_texts()] == [flat(x) for x in STEPS], f"{L}: 使い方")
+    rules = [flat(x) for x in page.locator(".rules li:visible").all_inner_texts()]
+    need(rules == [flat(x) for x in RULES], f"{L}: 決まり 9 行 {[x for x in rules if x not in [flat(y) for y in RULES]]}")
+    want = "・".join(f"{c['tier']}等 {{0[{i}]}}" for i, c in enumerate(CONFIG))
+    need(flat("当たる確率は、" + want.format([c["prob"] for c in CONFIG]) + " です。1/1だけ、" + want.format([c["boost"] for c in CONFIG]) + " になります") in rules, f"{L}: 決まりの確率 ＝ 設定の文字")
+    need(not [x for x in OLD_WORDS if flat(x) in text(page)], f"{L}: 前の言葉が残っていない {[x for x in OLD_WORDS if flat(x) in text(page)]}")
+    layout(page, f"{L}（全部開いた）")
+
+
+def ticket(page, L: str, tier: int, best: dict, bulk: bool = True) -> None:
+    full = tier in (1, 2)
+    need(seen(page, ".ticket-head") == flat(T_TICKET[tier]), f"{L}: 券の頭 {seen(page, '.ticket-head')}")
+    need(seen(page, "#tCode") == best["code"] and bool(CODE.match(best["code"])), f"{L}: 券のコード")
+    t = seen(page, "#ticket")
+    end = datetime.fromtimestamp(best["expiresAt"] / 1000, JST)
+    need(f"{end:%H:%M}" == "23:59" and flat(f"{end.month}/{end.day} 23:59 で使えなくなります") in t and flat("このクーポンが使えるのは あと") in t, f"{L}: 券の期限 {end.month}/{end.day}")
+    need(bool(re.fullmatch(r"\d{2,3}:\d\d:\d\d", seen(page, "#tLeft"))), f"{L}: 残り時間 {seen(page, '#tLeft')}")
+    need(flat(T_CODE_L) in t and seen(page, "#copy") == T_COPY, f"{L}: コードの見出しとボタン")
+    need(seen(page, ".price") == flat(T_PRICE[tier]), f"{L}: 値段 {seen(page, '.price')}")
+    need(seen(page, "#buyFull" if full else "#buyTools") == T_BUY[full] and not page.is_visible("#buyTools" if full else "#buyFull"), f"{L}: ボタンは 1 つ")
+    need((seen(page, "#tNote"), seen(page, "#tBulk")) == (T_NOTE[full], T_BULK if bulk and not full else ""), f"{L}: ボタンの下 {seen(page, '#tNote')} {seen(page, '#tBulk')}")
+    if full:
+        href = page.get_attribute("#buyFull", "href")
+        need("/api/buy/xtp3_full" in href and f"slot={best['code']}" in href and "a_src=" in href, f"{L}: 購入ボタンに slot= と流入元")
+    else:
+        need(page.get_attribute("#buyTools", "href") == "../#products", f"{L}: ツールの棚へ")
+
+
+def part_day(kit: Kit, day: str, w: int) -> None:
+    """最初の画面から、出る結果の全部。1 人ずつ別の人が回す"""
+    until = "1/4" if day == "ny" else "1/5"
+    left = [3, 5, 30]
+    with server("ny", "seq:1,2,3,0,0") as url:
+        if day == "day":
+            dev(url, f"skip?ms={DAY}")
+        for i, (tier, reach) in enumerate(((1, None), (2, None), (3, None), (0, True), (0, False))):
+            L = f"{'1/1' if day == 'ny' else '1/2'} {w} {T_STAMP[tier][:2] if tier else '¥2,000' + ('（リーチ）' if reach else '')}"
+            page = kit.page(w, url, reach=reach)
+            goto(page, url, "locked")
+            if i == 0:
+                first_screen(kit, page, url, L[:len(L) - 3], day)
+                page.evaluate("document.querySelectorAll('details.fold').forEach((d) => { d.open = false; })")
+                kit.shot(page, f"{day}{w}_first")
+            tall = page.evaluate("document.querySelector('#machine').getBoundingClientRect().height")
+            with page.expect_response(lambda r: "/api/slot" in r.url and r.request.method == "POST"):
+                page.click("#spin")
+            if i == 0:
+                need(page.get_attribute("#slot", "data-view") == "watching" and bool(re.fullmatch(r"あと\d+秒で回せます", button(page)[0])) and not button(page)[1], f"{L}: 再生中 {button(page)}")
+                box = page.evaluate("(() => { const v = document.querySelector('#v').getBoundingClientRect(), c = document.querySelector('.cabinet-inner').getBoundingClientRect(); return [v.left - c.left, v.top - c.top, c.right - v.right, c.bottom - v.bottom, v.width]; })()")
+                need(min(box[:4]) >= -1 and box[4] >= 260, f"{L}: 動画は機械の黒い面の中（幅 {box[4]:.0f}px）")
+                need(tall == page.evaluate("document.querySelector('#machine').getBoundingClientRect().height"), f"{L}: 機械の高さが変わらない")
+                layout(page, f"{L} 再生中")
+            dev(url, "skip?ms=30000")
+            wait_view(page, "ready")
+            need(button(page) == (B_SPIN, True) and seen(page, "#msg") == "", f"{L}: 見終わったら「スロットを回す」")
+            with page.expect_response(lambda r: "/api/slot" in r.url and r.request.method == "POST") as got:
+                page.click("#spin")
+            j = got.value.json()
+            need(j["tier"] == tier and not j["kept"], f"{L}: （サーバーの結果）")
+            page.wait_for_timeout(500)
+            need(button(page) == (B_BUSY, False), f"{L}: 回転中")
+            need(seen(page, "#stockline") == t_stock(tuple(left)), f"{L}: 止まるまで、残りの数で結果をもらさない")
+            if tier:
+                page.wait_for_selector('#machine[data-state="reach"]', timeout=5000)
+                need(seen(page, "#reach") in ("リーチ！", "チャンス！", "激アツ！", "超激アツ！！"), f"{L}: リーチの札 {seen(page, '#reach')}")
+                left[tier - 1] -= 1
+            elif reach:
+                page.wait_for_selector("#reach.miss", timeout=8000)
+                need(seen(page, "#reach") == "おしい…" and not page.locator("#stamp.on").count(), f"{L}: おしい… のあとに、はんこ")
+            page.wait_for_selector("#stamp.on", timeout=12000)
+            need(seen(page, "#stamp") == flat(T_STAMP[tier]), f"{L}: はんこ {seen(page, '#stamp')}")
+            if tier:
+                need(page.get_attribute("#machine", "data-state") == "win" and page.locator(".reel.hit").count() == 3, f"{L}: 3 つそろって光る")
+            else:
+                need(page.get_attribute("#machine", "data-state") == "idle" and not page.locator("#flash.on, .machine.shake").count() and not page.get_attribute("#machine", "data-ray"), f"{L}: 光・揺れは出さない")
+            wait_view(page, "over")
+            need(seen(page, "#msg") == ("" if tier else flat(T_ZERO[reach])), f"{L}: 結果の 1 行 {seen(page, '#msg')}")
+            ticket(page, L, tier, j["best"])
+            need(md(j["best"]["expiresAt"]) == until, f"{L}: 期限は 3 日後")
+            need(not page.is_visible("#tPrev"), f"{L}: 前の札の行は無い")
+            need(button(page) == (B_NEXT, False) and flat("今日の残り 0 回") in seen(page, ".left"), f"{L}: 回した後のボタン")
+            need(seen(page, "#stockline") == t_stock(tuple(left)), f"{L}: 残りが 1 減る {seen(page, '#stockline')}")
+            layout(page, L)
+            page.wait_for_function("!document.querySelector('#stamp.on') && !document.querySelector('#scrim.on')", timeout=6000)
+            page.wait_for_timeout(700)
+            b = page.evaluate("(() => { const r = document.querySelector('#ticket').getBoundingClientRect(); return [r.top, r.bottom, innerHeight]; })()")
+            need(b[0] < b[2] * 0.6 and b[1] > 0, f"{L}: 券へ動く（top {b[0]:.0f}）")
+            kit.shot(page, f"{day}{w}_ticket{tier}")
+            if i in (0, 3):
+                page.click("#copy")
+                need(page.evaluate("navigator.clipboard.readText()") == j["best"]["code"] and seen(page, "#toast") == T_COPIED, f"{L}: コピー")
+                need(events(page) == ["slot_open", "slot_video_start", "slot_video_end", "slot_spin"], f"{L}: 計測 {events(page)}")
+                page.goto("about:blank")
+                goto(page, url, "over")
+                need(seen(page, "#msg") == T_DONE and button(page) == (B_NEXT, False), f"{L}: 開き直したら、今日は終わり")
+                ticket(page, f"{L}（開き直し）", tier, j["best"])
+                need(page.evaluate("scrollY") == 0, f"{L}: 開き直しでは動かさない")
+                layout(page, f"{L} 今日は終わり")
+                kit.shot(page, f"{day}{w}_over{tier}")
+            clean(page, L)
+            page.context.close()
+
+
+def part_left(kit: Kit) -> None:
+    with server("ny", "seq:0") as url:
+        for day in ("ny", "day"):
+            if day == "day":
+                dev(url, f"skip?ms={DAY}")
+            for top, left in ((2, (0, 5, 30)), (3, (0, 0, 30)), (0, (0, 0, 0)), (1, (3, 0, 1))):
+                dev(url, "left?n=" + ",".join(map(str, left)))
+                for w in WIDTHS:
+                    L = f"残り {left} {'1/1' if day == 'ny' else '1/2'} {w}"
+                    page = kit.page(w, url)
+                    goto(page, url, "locked")
+                    top_text(page, L, day, top)
+                    need(seen(page, "#stockline") == t_stock(left), f"{L}: 残り {seen(page, '#stockline')}")
+                    page.evaluate("document.querySelectorAll('details.fold').forEach((d) => { d.open = true; })")
+                    rows = page.locator("#prizes li")
+                    for k in (1, 2, 3):
+                        n = left[k - 1]
+                        out = rows.nth(k - 1).locator(".pz-left.out .num")
+                        need(flat(rows.nth(k - 1).inner_text()).endswith(f"残り{n}名") and out.count() == (n == 0)
+                             and (n > 0 or "line-through" in out.evaluate("(e) => getComputedStyle(e).textDecorationLine")), f"{L}: {k}等の残り（無くなったら線）")
+                    layout(page, L)
+                    page.evaluate("document.querySelectorAll('details.fold').forEach((d) => { d.open = false; })")
+                    if w != 390:
+                        kit.shot(page, f"left_{day}{w}_top{top}")
+                    clean(page, L)
+                    page.context.close()
+        # もう出ない等では「おしい」と言わない
+        for left, want in (("0,0,0", False), ("0,0,5", True)):
+            dev(url, "left?n=" + left)
+            page = kit.page(390, url, reach=True)
+            goto(page, url, "locked")
+            watch(page, url)
+            page.evaluate("window.__s = []; new MutationObserver(() => window.__s.push(document.querySelector('#machine').dataset.state)).observe(document.querySelector('#machine'), { attributes: true, attributeFilter: ['data-state'] })")
+            spin(page)
+            got = "reach" in page.evaluate("window.__s")
+            faces = page.evaluate("""[...document.querySelectorAll('.reel')].slice(0, 2).map((r) => { const b = r.getBoundingClientRect(); const c = b.top + b.height / 2;
+              return [...r.querySelectorAll('.sym')].find((s) => { const q = s.getBoundingClientRect(); return q.top <= c && q.bottom > c; }).innerText; })""")
+            need(got == want and (not want or faces == ["★", "★"]), f"残り {left}: リーチは、まだ出る等の図柄だけ（リーチ {got}・{faces}）")
+            page.context.close()
+
+
+def part_kept(kit: Kit) -> None:
+    """1/1 に 1等 → 1/2 に 3等（1等のまま）→ 1/3 に 1等（同じ等）→ 1/4 に ¥2,000（1等のまま）"""
+    with server("ny", "seq:1,3,1,0") as url:
+        page = kit.page(360, url)
+        first = play(page, url)["best"]
+        for n, (tier, day) in enumerate(((3, "1/2"), (1, "1/3"), (0, "1/4"))):
+            L = f"持っている方が大きい {day} {T_STAMP[tier][:2] if tier else '¥2,000'}"
+            dev(url, f"skip?ms={DAY}")
+            goto(page, url, "locked")
+            need(button(page) == (B_PLAY, True) and seen(page, "#msg") == T_SUB, f"{L}: 持っていても回せる")
+            ticket(page, f"{L}（回す前）", 1, first)
+            layout(page, f"{L}（回す前）")
+            stock = seen(page, "#stockline")
+            watch(page, url)
+            j = spin(page)
+            need(j["kept"] and j["tier"] == tier, f"{L}: （サーバーの結果）")
+            need(seen(page, "#stamp") == flat(T_STAMP[tier]), f"{L}: はんこは、今日出た方")
+            need(seen(page, "#msg") == flat(t_held(tier, 1)), f"{L}: 文 {seen(page, '#msg')}")
+            ticket(page, L, 1, first)
+            need(not page.is_visible("#tPrev") and seen(page, "#stockline") == stock, f"{L}: 前の札の行は無い・残りは減らない")
+            layout(page, L)
+            page.wait_for_timeout(3500)
+            page.evaluate("scrollTo(0, document.querySelector('#machine').offsetTop)")
+            kit.shot(page, f"kept_{n}")
+        clean(page, "持っている方が大きい")
+        page.context.close()
+
+
+def part_prev(kit: Kit) -> None:
+    with server("ny", "seq:3,1,0") as url:
+        page = kit.page(360, url)
+        old = play(page, url)["best"]
         dev(url, f"skip?ms={DAY}")
-        page.reload(wait_until="networkidle")
-        wait_view(page, "held")
-        t = text(page)
-        need(code in t and flat(T_DAILY) in t and flat(page.inner_text("#daily")) == flat(T_DAILY_BTN) and "次に回せるのは" not in t, f"{L}: 持っていて、今日まだ回せる")
-        layout(page, f"{L} お持ち（今日まだ回せる）")
-        kit.shot(page, f"{w}_5_held_daily")
-        with page.expect_response(lambda r: "/api/slot" in r.url and r.request.method == "POST"):
-            page.click("#daily")
-        need(page.get_attribute("#slot", "data-view") == "watching" and not page.evaluate("document.querySelector('video').paused"), f"{L}: 押したその場で動画が始まる")
-        need(page.evaluate("document.activeElement.id") == "go", f"{L}: 今いる所が「あと◯秒」のボタンへ移る")
-        dev(url, "skip?ms=30000")
-        wait_view(page, "ready")
-        page.click("#go")
-        wait_view(page, "done")
-        new = page.evaluate("window.MarketCoupon.get()")
-        need(new["code"] != code and page.inner_text("#code") == new["code"] and new["expiresAt"] - old["expiresAt"] == DAY, f"{L}: 新しい 1 枚が届いて、期限が 1 日延びる")
-        need(dev(url, "use?code=" + code)["ok"], f"{L}: 前のコードも、まだ使える（無効にしない）")
-        code = new["code"]
-
-        need(dev(url, "use?code=" + code)["ok"], f"{L}: （決済で使ったことにする）")
-        page.reload(wait_until="networkidle")
-        wait_view(page, "next")
-        nxt = md(dev(url, "skip?ms=0")["now"] + DAY)
-        need(flat(f"次に回せるのは {nxt} の 0 時からです") in text(page), f"{L}: 使ったあと（{nxt}）")
-        need(page.evaluate("window.MarketCoupon.get()") is None, f"{L}: 使ったコードは忘れる")
-        layout(page, f"{L} 使ったあと")
-        kit.shot(page, f"{w}_6_used")
-
-        dev(url, f"skip?ms={DAY}")
-        page.reload(wait_until="networkidle")
-        need(wait_view(page, "locked", "next") == "locked" and "期限が切れました" not in text(page), f"{L}: 次の日はまた回せる")
+        goto(page, url, "locked")
         watch(page, url)
-        wait_view(page, "ready")
-        page.click("#go")
-        wait_view(page, "done")
-        exp = page.evaluate("window.MarketCoupon.get()")["expiresAt"]
+        j = spin(page)
+        need(seen(page, "#tPrev") == flat(f"前の3等（{old['code']}）も、期限まで使えます") and seen(page, "#msg") == "", f"前の札: {seen(page, '#tPrev')}")
+        ticket(page, "前の札", 1, j["best"])
+        layout(page, "前の札")
+        page.wait_for_timeout(3500)
+        kit.shot(page, "prev")
+        # 期限が切れた（1/2 の券は 1/5 まで → 1/6）
         dev(url, f"skip?ms={4 * DAY}")
+        goto(page, url, "locked")
+        need(seen(page, "#msg") == flat("前のクーポン（20,000円引き）は、1/5 で期限が切れました") + T_SUB and not page.is_visible("#ticket"), f"期限が切れた: {seen(page, '#msg')}")
+        need(page.evaluate("MarketCoupon.get()") is None, "期限が切れた: 購入ボタンにも付けない")
+        layout(page, "期限が切れた")
+        kit.shot(page, "expired")
+        # 使ったあと（次の日）: 券も「期限が切れた」も出さない
+        watch(page, url)
+        j = spin(page)
+        dev(url, "use?code=" + j["best"]["code"])
         page.reload(wait_until="networkidle")
+        wait_view(page, "over")
+        need(not page.is_visible("#ticket") and seen(page, "#msg") == T_DONE, "使ったあと（同じ日）: 券は消える・今日は終わり")
+        dev(url, f"skip?ms={DAY}")
+        goto(page, url, "locked")
+        need(not page.is_visible("#ticket") and seen(page, "#msg") == T_SUB, "使ったあと（次の日）: また回せる")
+        clean(page, "前の札")
+        page.context.close()
+
+        # 開いている間に切れた
+        page = kit.page(360, url)
+        now = dev(url, "skip?ms=0")["now"]
+
+        def soon(route):
+            j = route.fetch().json()
+            j.update(left=0, best={"rank": 1, "code": "SLOT-ABCD2345", "expiresAt": now + 6000, "amountOff": 20000, "tier": 1, "only": "xtp3_full"})
+            route.fulfill(json=j)
+        page.route("**/api/slot?*", soon)
+        goto(page, url, "over")
+        need(page.is_visible("#buyFull") and seen(page, "#tLeft") != "期限切れ", "開いている間に切れる: まだ使える")
+        page.wait_for_function("document.querySelector('#tLeft').innerText === '期限切れ'", timeout=12000)
+        need(not page.is_visible("#buyFull") and not page.is_visible(".price") and not page.is_visible("#tNote"), "開いている間に切れる: 「期限切れ」・買うボタンと値段は消える")
+        layout(page, "期限切れ")
+        kit.shot(page, "expired_open")
+        page.context.close()
+
+
+def part_feb(kit: Kit) -> None:
+    """抽選しない日（2/1）: 全員 ¥2,000。1等〜3等・確率・抽選のことは書かない"""
+    with server("ny", "seq:0") as url:
+        dev(url, f"skip?ms={31 * DAY}")
+        for w in WIDTHS:
+            L = f"2/1 {w}"
+            page = kit.page(w, url, reach=True)
+            goto(page, url, "locked")
+            top_text(page, L, "day", 0)
+            need(seen(page, "#stockline") == "", f"{L}: 残りの行は無い")
+            page.evaluate("document.querySelectorAll('details.fold').forEach((d) => { d.open = true; })")
+            t = text(page)
+            need(not [x for x in ("1等", "2等", "3等", "抽選", "確率", "当てよう") if x in t], f"{L}: 抽選のことを書かない {[x for x in ('1等', '2等', '3等', '抽選', '確率', '当てよう') if x in t]}")
+            need(page.locator("#prizes li").count() == 1 and page.locator(".rules li:visible").count() == 5, f"{L}: 賞の一覧 1 行・決まり {page.locator('.rules li:visible').count()} 行")
+            layout(page, L)
+            page.evaluate("document.querySelectorAll('details.fold').forEach((d) => { d.open = false; })")
+            kit.shot(page, f"feb{w}_first")
+            watch(page, url)
+            j = spin(page)
+            need(seen(page, "#msg") == flat(T_ZERO[False]), f"{L}: リーチは出さない {seen(page, '#msg')}")
+            ticket(page, L, 0, j["best"], bulk=False)
+            layout(page, f"{L} 券")
+            clean(page, L)
+            page.context.close()
+
+
+def part_clock(kit: Kit) -> None:
+    with server("ny", "seq:0") as url:
+        a, b, c = kit.page(390, url), kit.page(390, url), kit.page(390, url)   # 見る前・今日は終わり・見終わって回す前
+        play(b, url)
+        goto(c, url, "locked")
+        watch(c, url)
+        now = dev(url, "skip?ms=0")["now"]
+        ms = int(datetime(2027, 1, 2, tzinfo=JST).timestamp() * 1000) - now - 6000
+        dev(url, f"skip?ms={ms}")
+        goto(a, url, "locked")
+        goto(b, url, "over")
+        c.evaluate("localStorage.setItem('mkt_slot_ready', String(Date.now() + 2 * 86400000))")
+        goto(c, url, "ready")
+        top_text(a, "1/1 23:59（見る前）", "ny", 1)
+        need(seen(b, "#msg") == T_DONE and button(b)[0] == B_NEXT, "1/1 23:59（今日は終わり）")
+        a.wait_for_function("document.querySelector('#chips').innerText.includes('毎日1回')", timeout=20000)
+        top_text(a, "0 時をまたいだ（見る前）", "day", 1)
+        need(a.locator("#prizes").evaluate("(e) => e.textContent").count("ふだん") == 0, "0 時をまたいだ: 賞の一覧の確率も、ふだんに")
+        wait_view(b, "locked", timeout=20000)
+        need(button(b) == (B_PLAY, True) and b.is_visible("#ticket") and seen(b, "#msg") == T_SUB, "0 時をまたいだ（今日は終わり）: また回せる・券はそのまま")
+        c.wait_for_function("document.querySelector('#chips').innerText.includes('毎日1回')", timeout=20000)
+        need(button(c) == (B_SPIN, True), "0 時をまたいだ（回す前）: 見直さずに回せる")
+        top_text(c, "0 時をまたいだ（回す前）", "day", 1)
+        for x in (a, b, c):
+            clean(x, "0 時をまたいだ")
+            x.context.close()
+        # 端末の時計が 3 分進んでいる: 0 時（端末）に聞き直しても、まだ前の日 → 始まるまで聞き直す
+    with server("pre") as url:
+        st = datetime.fromisoformat(json.loads(urllib.request.urlopen(url + "/assets/market-campaign.json").read())["slot"]["start"]).timestamp()
+        page = kit.page(390, url)
+        page.clock.install(time=st - 20)
+        goto(page, url, "closed")
+        need(button(page) == (B_CLOSED, False) and seen(page, "#msg") == T_CLOSED, "始まる前: お休み中")
+        page.clock.run_for(23000)
+        page.wait_for_timeout(300)
+        need(page.get_attribute("#slot", "data-view") == "closed", "端末の時計が進んでいて、まだ始まっていない: そのまま")
+        dev(url, f"skip?ms={DAY}")
+        page.clock.run_for(21000)
         wait_view(page, "locked")
-        need(flat(f"前のクーポン（¥2,000 引き）は、{md(exp)} で期限が切れました") in text(page), f"{L}: 期限切れの文")
-        need(flat(page.inner_text("#go")) == flat(T_PLAY), f"{L}: 期限切れのあと、また見られる")
-        need(page.evaluate("window.MarketCoupon.get()") is None, f"{L}: 期限切れのコードは忘れる")
-        layout(page, f"{L} 期限切れ")
-        kit.shot(page, f"{w}_7_expired")
-        need(not [u for u in page.outside if "google" in u and "fonts" not in u], f"{L}: 計測の読み込み 0 {page.outside}")
-        clean(page, L)
-        page.goto(url + "/slot/", wait_until="networkidle")
-        page.evaluate("document.querySelector('footer').scrollIntoView()")
-        kit.shot(page, f"{w}_8_footer")
+        need(button(page) == (B_PLAY, True), "始まる前から開いたまま → 始まる")
+        clean(page, "始まる前")
         page.context.close()
 
 
 SETHIDDEN = """(h) => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => h });
-  Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => h ? 'hidden' : 'visible' });
   document.dispatchEvent(new Event('visibilitychange')); }"""
 
 
 def part_video(kit: Kit) -> None:
-    with server("on") as url:
+    with server("ny", "seq:0") as url:
         page = kit.page(390, url, video="real")
-        page.goto(url + "/slot/", wait_until="networkidle")
-        wait_view(page, "locked")
+        goto(page, url, "locked")
         need(round(page.evaluate("document.querySelector('video').duration")) == 30, "動画: 30 秒・読み込めている")
         t0 = time.time()
-        page.click("#go")
+        page.click("#spin")
         wait_view(page, "watching")
         page.wait_for_function("document.querySelector('video').currentTime > 1")
         need(not page.evaluate("document.querySelector('video').muted"), "動画: 音あり")
-        m = re.fullmatch(r"あと(\d+)秒で回せます", flat(page.inner_text("#go")))
-        need(bool(m) and 26 <= int(m.group(1)) <= 30, f"動画: {page.inner_text('#go')}")
-        kit.shot(page, "390_video_playing")
-        page.evaluate("document.querySelector('#go').click()")  # 押しても何も起きない（page.click は aria-disabled が消えるまで待ってしまう）
-        need(page.get_attribute("#slot", "data-view") == "watching" and page.get_attribute("#go", "aria-disabled") == "true", "動画: 再生中のボタンは押せない")
-        page.click("#snd")
-        need(page.evaluate("document.querySelector('video').muted") and page.inner_text("#snd") == "音：オフ", "動画: 音のボタンで消える")
-        page.click("#snd")
+        m = re.fullmatch(r"あと(\d+)秒で回せます", button(page)[0])
+        need(bool(m) and 26 <= int(m.group(1)) <= 30, f"動画: {button(page)[0]}")
+        kit.shot(page, "video_playing")
+        page.evaluate("document.querySelector('#spin').click()")
+        need(page.get_attribute("#slot", "data-view") == "watching" and not button(page)[1], "動画: 再生中のボタンは押せない")
+        page.click("#sound")
+        need(page.evaluate("document.querySelector('video').muted") and seen(page, "#sound") == "音：オフ", "動画: 音のボタンで消える")
+        page.click("#sound")
         need(not page.evaluate("document.querySelector('video').muted"), "動画: もう一度で戻る")
         need(page.evaluate("document.querySelector('video').seekable.end(0)") > 29, "動画: （サーバーは途中からも返せる＝先送りを止めているのはページ）")
         page.evaluate("(() => { const v = document.querySelector('video'); v.currentTime = 28; v.playbackRate = 8; })()")
@@ -423,50 +702,54 @@ def part_video(kit: Kit) -> None:
         page.click("#vplay")
         wait_view(page, "ready", timeout=40000)
         need(time.time() - t0 >= 30, f"動画: 30 秒より前には回せない（{time.time() - t0:.1f} 秒）")
+        page.wait_for_timeout(500)
+        need(not page.is_visible("#screen"), "動画: 終わったら機械に戻る")
         page.reload(wait_until="networkidle")
         need(wait_view(page, "ready", "locked") == "ready", "動画: 見終わったあとに読み直しても、見直さずに回せる")
-        page.click("#go")
-        wait_view(page, "done")
-        need(True, "動画: 札まで（API の時計は進めていない）")
+        spin(page)
+        need(page.is_visible("#ticket"), "動画: 券まで（API の時計は進めていない）")
         clean(page, "動画")
         page.context.close()
 
 
 def part_novideo(kit: Kit) -> None:
-    with server("on") as url:
+    with server("ny", "seq:0") as url:
         page = kit.page(360, url, video="none")
         page.allow = ("404",)
-        page.goto(url + "/slot/", wait_until="networkidle")
-        wait_view(page, "locked")
+        goto(page, url, "locked")
         t0 = time.time()
-        page.click("#go")
+        page.click("#spin")
         page.wait_for_function("document.querySelector('#msg').innerText.includes('読み込めませんでした')")
-        need(flat(T_NOVIDEO) in text(page), "動画なし: 文")
-        need(bool(re.fullmatch(r"あと\d+秒で回せます", flat(page.inner_text("#go")))), "動画なし: あと◯秒")
+        need(seen(page, "#msg") == T_NOVIDEO, "動画なし: 文")
+        need(bool(re.fullmatch(r"あと\d+秒で回せます", button(page)[0])), "動画なし: あと◯秒")
         layout(page, "動画なし")
-        kit.shot(page, "360_novideo")
+        kit.shot(page, "novideo")
         wait_view(page, "ready", timeout=40000)
         need(29 <= time.time() - t0 <= 33, f"動画なし: 30 秒で回せる（{time.time() - t0:.1f} 秒）")
-        need(flat("読み込めませんでした") not in text(page), "動画なし: 回せるようになったら文が消える")
-        page.click("#go")
-        wait_view(page, "done")
-        need(bool(CODE.match(page.inner_text("#code"))), "動画なし: 札まで")
+        need(seen(page, "#msg") == "", "動画なし: 回せるようになったら文が消える")
+        spin(page)
+        need(bool(CODE.match(seen(page, "#tCode"))), "動画なし: 券まで")
+        need("slot_video_end" not in events(page), "動画なし: 最後まで見た数には入れない")
         clean(page, "動画なし")
         page.context.close()
 
 
 def part_trouble(kit: Kit) -> None:
-    for camp, w in (("off", 360), ("off", 390), ("off", 1280), ("out", 390)):
+    for camp, w in (("off", 360), ("off", 390), ("off", 1280), ("out", 390), ("pre", 360)):
         with server(camp) as url:
+            L = f"お休み中（{camp}・{w}）"
             page = kit.page(w, url)
-            page.goto(url + "/slot/", wait_until="networkidle")
-            wait_view(page, "closed")
+            goto(page, url, "closed")
             t = text(page)
-            need(flat(T_CLOSED) in t and flat(T_LEAD) not in t and not page.is_visible("#go"), f"お休み中（{camp}・{w}）: 文だけ・回せない・値引きをうたわない")
-            layout(page, f"お休み中 {camp} {w}")
+            need(seen(page, "#msg") == flat(T_CLOSED) and button(page) == (B_CLOSED, False), f"{L}: 文とボタン")
+            need("円引き" not in t and "はずれなし" not in t and "確率" not in t and not page.is_visible(".folds") and not page.is_visible(".left"), f"{L}: 値引きをうたわない")
+            need(seen(page, "h1") == flat(T_TITLE) and page.is_visible("#machine"), f"{L}: 題と機械は見える")
+            page.evaluate("document.querySelector('#lever').click()")
+            need(page.get_attribute("#slot", "data-view") == "closed", f"{L}: レバーでも始まらない")
+            layout(page, L)
             if camp == "off":
-                kit.shot(page, f"{w}_closed")
-            held = {"rank": 1, "code": "SLOT-ABCD2345", "expiresAt": int(time.time() * 1000) + 2 * DAY}
+                kit.shot(page, f"closed{w}")
+            held = {"rank": 1, "code": "SLOT-ABCD2345", "expiresAt": int(time.time() * 1000) + 2 * DAY, "amountOff": 20000, "tier": 1, "only": "xtp3_full"}
 
             def with_ticket(route):
                 j = route.fetch().json()
@@ -475,16 +758,12 @@ def part_trouble(kit: Kit) -> None:
             page.route("**/api/slot?*", with_ticket)
             page.reload(wait_until="networkidle")
             wait_view(page, "closed")
-            t = text(page)
-            auto = flat("自動で入ります") in t
-            need(flat(T_CLOSED) in t and held["code"] in t and auto == (camp == "out"), f"お休み中（{camp}・{w}）: 配ったコードは見える・自動の文は効くときだけ")
-            layout(page, f"お休み中＋札 {camp} {w}")
-            if camp == "off":
-                kit.shot(page, f"{w}_closed_held")
-            clean(page, f"お休み中 {camp} {w}")
+            need(held["code"] in text(page) and page.is_visible("#tNote") == (camp != "off"), f"{L}: 配った券は見える・「押すだけで入る」は効くときだけ")
+            layout(page, f"{L}＋券")
+            clean(page, L)
             page.context.close()
 
-    with server("on") as url:
+    with server("ny", "seq:0") as url:
         page = kit.page(360, url)
         page.allow = ("ERR_FAILED", "503", "429", "409", "500")
         mode = {"GET": None, "start": None, "spin": None}
@@ -503,453 +782,141 @@ def part_trouble(kit: Kit) -> None:
 
         mode["GET"] = "down"
         page.goto(url + "/slot/", wait_until="networkidle")
-        wait_view(page, "locked")
-        need(flat(T_NET) in text(page), "つながらない（開いたとき）")
+        wait_view(page, "failed")
+        need(button(page) == (B_FAIL, False) and seen(page, "#msg") == T_NET and "円引き" not in text(page), "つながらない（開いたとき）")
         layout(page, "つながらない")
-        kit.shot(page, "360_offline")
+        kit.shot(page, "failed")
+        page.evaluate("localStorage.mkt_slot = JSON.stringify({ code: 'SLOT-ABCD2345', expiresAt: Date.now() + 86400000, amountOff: 5000, tier: 3, only: null })")
+        page.reload(wait_until="networkidle")
+        wait_view(page, "failed")
+        need("SLOT-ABCD2345" in text(page), "つながらない: 覚えている券は見せる")
+        layout(page, "つながらない＋券")
+        page.evaluate("localStorage.removeItem('mkt_slot')")
         mode["GET"] = None
-        mode["start"] = "down"
-        page.click("#go")
-        page.wait_for_timeout(500)
-        need(page.get_attribute("#slot", "data-view") == "locked" and flat(T_NET) in text(page) and page.evaluate("document.querySelector('video').paused"), "つながらない（見始め）: 動画を止めて知らせる")
-        mode["start"] = (500, {"ok": False, "error": "server_error"})
-        page.click("#go")
-        page.wait_for_timeout(500)
-        need(flat(T_NET) in text(page), "サーバーの不調も同じ文")
+        page.goto(url + "/slot/", wait_until="commit")
+        page.wait_for_selector("#spin")
+        page.reload(wait_until="networkidle")
+        wait_view(page, "locked")
+
+        for label, answer, want in (("つながらない", "down", T_NET), ("サーバーの不調", (500, {"ok": False, "error": "server_error"}), T_NET)):
+            mode["start"] = answer
+            page.click("#spin")
+            page.wait_for_function("(t) => document.querySelector('#msg').innerText.replace(/\\s/g, '') === t", arg=want)
+            need(page.get_attribute("#slot", "data-view") == "locked" and button(page) == (B_PLAY, True) and page.evaluate("document.querySelector('video').paused"), f"{label}（見始め）: 動画を止めて知らせる")
+            page.wait_for_timeout(300)
         mode["start"] = (429, {"ok": False, "error": "ip_limit"})
-        page.click("#go")
+        page.click("#spin")
         wait_view(page, "ip")
-        need(flat(T_IP) in text(page) and not page.is_visible("#slotSteps"), "回線の上限")
+        need(seen(page, "#msg") == T_IP and button(page) == (B_NEXT, False), "回線の上限")
         layout(page, "回線の上限")
-        kit.shot(page, "360_ip")
+        kit.shot(page, "ip")
         mode["start"] = None
 
         page.reload(wait_until="networkidle")
         wait_view(page, "locked")
         watch(page, url)
-        wait_view(page, "ready")
-        mode["spin"] = (503, {"ok": False, "error": "try_again"})
-        page.click("#go")
-        page.wait_for_function("document.querySelector('#msg').innerText.includes('作れませんでした')")
-        need(page.get_attribute("#slot", "data-view") == "ready" and flat(T_FAIL) in text(page), "発行の失敗: 見直さずにもう一度回せる")
-        layout(page, "発行の失敗")
-        kit.shot(page, "360_fail")
-        mode["spin"] = "down"
-        page.click("#go")
-        page.wait_for_function("document.querySelector('#msg').innerText.includes('つながりませんでした')")
-        need(page.get_attribute("#slot", "data-view") == "ready", "つながらない（回したとき）: もう一度回せる")
+        for label, answer, want in (("発行の失敗", (503, {"ok": False, "error": "try_again"}), T_FAIL), ("つながらない（回したとき）", "down", T_NET)):
+            mode["spin"] = answer
+            page.click("#spin")
+            page.wait_for_function("(t) => document.querySelector('#msg').innerText.replace(/\\s/g, '') === t", arg=flat(want))
+            need(page.get_attribute("#slot", "data-view") == "ready" and button(page) == (B_SPIN, True) and flat("今日の残り 1 回") in seen(page, ".left"), f"{label}: 見直さずにもう一度回せる")
+            layout(page, label)
+        kit.shot(page, "spin_failed")
         mode["spin"] = (409, {"ok": False, "error": "too_early", "waitMs": 2500})
-        page.click("#go")
+        page.click("#spin")
         page.wait_for_function("document.querySelector('#msg').innerText.includes('最後まで')")
-        need(flat(T_EARLY) in text(page) and flat(page.inner_text("#go")).startswith("あと"), "早すぎる: 文と、あと◯秒")
-        page.wait_for_function("document.querySelector('#go').innerText.includes('スロットを回す')")
+        need(seen(page, "#msg") == T_EARLY and bool(re.fullmatch(r"あと\d+秒で回せます", button(page)[0])), "早すぎる: 文と、あと◯秒")
+        page.wait_for_function("document.querySelector('#spin').innerText.includes('スロットを回す')")
         mode["spin"] = (409, {"ok": False, "error": "too_early", "waitMs": None})
-        page.click("#go")
+        page.click("#spin")
         wait_view(page, "locked")
-        need(flat(T_EARLY) in text(page), "見始めた記録が無い: 動画からやり直し")
+        need(seen(page, "#msg") == T_EARLY, "見始めた記録が無い: 動画からやり直し")
         layout(page, "早すぎる")
         mode["spin"] = None
         watch(page, url)
-        wait_view(page, "ready")
-        page.click("#go")
-        wait_view(page, "done")
-        code = page.inner_text("#code")
+        code = spin(page)["best"]["code"]
         # 別のタブで回していた（この窓はまだ回せるつもり）
-        empty = {"ok": True, "closed": False, "left": 1, "best": None, "gone": None, "nextAt": 0, "amountOff": 2000, "minAmount": 10000, "videoSec": 30}
-        for label, answer, want in (
-            ("同じ日の 2 回目（limit）→ 札と、次に回せる日", None, "次に回せるのは"),
-            ("持っている額の方が大きい（holding）→ 札", (409, {"ok": False, "error": "holding", "best": {"rank": 1, "code": "SLOT-ABCD2345", "expiresAt": int(time.time() * 1000) + 2 * DAY, "amountOff": 20000, "tier": 1, "only": "xtp3_full"}}), flat(T_AGAIN)),
-        ):
-            page.evaluate("localStorage.setItem('mkt_slot_ready', String(Date.now() + 600000))")
-            mode["GET"] = (200, empty)
-            page.reload(wait_until="networkidle")
-            wait_view(page, "ready")
-            mode["GET"], mode["spin"] = None, answer
-            page.click("#go")
-            wait_view(page, "held")
-            t = text(page)
-            need((code if answer is None else "SLOT-ABCD2345") in t and want in t and not page.is_visible("#daily"), f"{label}")
-            layout(page, label)
-            mode["spin"] = None
-        # 今日の分を始められなかった → 札に戻る（クーポンが消えたように見せない）
-        dev(url, f"skip?ms={DAY}")
+        page.evaluate("localStorage.setItem('mkt_slot_ready', String(Date.now() + 600000))")
+        mode["GET"] = (200, {"ok": True, "closed": False, "left": 1, "best": None, "gone": None, "nextAt": 0, "amountOff": 2000, "minAmount": 10000, "videoSec": 30, "tiers": [], "boost": False})
         page.reload(wait_until="networkidle")
-        wait_view(page, "held")
-        mode["start"] = "down"
-        page.click("#daily")
-        page.wait_for_function("document.querySelector('#msg').innerText.includes('つながりませんでした')")
-        need(page.get_attribute("#slot", "data-view") == "held" and code in text(page) and page.is_visible("#daily") and page.evaluate("document.querySelector('video').paused"), "今日の分を始められない: 札のまま知らせる")
-        need(page.evaluate("document.activeElement.id") == "daily", "今日の分を始められない: 今いる所が戻る")
-        mode["start"] = None
+        wait_view(page, "ready")
+        mode["GET"] = None
+        page.click("#spin")
+        wait_view(page, "over")
+        need(code in text(page) and seen(page, "#msg") == T_DONE, "別のタブで回していた（limit）→ 券と、今日は終わり")
         clean(page, "つながらない")
+        page.context.close()
+
+    # 読み込みの間: 額や等を先に見せない
+    with server("ny", "seq:0", delay=1500) as url:
+        page = kit.page(390, url)
+        page.goto(url + "/slot/", wait_until="domcontentloaded")
+        page.wait_for_timeout(300)
+        need(page.get_attribute("#slot", "data-view") == "loading" and button(page) == (B_WAIT, False) and not page.is_visible(".headline"), "読み込みの間: 準備中…・見出しはまだ出さない")
+        y = page.evaluate("document.querySelector('#machine').getBoundingClientRect().top")
+        wait_view(page, "locked")
+        need(abs(y - page.evaluate("document.querySelector('#machine').getBoundingClientRect().top")) < 1, "読み込みのあと、機械の場所がずれない")
         page.context.close()
 
 
 def part_keys(kit: Kit) -> None:
-    with server("on") as url:
+    with server("ny", "seq:1,0") as url:
         page = kit.page(1280, url, reduced_motion="reduce")
-        page.goto(url + "/slot/", wait_until="networkidle")
-        wait_view(page, "locked")
+        goto(page, url, "locked")
         focus = "(() => { const e = document.activeElement; return e ? e.id || e.className || e.tagName : ''; })()"
-        seen = []
+        path = []
         for _ in range(8):
             page.keyboard.press("Tab")
-            seen.append(page.evaluate(focus))
-            if seen[-1] == "go":
+            path.append(page.evaluate(focus))
+            if path[-1] == "spin":
                 break
-        need(seen[-1] == "go" and "ruleBtn" in seen, f"キーボード: 決まり → ボタンへ進める {seen}")
+        need(path[-1] == "spin" and "lever" in path, f"キーボード: レバー → ボタンへ進める {path}")
         need(page.evaluate("getComputedStyle(document.activeElement).outlineStyle") != "none", "キーボード: 今いる所の枠が見える")
-        kit.shot(page, "1280_keys_focus")
         with page.expect_response(lambda r: "/api/slot" in r.url and r.request.method == "POST"):
             page.keyboard.press("Enter")
         dev(url, "skip?ms=30000")
         wait_view(page, "ready")
-        need(page.evaluate(focus) == "go", "キーボード: 見終わっても同じボタンにいる")
-        need(flat(page.inner_text("#live")) == "スロットを回す", "読み上げ: 回せるようになった")
-        need(page.evaluate("getComputedStyle(document.querySelector('.bulbs i')).animationName") == "none", "動きを減らす: 電球が止まっている")
+        need(page.evaluate(focus) == "spin", "キーボード: 見終わっても同じボタンにいる")
+        need(seen(page, "#live") == "スロットを回す", "読み上げ: 回せるようになった")
+        need(page.evaluate("getComputedStyle(document.querySelector('.bulb')).animationName") == "none", "動きを減らす: 電球が止まっている")
+        page.evaluate("window.__n = 0; for (const k of ['fillRect', 'ellipse']) { const f = CanvasRenderingContext2D.prototype[k]; CanvasRenderingContext2D.prototype[k] = function (...a) { window.__n++; return f.apply(this, a); }; } 0")
         t0 = time.time()
         page.keyboard.press("Enter")
         page.wait_for_selector("#stamp.on")
         need(time.time() - t0 < 1.0, "動きを減らす: リールは回さず結果を出す")
-        wait_view(page, "done")
-        need(flat("クーポン ¥2,000 引き") in flat(page.inner_text("#live")), f"読み上げ: {page.inner_text('#live')}")
-        need(page.evaluate(focus) == "ticket", "キーボード: 札へ移る")
+        wait_view(page, "over")
+        page.wait_for_timeout(400)
+        need(page.evaluate("window.__n") == 0 and not page.locator("#flash.on, .machine.shake, #scrim.on").count(), "動きを減らす: 1等でも紙吹雪・光・揺れ・暗転なし")
+        need(seen(page, "#live") == flat(T_STAMP[1]), f"読み上げ: {page.inner_text('#live')}")
+        need(page.evaluate(focus) == "spin", "キーボード: 回したあとも同じボタンにいる")
         page.keyboard.press("Tab")
-        need(page.evaluate(focus) == "copy", "キーボード: 次はコピー")
         page.keyboard.press("Tab")
-        page.keyboard.press("Enter")
-        need(page.is_visible("#codeInfo") and page.get_attribute("#codeBtn", "aria-expanded") == "true", "キーボード: 札の (i) が開く")
-        page.keyboard.press("Escape")
-        need(not page.is_visible("#codeInfo"), "キーボード: Esc で閉じる")
+        need(page.evaluate(focus) == "copy", "キーボード: 音 → コピー")
         page.keyboard.press("Tab")
-        need(page.evaluate(focus) == "toShop", "キーボード: ツールを見る")
-        # 次の日: キーボードだけで、今日の分を始める
-        dev(url, f"skip?ms={DAY}")
-        goto(page, url, "held")
-        page.focus("#toShop")
-        page.keyboard.press("Tab")
-        need(page.evaluate(focus) == "daily", "キーボード: ツールを見る → 今日の分を回す")
-        page.keyboard.press("Enter")
-        wait_view(page, "watching")
-        need(page.evaluate(focus) == "go", "キーボード: 始めたら「あと◯秒」のボタンにいる")
+        need(page.evaluate(focus) == "buyFull", "キーボード: 次は買うボタン")
         clean(page, "キーボード")
         page.context.close()
-    with server("ny") as url:
-        page = kit.page(1280, url, reduced_motion="reduce")
-        go_ready(page, url)
-        need(page.evaluate("getComputedStyle(document.querySelector('#kaku')).animationName") == "none", "動きを減らす: 「確変中」が光らない")
-        page.evaluate("window.__n = 0; const f = CanvasRenderingContext2D.prototype.fillRect; CanvasRenderingContext2D.prototype.fillRect = function (...a) { window.__n++; return f.apply(this, a); }; 0")
-        page.click("#go")
-        wait_view(page, "done")
-        need(page.evaluate("window.__n") == 0 and "1等" in text(page), "動きを減らす: 1等でも紙吹雪なし")
-        page.context.close()
-        page = kit.page(1280, url, extra_http_headers={"x-forwarded-for": "10.0.0.9"})
+        # レバー
+        page = kit.page(390, url)
         goto(page, url, "locked")
-        need(page.evaluate("getComputedStyle(document.querySelector('#kaku')).animationName") != "none", "ふだんの設定: 「確変中」がゆっくり光る")
+        with page.expect_response(lambda r: "/api/slot" in r.url and r.request.method == "POST"):
+            page.click("#lever")
+        dev(url, "skip?ms=30000")
+        need(wait_view(page, "ready") == "ready", "レバー: 見る前に引くと、動画が始まる")
+        page.click("#lever")
+        need(page.locator("#lever.pulled").count() == 1, "レバー: 下がる")
+        wait_view(page, "over")
+        need(page.is_visible("#ticket"), "レバーで回せる")
+        clean(page, "レバー")
         page.context.close()
+
+
+SLOTS = """() => Object.fromEntries([...document.querySelectorAll('a[href*="/api/buy/"]')].map((a) => { const u = new URL(a.href);
+  return [u.pathname.split('/').pop() + (u.searchParams.get('promo') ? '?promo' : ''), u.searchParams.get('slot')]; }))"""
 
 
 def slots_of(page) -> dict:
-    return page.evaluate("""() => Object.fromEntries([...document.querySelectorAll('a[href*="/api/buy/"]')].map((a) => {
-      const u = new URL(a.href); return [u.pathname.split('/').pop() + (u.searchParams.get('promo') ? '?promo' : ''), u.searchParams.get('slot')]; }))""")
-
-
-def goto(page, url: str, view: str) -> None:
-    page.goto(url + "/slot/", wait_until="networkidle")
-    wait_view(page, view)
-
-
-def go_ready(page, url: str, view: str = "locked") -> None:
-    goto(page, url, view)
-    watch(page, url)
-    wait_view(page, "ready")
-
-
-def table(page) -> list[str]:
-    return [flat(x) for x in page.locator("#fc li").all_inner_texts()] if page.is_visible("#fc") else []
-
-
-def spin_ok(page) -> dict:
-    page.click("#go")
-    wait_view(page, "done")
-    return page.evaluate("window.MarketCoupon.get()")
-
-
-def part_ny(kit: Kit, w: int) -> None:
-    """1/1（先着の日）。人ごとに別の回線（x-forwarded-for）"""
-    L = f"1/1 {w}"
-    with server("ny") as url:
-        def person(n: int, **kw):
-            page = kit.page(w, url, extra_http_headers={"x-forwarded-for": f"10.0.0.{n}"}, **kw)
-            page.allow = ("409",)   # changed の返事
-            return page
-        # ── 1 人目: 1等
-        page = person(1)
-        dev(url, "fc?left=2,5,22")
-        goto(page, url, "locked")
-        t = text(page)
-        need(flat(page.inner_text("h1")) == "お年玉確変中クーポンスロット", f"{L}: 題の札 {page.inner_text('h1')!r}")
-        need(flat(page.inner_text("#slotLead")) == flat(T_NY), f"{L}: 案内 {page.inner_text('#slotLead')!r}")
-        need(table(page) == [flat(x) for x in ("1等 ¥20,000 引き 残り 2／3 名 いま回すとここ", "2等 ¥10,000 引き 残り 5／5 名", "3等 ¥5,000 引き 残り 22／22 名")], f"{L}: 先着の表 {table(page)}")
-        need(flat(T_NY_FOOT) in t and flat(T_NY_OVER) not in t, f"{L}: 表の下の 1 行")
-        need(flat(page.inner_text("#now")) == flat(T_NOW[1]), f"{L}: いま回すと {page.inner_text('#now')!r}")
-        need(flat(page.inner_text("#sub")) == flat(T_SUB + T_ORDER), f"{L}: 動画ボタンの下は 2 行")
-        need(not [x for x in BANNED if x in t], f"{L}: 使わない言葉が無い")
-        layout(page, f"{L} 回す前")
-        kit.shot(page, f"ny{w}_1_before")
-        page.click("#ruleBtn")
-        got = [flat(x) for x in page.locator("#slotRule li").all_inner_texts()]
-        need(got == [flat(x) for x in RULES_NY], f"{L}: 決まり {[x for x in got if x not in [flat(y) for y in RULES_NY]]}")
-        layout(page, f"{L} 決まり")
-        kit.shot(page, f"ny{w}_1_rule")
-        page.click("#ruleBtn")
-        watch(page, url)
-        wait_view(page, "watching", "ready")
-        need(page.is_visible("#now") and page.is_visible("#fc"), f"{L}: 再生中も、いま回すと・表が見える")
-        wait_view(page, "ready")
-        need(page.is_visible("#now") and page.is_visible("#fc"), f"{L}: 回す前も、いま回すと・表が見える")
-        layout(page, f"{L} 回せる")
-        kit.shot(page, f"ny{w}_2_ready")
-        with page.expect_request(lambda r: "/api/slot" in r.url and r.method == "POST") as q:
-            page.click("#go")
-        need(json.loads(q.value.post_data).get("expect") == 20000, f"{L}: 見せていた額を送る {q.value.post_data}")
-        page.wait_for_selector("#stamp.on")
-        need(flat(page.inner_text("#stamp")) == "1等¥20,000引き", f"{L}: 止まったときの印 {page.inner_text('#stamp')!r}")
-        kit.shot(page, f"ny{w}_3_win")
-        wait_view(page, "done")
-        t = text(page)
-        c = page.evaluate("window.MarketCoupon.get()")
-        need((c["amountOff"], c["tier"], c["only"]) == (20000, 1, "xtp3_full"), f"{L}: ブラウザが、額・等・使える商品を覚えた {c}")
-        need(flat("クーポン（1等） ¥20,000 引き") in t and flat(T_USE_FULL) in t and flat(T_GIVEN + "1/4 23:59 まで") in t and flat(T_USE) not in t and flat(T_BULK) not in t, f"{L}: 1等の札")
-        need(page.inner_text("#toShop") == "フル買切りを見る" and page.get_attribute("#toShop", "href") == "../xtp3/#plans", f"{L}: 札の下のボタン → フルのプラン")
-        need(not page.is_visible("#fc") and not page.is_visible("#now"), f"{L}: 届いたあとは表をたたむ")
-        need(flat("クーポン（1等） ¥20,000 引き") in flat(page.inner_text("#live")), f"{L}: 読み上げ {page.inner_text('#live')!r}")
-        page.click("#codeBtn")
-        need(flat(T_INFO_FULL) in text(page) and flat(T_INFO) not in text(page), f"{L}: 1等の札の (i)")
-        layout(page, f"{L} 1等の札")
-        page.click("#codeBtn")
-        kit.shot(page, f"ny{w}_4_ticket1")
-        goto(page, url, "held")
-        t = text(page)
-        need(flat(T_AGAIN) in t and "次に回せるのは" not in t and not page.is_visible("#daily"), f"{L}: 1等を持っている間は回せない")
-        layout(page, f"{L} 1等をお持ち")
-        kit.shot(page, f"ny{w}_5_held1")
-        clean(page, f"{L} 1 人目")
-
-        # ── 2 人目: 1等を見ていたのに、回すまでに無くなった
-        p2 = person(2)
-        go_ready(p2, url)
-        need(table(p2)[0] == flat("1等 ¥20,000 引き 残り 1／3 名 いま回すとここ"), f"{L}: 残りが 1 減った {table(p2)}")
-        dev(url, "fc?left=0,5,22")
-        p2.click("#go")
-        p2.wait_for_function("document.querySelector('#msg').innerText.includes('順番が')")
-        need(flat(p2.inner_text("#msg")) == flat(T_MOVED) and p2.get_attribute("#slot", "data-view") == "ready", f"{L}: 順番が変わった（動画は見直さない） {p2.inner_text('#msg')!r}")
-        need(flat(p2.inner_text("#now")) == flat(T_NOW[2]) and table(p2)[:2] == [flat("1等 ¥20,000 引き 終了"), flat("2等 ¥10,000 引き 残り 5／5 名 いま回すとここ")], f"{L}: 表示も 2等に直る {table(p2)}")
-        need(p2.evaluate("window.MarketCoupon.get()") is None and flat(p2.inner_text("#live")) == flat(T_MOVED), f"{L}: まだ何も届いていない・読み上げ")
-        layout(p2, f"{L} 順番が変わった")
-        kit.shot(p2, f"ny{w}_6_changed")
-        # 押す前に、もう一度順番が進んだ（戻ってきたときの読み直し）→ 前の額の文を残さない
-        for left, tier in (("0,0,22", 3), ("0,5,22", 2)):
-            dev(url, "fc?left=" + left)
-            p2.evaluate(SETHIDDEN, False)
-            p2.wait_for_function("(n) => document.querySelector('#now').innerText.includes(n + '等')", arg=tier)
-            need(not p2.inner_text("#msg") and flat(p2.inner_text("#now")) == flat(T_NOW[tier]) == flat(p2.inner_text("#live")), f"{L}: 読み直しで {tier}等になったら、前の額の文が消える・読み上げ")
-        c = spin_ok(p2)
-        t = text(p2)
-        need((c["amountOff"], c["tier"]) == (10000, 2) and flat("クーポン（2等） ¥10,000 引き") in t and flat(T_USE_FULL2) in t and flat(T_GIVEN) in t and p2.inner_text("#toShop") == "フル買切りを見る", f"{L}: もう一度押して 2等")
-        layout(p2, f"{L} 2等の札")
-        kit.shot(p2, f"ny{w}_7_ticket2")
-        clean(p2, f"{L} 2 人目")
-        p2.context.close()
-
-        # ── 同じ回線の別の人
-        p3 = person(1)
-        goto(p3, url, "locked")
-        need(flat(p3.inner_text("#now")) == flat(T_IPHELD) and "いま回すとここ" not in text(p3) and len(table(p3)) == 3, f"{L}: 同じ回線 {p3.inner_text('#now')!r}")
-        need(flat(T_ORDER) not in text(p3), f"{L}: 同じ回線には、順番の行を出さない")
-        layout(p3, f"{L} 同じ回線")
-        kit.shot(p3, f"ny{w}_8_sameip")
-        watch(p3, url)
-        wait_view(p3, "ready")
-        c = spin_ok(p3)
-        need((c["amountOff"], c["tier"]) == (2000, 0) and flat("クーポン ¥2,000 引き") in text(p3), f"{L}: 同じ回線は ¥2,000")
-        p3.context.close()
-
-        # ── 見ている間に、同じ回線の別の人が先に取った（文は「いま回すと」の行だけ）
-        p4 = person(4)
-        go_ready(p4, url)
-        p5 = person(4)
-        go_ready(p5, url)
-        need(spin_ok(p5)["tier"] == 2, f"{L}: （同じ回線の人が 2等）")
-        p5.context.close()
-        p4.click("#go")
-        p4.wait_for_function("document.querySelector('#now').innerText.includes('お渡し済み')")
-        wait_view(p4, "ready")
-        need(flat(p4.inner_text("#now")) == flat(T_IPHELD) and flat(p4.inner_text("#msg")) == flat(T_HELDNOW) and flat(p4.inner_text("#live")) == flat(T_IPHELD + "。" + T_HELDNOW), f"{L}: 途中で回線の決まりに当たった")
-        need(spin_ok(p4)["amountOff"] == 2000, f"{L}: もう一度押して ¥2,000")
-        p4.context.close()
-
-        # ── 3等 → 使える商品はふだんと同じ
-        p6 = person(6)
-        dev(url, "fc?left=0,0,1")
-        go_ready(p6, url)
-        need(flat(p6.inner_text("#now")) == flat(T_NOW[3]), f"{L}: いま回すと 3等")
-        layout(p6, f"{L} 3等の前")
-        c = spin_ok(p6)
-        t = text(p6)
-        need((c["amountOff"], c["tier"], c["only"]) == (5000, 3, None) and flat("クーポン（3等） ¥5,000 引き") in t and flat(T_USE + "。" + T_BULK) in t and p6.inner_text("#toShop") == "ツールを見る", f"{L}: 3等の札")
-        layout(p6, f"{L} 3等の札")
-        kit.shot(p6, f"ny{w}_9_ticket3")
-        p6.context.close()
-
-        # ── 先着が終わった
-        p7 = person(7)
-        dev(url, "fc?left=0,0,1")
-        go_ready(p7, url)
-        dev(url, "fc?left=0,0,0")
-        p7.click("#go")
-        p7.wait_for_function("document.querySelector('#msg').innerText.includes('先着')")
-        t = text(p7)
-        need(flat(p7.inner_text("#msg")) == flat(T_ENDED) and flat(T_NY_OVER) in t and not table(p7) and not p7.is_visible("#now"), f"{L}: 先着が終わった {p7.inner_text('#msg')!r}")
-        need(flat(T_LEAD) in t and flat(p7.inner_text("h1")) == "お年玉クーポンスロット", f"{L}: 札と案内がふだんに戻る")
-        layout(p7, f"{L} 先着が終わった（押したとき）")
-        kit.shot(p7, f"ny{w}_10_ended_msg")
-        need(spin_ok(p7)["amountOff"] == 2000, f"{L}: 31 人目は ¥2,000")
-        clean(p7, f"{L} 先着の終わり")
-        p7.context.close()
-        p8 = person(8)
-        goto(p8, url, "locked")
-        need(flat(T_NY_OVER) in text(p8) and flat(T_ORDER) not in text(p8), f"{L}: 終わったあとに来た人")
-        layout(p8, f"{L} 先着の終わり")
-        kit.shot(p8, f"ny{w}_11_ended")
-        c8 = None
-        watch(p8, url)
-        wait_view(p8, "ready")
-        c8 = spin_ok(p8)
-
-        # ── 1/2
-        dev(url, f"skip?ms={DAY}")
-        goto(p8, url, "held")
-        t = text(p8)
-        need(c8["code"] in t and flat(T_DAILY) in t and "先着" not in t and "確変中" not in t, f"1/2 {w}: ¥2,000 の人は、今日の分を回せる")
-        kit.shot(p8, f"ny{w}_12_next_day")
-        need([flat(x) for x in p8.locator("#slotRule li").all_text_contents()] == [flat(x) for x in RULES], f"1/2 {w}: 決まりはふだんの 6 行")
-        goto(page, url, "held")
-        t = text(page)
-        need(flat("クーポン（1等） ¥20,000 引き") in t and flat(T_AGAIN) in t and flat(T_GIVEN) in t and flat(T_LEAD) not in t and not page.is_visible("#daily"), f"1/2 {w}: 1等の人は、使うか期限が切れるまで回せない")
-        # 期限が切れたら
-        dev(url, f"skip?ms={3 * DAY}")
-        goto(page, url, "locked")
-        need(flat("前のクーポン（¥20,000 引き）は、1/4 で期限が切れました") in text(page), f"1/5 {w}: 期限切れの 1 行は、本物の額")
-        layout(page, f"1/5 {w} 期限切れ")
-        clean(page, f"{L} 1 人目")
-        page.context.close()
-        p8.context.close()
-
-
-def part_clock(kit: Kit) -> None:
-    def gets(page) -> list:
-        got: list[str] = []
-        page.on("request", lambda r: got.append(r.url) if "/api/slot?" in r.url else None)
-        return got
-    # 始まる前から開いたまま → 始まりの 0.5〜2 秒後に、自分で読み直す
-    with server("pre") as url:
-        now = dev(url, "skip?ms=0")["now"]
-        start = (now + 9 * 3600000) // DAY * DAY + DAY - 9 * 3600000
-        dev(url, f"skip?ms={start - now - 60000}")
-        page = kit.page(390, url)
-        page.clock.install(time=(start - 60000) / 1000)
-        goto(page, url, "closed")
-        t = text(page)
-        need(flat(T_CLOSED) in t and "お年玉" not in t and flat(T_LEAD) not in t, "始まる前: いまお休み中です")
-        n = gets(page)
-        page.clock.run_for(50000)
-        page.wait_for_timeout(200)
-        need(not n and page.get_attribute("#slot", "data-view") == "closed", "始まる前: 始まるまで読み直さない")
-        dev(url, "skip?ms=62500")
-        page.clock.run_for(12500)
-        need(wait_view(page, "locked") == "locked" and len(n) == 1, f"0 時に、自分で始まる（読み直し {len(n)} 回）")
-        need(flat(page.inner_text("h1")) == "お年玉クーポンスロット" and flat(T_LEAD) in text(page), "0 時に始まった画面")
-        clean(page, "始まり")
-        page.context.close()
-    with server("ny") as url:
-        now = dev(url, "skip?ms=0")["now"]
-        noon = 1798772400000   # 2027/1/1 12:00（日本時間）
-        dev(url, f"skip?ms={noon - now}")
-        page = kit.page(390, url)
-        page.clock.install()
-        goto(page, url, "locked")
-        n = gets(page)
-        dev(url, "fc?left=0,4,22")
-        page.clock.run_for(19000)
-        page.wait_for_timeout(200)
-        need(not n and table(page)[0].endswith("いま回すとここ"), "1/1: 20 秒たつまでは読まない")
-        page.clock.run_for(1500)
-        page.wait_for_function("document.querySelector('#now').innerText.includes('2等')")
-        need(len(n) == 1 and table(page)[1] == flat("2等 ¥10,000 引き 残り 4／5 名 いま回すとここ"), f"1/1: 20 秒ごとに残りを読み直す {table(page)}")
-        page.evaluate(SETHIDDEN, True)
-        page.clock.run_for(60000)
-        page.wait_for_timeout(200)
-        need(len(n) == 1, "1/1: 見ていない間は読まない")
-        page.evaluate(SETHIDDEN, False)
-        page.wait_for_timeout(300)
-        need(len(n) == 2, "1/1: 戻ったら、すぐ読み直す")
-        dev(url, "fc?left=0,0,0")
-        page.clock.run_for(20500)
-        page.wait_for_function("!document.querySelector('#over').hidden")
-        k = len(n)
-        page.clock.run_for(60000)
-        page.wait_for_timeout(200)
-        need(k == 3 and len(n) == k and not table(page), f"1/1: 先着が 0 になったら、読み直しをやめる（{len(n)} 回）")
-        # 読めないときは、数を変えない
-        dev(url, "fc?left=0,0,3")
-        goto(page, url, "locked")
-        page.allow = ("ERR_FAILED",)
-        page.route("**/api/slot?*", lambda r: r.abort())
-        page.clock.run_for(20500)
-        page.wait_for_timeout(300)
-        need(table(page)[2].startswith(flat("3等 ¥5,000 引き 残り 3／22 名")), "1/1: 読み直しに失敗しても、画面は壊れない")
-        page.unroute("**/api/slot?*")
-        # 札を持ったまま 0 時をまたぐ
-        dev(url, "fc?left=0,0,0")
-        goto(page, url, "locked")
-        watch(page, url)
-        page.clock.run_for(3000)
-        for _ in range(40):
-            if page.get_attribute("#slot", "data-view") == "ready":
-                break
-            page.clock.run_for(300)
-            page.wait_for_timeout(100)
-        page.click("#go")
-        for _ in range(60):
-            if page.get_attribute("#slot", "data-view") == "done":
-                break
-            page.clock.run_for(200)
-            page.wait_for_timeout(30)
-        need(page.get_attribute("#slot", "data-view") == "done", "1/1: （札が届いた）")
-        now = dev(url, "skip?ms=0")["now"]
-        dev(url, f"skip?ms={noon + DAY // 2 - 30000 - now}")
-        goto(page, url, "held")
-        need("次に回せるのは1/2の0時からです" in text(page), "1/1 23:59:30: 今日は回した")
-        dev(url, "skip?ms=33000")
-        for _ in range(40):   # 一気に進めると、返事を待つ 12 秒の見切りも来てしまう
-            page.clock.run_for(1000)
-            page.wait_for_timeout(50)
-            if page.is_visible("#daily"):
-                break
-        need(flat(T_DAILY) in text(page) and "先着" not in text(page), "1/2 0:00: 開いたままでも、今日の分を回せるようになる")
-        # 読み直しの返事を待つ間に動画を始めた → 動画を止めない
-        page.evaluate("window.__f = window.fetch; window.fetch = (u, o) => String(u).includes('player=') ? new Promise((r) => { window.__go = () => r(window.__f(u, o)); }) : window.__f(u, o); 0")
-        page.clock.run_for(61000)
-        page.evaluate(SETHIDDEN, False)
-        page.wait_for_function("!!window.__go")
-        page.click("#daily")
-        wait_view(page, "watching")
-        page.evaluate("window.__go()")
-        page.wait_for_timeout(500)
-        need(page.get_attribute("#slot", "data-view") == "watching" and not page.evaluate("document.querySelector('video').paused"), "読み直しの返事が、始めた動画を止めない")
-        clean(page, "1/1 から 1/2 へ")
-        page.context.close()
+    return page.evaluate(SLOTS)
 
 
 def part_coupon(kit: Kit) -> None:
@@ -957,13 +924,7 @@ def part_coupon(kit: Kit) -> None:
     need(all(len(v) == 1 for v in vers.values()) and len({v[0] for v in vers.values()}) == 1, f"coupon.js: 4 ページが同じ版を 1 回ずつ読む {vers}")
     with server("on") as url:
         page = kit.page(1280, url)
-        page.goto(url + "/slot/", wait_until="networkidle")
-        wait_view(page, "locked")
-        watch(page, url)
-        wait_view(page, "ready")
-        page.click("#go")
-        wait_view(page, "done")
-        code = page.inner_text("#code")
+        code = play(page, url)["best"]["code"]
 
         def load(path: str) -> None:
             page.goto(url + path, wait_until="domcontentloaded")
@@ -992,7 +953,7 @@ def part_coupon(kit: Kit) -> None:
         need(not any(slots_of(page).values()), "coupon.js: 期限切れは付けない")
         # 読み直して札を取り戻す → 使ったあと
         page.goto(url + "/slot/", wait_until="networkidle")
-        wait_view(page, "held")
+        wait_view(page, "over")
         load("/spike/")
         need(all(v for k, v in slots_of(page).items() if not k.endswith("?promo")), "coupon.js: （札を取り戻すと付く）")
         dev(url, "use?code=" + code)
@@ -1029,10 +990,9 @@ def main() -> int:
     with sync_playwright() as p:
         kit = Kit(p, out)
         for part in [a.part] if a.part else PARTS:
-            if part.isdigit():
-                flow(kit, int(part))
-            elif part[:2] == "ny":
-                part_ny(kit, int(part[2:]))
+            m = re.fullmatch(r"(ny|day)(\d+)", part)
+            if m:
+                part_day(kit, m.group(1), int(m.group(2)))
             else:
                 globals()["part_" + part](kit)
         kit.browser.close()
@@ -1045,6 +1005,7 @@ if __name__ == "__main__":
     raise SystemExit(main())
 
 # Version History
+# - ver2.0 (2026-12-26): 抽選と前の画面（黒×金）に合わせて作り直し（文は market-slot-lottery-plan.md の 4-2）。先に回した順の筋書きは消した
 # - ver1.2 (2026-12-25): 毎日回せる形（今日の分・今日は回した・額の大きい方）と 1/1 の先着（ny360／ny390／ny1280・clock）
 # - ver1.1 (2026-12-24): coupon.js はページが自分で読む（差し込むのをやめた）・4 ページの版がそろっているか
 # - ver1.0 (2026-12-24): 新規（スロット B のページと coupon.js）

@@ -1,10 +1,10 @@
-// マーケットのクーポン（計画: 10_ClaudeCompany .docs/market-coupon-plan.md・毎日／1/1 の先着は market-slot-kakuhen-plan.md）。2 つのことをする
+// マーケットのクーポン（計画: 10_ClaudeCompany .docs/market-coupon-plan.md・毎日 1 回の抽選は market-slot-lottery-plan.md）。2 つのことをする
 //   A. クーポンスロット（campaign=market）のクーポンを覚えて、購入ボタン（/api/buy/）に slot=<コード> を付ける（下の 1〜4）
 //   B. 販売ページとトップの、キャンペーンの表示を出し入れする（下の 5〜7）
 //
 // 1) スイッチ: assets/market-campaign.json を読む（入・切と期間だけ。止めるのも始めるのもこの 1 ファイル）
 // 2) クーポン: スロットのページ（/slot/）が save() で覚えさせる。保存キー mkt_slot（{code, expiresAt, amountOff, tier, only}）・player は mkt_slot_player
-//    amountOff＝額・tier＝先着の等（0＝ふだん）・only＝使える商品が 1 つに決まっているときの sku（無ければ null）。額の無い古い記録は、ふだんの額
+//    amountOff＝額・tier＝当たった等（0＝¥2,000）・only＝使える商品が 1 つに決まっているときの sku（無ければ null）。額の無い古い記録は、ふだんの額
 //    期限切れ・使用済みは「持っていない」。使ったかは、持っている人が開いたときだけ GET /api/slot で確かめる（読めなければ生きている扱い）
 // 3) 購入ボタン: 持っていて、一番上の on が true なら slot=<コード> を付ける。やり方は ref.js の decorate と同じ
 //    （読み込み時＋押す直前。React で後から描くボタンにも効く）。付けない・外すのは: 期限切れ／使用済み／off／promo=1（コード欄を使う道）
@@ -24,7 +24,7 @@
 // 7) ずれ: 設定を読み終わるまで（長くて 1 秒）<html class="mc-wait"> を付け、ページの CSS が [data-mc-hold] を隠す（script に data-hold を書いたページだけ）。
 //      1 秒を過ぎて届いたときは、もう見えている所には足さない（読んでいる途中で画面が動かないように）
 //
-// 8) 1/1 の先着（slot.special の日）: kakuhen()＝{day, total, left}（先着が残っている間だけ。残りは API の本物の数・読めなければ null）。呼ばれたページだけ 1 回読む
+// 8) 1/1 の確変中（slot.special の日）: kakuhen()＝{day}（API が確率アップ中と答えて、1等〜3等がまだ残っている間だけ。読めなければ null）。呼ばれたページだけ 1 回読む
 //
 // 使う側: window.MarketCoupon ＝ { ready, campaign(), isOn(), slotOpen(), bulkOpen(), kakuhen(), shows(sku), text(name), onChange(fn), get(), save(best), clear(), player(), refresh() }
 // 計測も通信の失敗も、本体の邪魔をしない（例外は握りつぶす）
@@ -123,14 +123,14 @@
     return { day: day, week: '日月火水木金土'.charAt(d.getUTCDay()), time: two(d.getUTCHours()) + ':' + two(d.getUTCMinutes()) };
   };
   /** 画面に入れる文字。例: end＝1/31（日）23:59・endday＝1/31・until＝1/7 23:59（持っているクーポン）・list:／off:／min:／price:<sku>・diff:<sku>:<元の sku>
-      slotoff／slottier（「（先に回した順の 1等）」。ふだんは空）／slotnot（1等〜3等の人に、段の期間だけ「お年玉値引きではなく、」）／slotprice:<sku>＝持っているクーポンの額・等・使ったあとの値段。less:<sku>:<額>＝定価からその額を引いた値段
+      slotoff／slottier（「（1等）」。¥2,000 の人は空）／slotnot（1等〜3等の人に、段の期間だけ「お年玉値引きではなく、」）／slotprice:<sku>＝持っているクーポンの額・等・使ったあとの値段。less:<sku>:<額>＝定価からその額を引いた値段
       bestprice:／bestday:<sku>・bestdiff:＝price・endday・diff の、クーポンの方が大きい人にはクーポンの額と期限で出す版 */
   var text = function (name) {
     var a = name.split(':'), d, c;
     if (a[0] === 'end' || a[0] === 'endday') { d = jst(Date.parse(camp.bulk.end)); return a[0] === 'end' ? d.day + '（' + d.week + '）' + d.time : d.day; }
     if (a[0] === 'until') { c = get(); d = c && jst(c.expiresAt); return d ? d.day + ' ' + d.time : ''; }
     if (a[0] === 'slotoff') { c = get(); return yen(c ? c.amountOff : SLOT_OFF); }
-    if (a[0] === 'slottier') { c = get(); return c && c.tier ? '（先に回した順の ' + c.tier + '等）' : ''; }
+    if (a[0] === 'slottier') { c = get(); return c && c.tier ? '（' + c.tier + '等）' : ''; }
     if (a[0] === 'slotnot') { c = get(); return c && c.tier && bulkOpen() ? 'お年玉値引きではなく、' : ''; }
     if (a[0] === 'slotprice') return yen(LIST[a[1]] - slotOffOf(a[1]));
     if (a[0] === 'less') return yen(LIST[a[1]] - Number(a[2]));
@@ -170,7 +170,7 @@
     decorateAll();
     if (!known) return;
     try { paint(); subs.forEach(function (f) { f(); }); } catch (e) {}
-    // 開いている間に始まる物・終わる物（段とスロットの期間・クーポンの期限・先着の日）は、その時刻に出し入れする
+    // 開いている間に始まる物・終わる物（段とスロットの期間・クーポンの期限・確変の日）は、その時刻に出し入れする
     clearTimeout(timer);
     var c = get(), t = Date.now(), b = (isOn() && camp.bulk) || {}, s = (isOn() && camp.slot) || {};
     var next = [b.start, b.end, s.start, s.end].map(function (x) { return x ? Date.parse(x) : 0; }).concat(c ? c.expiresAt : 0, special() ? dayStart(s.special) + 86400000 : 0)
@@ -178,17 +178,17 @@
     if (next.length) timer = setTimeout(update, Math.min.apply(null, next) - t + 1000);
   };
 
-  // ── 1/1 の先着 ──
+  // ── 1/1 の確変中 ──
   var dayStart = function (day) { return Date.parse(day + 'T00:00:00+09:00'); };
-  /** 今日（日本時間）が先着の日か */
+  /** 今日（日本時間）が確変の日か */
   var special = function () { var t = slotOpen() ? Date.now() - dayStart(camp.slot.special) : -1; return t >= 0 && t < 86400000; };
-  var tiers = null, asked = false, reading = null;
+  var tiers = null, boost = false, asked = false, reading = null;
   /** GET /api/slot（同時に 2 回は聞かない）。読めなければ null */
   var read = function () {
     if (!reading) {
       reading = fetch(API + '?campaign=market&player=' + encodeURIComponent(player()), { cache: 'no-store' })
         .then(function (r) { return r.json(); })
-        .then(function (j) { if (!j || !j.ok) return null; tiers = Array.isArray(j.tiers) ? j.tiers : []; return j; })
+        .then(function (j) { if (!j || !j.ok) return null; tiers = Array.isArray(j.tiers) ? j.tiers : []; boost = j.boost === true; return j; })
         .catch(function () { return null; })
         .then(function (j) { reading = null; return j; });
     }
@@ -197,8 +197,8 @@
   var kakuhen = function () {
     if (!special()) return null;
     if (!tiers && !asked) { asked = true; read().then(update); }
-    var sum = function (k) { return (tiers || []).reduce(function (n, x) { return n + (Number(x[k]) || 0); }, 0); };
-    return sum('left') > 0 ? { day: jst(dayStart(camp.slot.special)).day, total: sum('total'), left: sum('left') } : null;
+    var open = boost && tiers.some(function (x) { return Number(x.left) > 0; });
+    return open ? { day: jst(dayStart(camp.slot.special)).day } : null;
   };
 
   // 設定を待つ間（ver1.1・script に data-hold があるページだけ）
@@ -221,7 +221,7 @@
     update();
   };
 
-  /** 持っている人だけ（と、先着の残りを出しているページ）: 使ったか・期限が切れたかをサーバーに聞いて、覚えている物を直す */
+  /** 持っている人だけ（と、確変中の札を出しているページ）: 使ったか・期限が切れたかをサーバーに聞いて、覚えている物を直す */
   var refresh = function () {
     if (!(get() || tiers) || !isOn()) return Promise.resolve(get());
     return read().then(function (j) {
@@ -287,6 +287,7 @@
 
 /*
 Version History
+- ver1.4 (2026-12-26): 抽選に（「先に回した順」をやめて「（1等）」・kakuhen() は、確率アップ中で 1等〜3等が残っている間だけ {day}）
 - ver1.3 (2026-12-25): 等の横に「先に回した順」・段より大きいときの「お年玉値引きではなく、」（slotnot）・出す条件の「A|B」（1/29 からもフルにコードの道を残す）
 - ver1.2 (2026-12-25): 覚える物に額・等・使える商品。「引きが入ります」は、決済で本当に入る商品だけ（段の方が大きい・同額・別の商品だけのクーポンでは出さない）・開いている間に始まる物も出す・1/1 の先着の残り kakuhen()
 - ver1.1 (2026-12-24): 販売ページとトップの表示の出し入れ（data-mc-show・data-mc・(i)）・段の期間 bulkOpen・額の表・遅れて届いたときに画面をずらさない（data-hold）・GA4 の promo_link_click

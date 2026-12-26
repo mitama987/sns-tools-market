@@ -27,7 +27,7 @@
 
 <link rel="stylesheet" href="assets/css/style.css">
 <!-- クーポン: 設定を読む・表示の出し入れ・購入ボタンに slot= を付ける。head で読むのは、描く前に決めて画面をずらさないため（data-hold） -->
-<script src="../assets/js/coupon.js?v=20261225b" data-hold></script>
+<script src="../assets/js/coupon.js?v=20261226a" data-hold></script>
 
 <!-- Google tag (gtag.js)（2026-11-14〜・マーケット共通の測定 ID。トップで ?notrack=1 にした端末は送らない） -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZKGY7RFRGX"></script>
@@ -897,6 +897,7 @@
 
 <!--
 Version History
+- ver3.13 (2026-12-26): coupon.js を ?v=20261226a に（1等・2等を持つ人の行が「クーポンスロット（1等）の」に。「先に回した順の」をやめた）。HTML の変更なし
 - ver3.12 (2026-12-25): 1等・2等を持つ人の 1 行に「先に回した順」「お年玉値引きではなく、」・コードの道を、クーポンが入る間は段の期間のあとも出す
 - ver3.11 (2026-12-25): クーポンスロットの 1等・2等（フルだけ）を持つ人に、フルのボタンの下の 1 行とセットのボタンの下の 1 行。セットの「フル（いま …）に ＋…」と最後の CTA の額・日付は、クーポンの方が大きい人にはその人の決済の額で出す（文はそのまま）。coupon.js を ?v=20261225a に
 - ver3.10 (2026-12-24): フルとセットの値引きの行に「お年玉値引き」の札（.mc-oto・段の期間だけ）
