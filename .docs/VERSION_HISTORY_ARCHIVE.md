@@ -1,5 +1,10 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-26 棚の Irodori のカードの絵をアイコンに（branch: `feature/irodori-card-icon`・ゆうさん OK）
+- `components-amazon.jsx` ver3.15・`index.html` ver3.17: カードの絵を画面のスクショ（`thumbs/irodori-shots.webp`）→ アイコン（`thumbs/irodori.webp`）に。絵を押すと先行登録の LP へ行く動き・札・値札・ボタンはそのまま
+- `thumbs/irodori-shots.webp` と `scripts/shoot_irodori.py` は残してある（トップからは読まない）
+- `tests/top/products.test.js`: Irodori に `shot` が無いことを見る
+
 ## 2026-12-25 プライバシーポリシーに公式LINE の 1 行（branch: `feature/privacy-line`・ゆうさん 12/24 OK）
 - `privacy/index.html` ver1.3: 公式LINE で記録する物（表示名・プロフィール画像・友だち追加の日時・メニューの操作）。受け口は 13_xtools-docs-auth の functions-line
 
