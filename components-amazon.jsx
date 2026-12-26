@@ -175,7 +175,6 @@ const PRODUCTS = [
     comingSoon: true,
     priceNote: '無料プランと、月額 1,000 円（税込）のプラン',
     priceText: '無料プランあり', tileLabel: '先行登録',
-    shot: 'thumbs/irodori-shots.webp',   // 棚のカードだけ、画面のスクショにする（一覧のマスはロゴ）
     badges: ['先行登録 受付中'],
     ctaHref: IRODORI_URL, cta: '先行登録する', ctaType: 'waitlist',
   },
@@ -481,7 +480,7 @@ function Thumb({ p, small }) {
       </div>
     );
   }
-  return <img src={B(!small && p.shot ? p.shot : `thumbs/${p.id}.webp`)} alt="" className={"w-full h-full object-cover block " + (p.comingSoon && !p.ctaHref ? 'grayscale opacity-60' : '')} loading="lazy" />;
+  return <img src={B(`thumbs/${p.id}.webp`)} alt="" className={"w-full h-full object-cover block " + (p.comingSoon && !p.ctaHref ? 'grayscale opacity-60' : '')} loading="lazy" />;
 }
 
 // 値札: 札（無料から／買い切り／月額）と価格だけ。補足は (i) へ
@@ -546,7 +545,7 @@ function ShelfCard({ p }) {
   ].filter(Boolean);
   return (
     <article id={'p-' + p.id} className="relative bg-white rounded-sm p-3 sm:p-4 hover:shadow-md transition-shadow flex flex-col h-full scroll-mt-24">
-      <a href={p.href || (p.shot && p.ctaHref) || undefined} {...ext(p)} data-pid={p.id} data-cta="card_image" className={"relative block mb-3 " + (p.comingSoon && !p.shot ? 'pointer-events-none' : '')} aria-label={p.name}>
+      <a href={p.href || (p.comingSoon && p.ctaHref) || undefined} {...ext(p)} data-pid={p.id} data-cta="card_image" className={"relative block mb-3 " + (p.comingSoon && !p.ctaHref ? 'pointer-events-none' : '')} aria-label={p.name}>
         <div className="rounded-sm overflow-hidden aspect-[4/3] bg-[#FAF7F2]"><Thumb p={p} /></div>
         {badges.length > 0 && (
           <span className="absolute top-2 left-2 flex flex-col items-start gap-1">
@@ -957,6 +956,7 @@ else start(false);
 
 /*
 Version History
+- ver3.15 (2026-12-26): 棚の Irodori のカードの絵を、画面のスクショからアイコンに（ゆうさん）。絵を押すと先行登録へ行く動きはそのまま
 - ver3.14 (2026-12-24): 段の値引きの 1 行に「お年玉値引き」とポチ袋・下の帯の「クーポンスロット」に「お年玉」の札（どちらも段の期間だけ。別の名前で値引きをするときは「お年玉」で検索して外す）
 - ver3.13 (2026-12-24): 下の帯に「クーポンスロット」・そのすぐ下に段の値引きの 1 行（どちらも assets/market-campaign.json の期間だけ・ふだんは出ない）。「/#products」などへ直に来たとき、その場所まで動く（描くのが後なので、一番上に残っていた）
 - ver3.12 (2026-12-23): 7 つ足して 16 個に（Spike・Affilia・X運用かんたん診断・Irodori（Instagram の準備中の枠と入れ替え）・メルカリ再出品・シフト表作成・AIショート動画スキル）。棚「メルカリ・シフト表・動画」を新設・一覧のマスは 8 個 × 2 段・kind に gift（無料で使える物）・期限つきの札と行（until）・件数を 販売中／無料／準備中 に分けた・「SNS 運用ツール 9 種」の言い方と FAQ を直した（ゆうさん）。Irodori は準備中のまま、画面のスクショと「先行登録する」を付けた（ゆうさん「中身のスクショとかもありつつ、Waiting list いれておいて」）
