@@ -3,8 +3,8 @@
 使い方:
     git archive main | tar -x -C <main を出したフォルダ>
     uv run --no-project --with playwright --with pillow python tests/coupon/same_check.py --base <main を出したフォルダ> --out <フォルダ>
-    … --width 390       1 つの幅だけ（同時に走らせると速い）
-トップ・/xtp3/・/spike/ × off・期間の外・設定が読めない を、360・390・1280 でページ全体を撮って比べる。
+    … --width 390 --page xtp3   1 つの幅・1 つのページだけ（同時に走らせると速い）
+トップ・/xtp3/・/spike/ × off・期間の外・始まる前（on だが、あした始まる）・設定が読めない を、360・390・1280 でページ全体を撮って比べる。
 両方を同じサーバー・同じ時刻・動きなしで撮る。外は書体と React・Babel・Tailwind だけ読む（計測と動画は止める）。
 """
 from __future__ import annotations
@@ -17,6 +17,7 @@ import json
 import sys
 import threading
 import urllib.request
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from PIL import Image, ImageChops
@@ -29,6 +30,9 @@ FLAGS = ["--disable-gpu", "--disable-gpu-rasterization", "--disable-checker-imag
          "--disable-threaded-animation", "--disable-threaded-scrolling", "--run-all-compositor-stages-before-draw", "--disable-skia-runtime-opts", "--num-raster-threads=1"]
 OPEN = ("https://unpkg.com/", "https://cdn.tailwindcss.com/", "https://fonts.googleapis.com/", "https://fonts.gstatic.com/")
 SW = json.loads((ROOT / "assets/market-campaign.json").read_text(encoding="utf-8"))
+TOMORROW = (datetime.now(timezone(timedelta(hours=9))) + timedelta(days=1)).strftime("%Y-%m-%dT00:00:00+09:00")
+CLOSED = {"ok": True, "closed": True, "start": TOMORROW, "end": None, "daily": 1, "left": 1, "stock": {}, "best": None, "gone": None, "nextAt": 0,
+          "amountOff": 2000, "minAmount": 10000, "videoSec": 30, "tiers": [], "boost": False}
 _seen: dict[str, tuple[int, bytes, dict]] = {}
 
 
@@ -37,8 +41,12 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+class Server(http.server.ThreadingHTTPServer):
+    request_queue_size = 256   # 既定の 5 だと、同時に走らせたときに絵を読み落とす
+
+
 def serve(folder: Path) -> str:
-    s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(folder)))
+    s = Server(("127.0.0.1", 0), functools.partial(Quiet, directory=str(folder)))
     threading.Thread(target=s.serve_forever, daemon=True).start()
     return f"http://127.0.0.1:{s.server_address[1]}"
 
@@ -46,6 +54,9 @@ def serve(folder: Path) -> str:
 def gate(url: str):
     def f(route):
         u = route.request.url
+        if u.startswith(url + "/api/slot"):   # 始まっていない間の API の返り（main の画面も新しい画面も同じ物を受け取る）
+            route.fulfill(json=CLOSED)
+            return
         if u.startswith((url, "data:", "blob:")):
             route.fallback()
             return
@@ -62,6 +73,15 @@ def gate(url: str):
 
 
 def shot(browser, url: str, where: str, w: int, sw=None) -> Image.Image:
+    """読めなかった絵があれば撮り直す（3 回まで）。それでもだめなら止める＝比べない"""
+    for _ in range(3):
+        im, broken = take(browser, url, where, w, sw)
+        if not broken:
+            return im
+    raise SystemExit(f"絵が読めない: {where} {broken[:3]}")
+
+
+def take(browser, url: str, where: str, w: int, sw=None):
     page = browser.new_page(viewport={"width": w, "height": 900}, locale="ja-JP", timezone_id="Asia/Tokyo", reduced_motion="reduce")
     page.route("**/*", gate(url))
     if sw:
@@ -79,9 +99,10 @@ def shot(browser, url: str, where: str, w: int, sw=None) -> Image.Image:
     }""")
     page.wait_for_load_state("networkidle")
     page.wait_for_timeout(500)
+    broken = page.evaluate("[...document.images].filter((i) => i.currentSrc.startsWith(location.origin) && !i.naturalWidth).map((i) => i.currentSrc)")
     im = Image.open(io.BytesIO(page.screenshot(full_page=True))).convert("RGB")
     page.close()
-    return im
+    return im, broken
 
 
 def main() -> int:
@@ -89,6 +110,7 @@ def main() -> int:
     ap.add_argument("--base", required=True, help="main を出したフォルダ")
     ap.add_argument("--out", required=True)
     ap.add_argument("--width", type=int, choices=[360, 390, 1280])
+    ap.add_argument("--page", choices=list(PAGES))
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -98,16 +120,20 @@ def main() -> int:
     past["on"] = True
     for k in ("bulk", "slot"):
         past[k].update(on=True, start="2026-01-01T00:00:00+09:00", end="2026-01-02T00:00:00+09:00")
+    pre = json.loads(json.dumps(past))
+    for k in ("bulk", "slot"):
+        pre[k].update(start=TOMORROW, end="2099-01-01T00:00:00+09:00")
     off = dict(SW, on=False)
     states = {
         "off": lambda r: r.fulfill(json=off),
         "期間の外": lambda r: r.fulfill(json=past),
+        "始まる前": lambda r: r.fulfill(json=pre),
         "設定が読めない": lambda r: r.fulfill(status=404, body=""),
     }
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True, channel="chrome", args=FLAGS)
         for w in [a.width] if a.width else [360, 390, 1280]:
-            for name, where in PAGES.items():
+            for name, where in ([(a.page, PAGES[a.page])] if a.page else PAGES.items()):
                 base = shot(browser, old, where, w)
                 again = shot(browser, old, where, w)
                 need_same = ImageChops.difference(base, again).getbbox() if base.size == again.size else "大きさが違う"
@@ -131,4 +157,7 @@ if __name__ == "__main__":
     raise SystemExit(main())
 
 # Version History
+# - ver1.3 (2026-12-27): 手元のサーバーが混むと絵を読み落として NG になっていた → 受け付けを 256 に・読めない絵があれば撮り直す
+# - ver1.2 (2026-12-26): /slot/ を外す（作り直したので main と違う）・API の返りを抽選の形に
+# - ver1.1 (2026-12-25): /slot/（お休み中）と「始まる前」を足す
 # - ver1.0 (2026-12-24): 新規

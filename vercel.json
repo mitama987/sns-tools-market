@@ -11,6 +11,8 @@
     }
   },
   "redirects": [
-    { "source": "/slot/config/:path*", "destination": "/", "permanent": false }
+    { "source": "/slot/config/:path*", "destination": "/", "permanent": false },
+    { "source": "/xtp3/slot{/}?", "destination": "/slot/", "permanent": false },
+    { "source": "/xtp3/slot/index.html", "destination": "/slot/", "permanent": false }
   ]
 }

@@ -16,11 +16,19 @@
    作るのに失敗したら回数と在庫を戻して try_again（REFUND_LUA）。
    期間・回数・在庫・確率・クーポン ID は slot/config/<キャンペーン>.json が正本（ページには配らない・vercel.json で塞ぐ）
 
-   スロット B（キャンペーン market・設定に switch がある物）は makeSureService: 抽選なし・全員が同じ額・動画を見てから 1 日 1 回・
-   持っている間は回せない。入切と期間は設定ではなく assets/market-campaign.json（スイッチ）。上の鍵のうち stock・total・orphans は使わず、足すのは
-     slot:<キャンペーン>:start:<player>                動画を見始めた時刻 ms（1 時間で消える・発行できたら消す）
+   スロット B（キャンペーン market・設定に switch がある物）は makeSureService: 動画を見てから 1 日 1 回・はずれなし。
+   設定に lottery があり、スイッチの lottery が true で、日本時間の今日が from〜to の間は、1等〜3等の抽選（当たらなければ、ふだんの ¥2,000）。
+   ほかの日は全員が同じ額（乱数も引かない）。確率は、boostDay とスイッチの special と今日が同じ日だけ boost（確変）、ほかは prob。
+   確率は、購入の有無・回した回数・回線では変えない。どの確率と在庫かは、spin が届いた時刻の日付で決める。
+   持っている札（期限内・未使用）の方が大きいか同じ等なら kept（回数だけ数える）。ほかは新しいコード（前のコードは無効にしない・覚えるのは新しい 1 枚）。
+   入切と期間は設定ではなく assets/market-campaign.json（スイッチ）。上の鍵のうち stock・total・orphans は使わず、足すのは
+     slot:<キャンペーン>:start:<player>                動画を見始めた時刻 ms（1 時間で消える・発行できたら／kept なら消す）
      slot:<キャンペーン>:days                          HASH 日本の日付 → 発行できた数（消えない・あとで数える用）
-     best の used                                      使ったと分かったコードの Stripe の ID（promo と同じなら「持っていない」） */
+     slot:<キャンペーン>:lot:<抽選の from>             HASH 等 → 期間の合計の残り（消えない・無ければ設定から入れる）
+     slot:<キャンペーン>:undo:<player>                 発行に失敗したら戻す印（20 秒で消える・戻しは印を消せた 1 回だけ）
+     slot:<キャンペーン>:selftest                      発行の試し（selftest）を 60 秒に 1 回にする印
+     best の used                                      使ったと分かったコードの Stripe の ID（promo と同じなら「持っていない」）
+     best の off / tier / only                         額・等（0＝ふだん）・使える商品（空＝限定なし）。off が無い記録は、ふだんの額 */
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
@@ -36,7 +44,12 @@ const LOCK_MS = 20000;                // Stripe を待つ間のロック（関�
 const BEST_KEEP_MS = 7 * 86400000;    // best は終わりから 7 日残す
 const START_TTL = 3600;                // 動画を見始めた時刻の寿命（秒）
 const WATCH_SLACK_MS = 3000;          // 動画の秒 − 3 秒たっていれば回せる（通信と時計のずれの分）
+const SELFTEST_TTL = 60;               // selftest は 60 秒に 1 回
+const SELFTEST_CODE_SEC = 120;         // selftest のコードの期限（秒）。無効にできなくても、これで切れる
 const DAY_MS = 86400000;
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const SKU_RE = /^[a-z0-9_]{1,64}$/;
+const ODDS_RE = /^1\/([1-9]\d{0,4})$/;   // 確率の文字（"1/100"）
 const STRIPE_TIMEOUT_MS = 3000;
 // Stripe の API の版を固定する（2025-09-30.clover から promotion_codes の作成は promotion[type]/promotion[coupon]。
 // 12_stripe-webhook の stripe-node v23 と同じ書き方）。アカウントの既定の版が変わっても形が変わらないように
@@ -87,9 +100,11 @@ const SPIN_LUA = [
 
 // 当たりのコードを作れなかったときに戻す。KEYS[1]=その人の回数 KEYS[2]=IP の回数 KEYS[3]=在庫 HASH KEYS[4]=ロック
 // KEYS[5]=その人の通算の回数（戻さないと次の 1 回が guarantee にならない） / ARGV[1]=等
+// KEYS[6]=まだ戻していない印（スロット B だけ渡す）。印が無ければ何もしない＝2 回呼んでも戻しすぎない
 // 返す物: {今日の回数, 在庫 HASH}
 const REFUND_LUA = [
   "local function num(v) return tonumber(v or '0') or 0 end",
+  "if KEYS[6] and redis.call('DEL', KEYS[6]) == 0 then return {num(redis.call('GET', KEYS[1])), redis.call('HGETALL', KEYS[3])} end",
   "if num(redis.call('GET', KEYS[1])) > 0 then redis.call('DECR', KEYS[1]) end",
   "if num(redis.call('GET', KEYS[2])) > 0 then redis.call('DECR', KEYS[2]) end",
   "if num(redis.call('GET', KEYS[5])) > 0 then redis.call('DECR', KEYS[5]) end",
@@ -99,36 +114,56 @@ const REFUND_LUA = [
   "return {num(redis.call('GET', KEYS[1])), redis.call('HGETALL', KEYS[3])}",
 ].join('\n');
 
-// スロット B の 1 回（抽選なし）。持っている・今日の回数・IP の回数・動画の時間を見て、通れば数えてロックを立てる。戻すのは REFUND_LUA
+// スロット B の 1 回。今日の回数・IP の回数・動画の時間を見て、通れば数え、引いた等の在庫（無ければ下の等）と持っている札を比べて決める。
+// 戻すのは REFUND_LUA
 // KEYS[1]=その人の回数 KEYS[2]=IP の回数 KEYS[3]=その人の best HASH KEYS[4]=その人のロック KEYS[5]=動画を見始めた時刻
-// ARGV[1]=1 日の回数 ARGV[2]=IP の 1 日の回数 ARGV[3]=回数の寿命（秒） ARGV[4]=ロックの寿命（ms） ARGV[5]=今の時刻（ms）
-// ARGV[6]=見始めてから回せるまで（ms）
-// 返す物: {'busy'} / {'holding', best HASH} / {'limit'} / {'ip_limit'} / {'too_early', あと何 ms（見始めていなければ -1）} / {'win', 今日の回数}
-// win 以外では何も数えない
-const SURE_LUA = [
+// KEYS[6]=抽選の残り HASH KEYS[7]=まだ戻していない印
+// ARGV[1]=1 日の回数 ARGV[2]=IP の 1 日の回数 ARGV[3]=回数の寿命（秒） ARGV[4]=ロックと印の寿命（ms） ARGV[5]=今の時刻（ms）
+// ARGV[6]=見始めてから回せるまで（ms） ARGV[7]=ふだんの額 ARGV[8]=引いた等（0=ふだん）
+// ARGV[9..]=抽選の日だけ「等, 初めの数, 額」の組（1等から順に）。無ければ全員ふだん（等 0）
+// 返す物: {'busy'} / {'limit'} / {'ip_limit'} / {'too_early', あと何 ms（見始めていなければ -1）}（ここまでは何も書かない）/
+//         {'kept', 今日の回数, 等, 残り HASH, best HASH} / {'win', 今日の回数, 等, 残り HASH（1 減らした後）}。等は、下の等へ落とした後
+const DRAW_LUA = [
   "local function num(v) return tonumber(v or '0') or 0 end",
   'local now = tonumber(ARGV[5])',
   "if redis.call('EXISTS', KEYS[4]) == 1 then return {'busy'} end",
-  "local promo = redis.call('HGET', KEYS[3], 'promo')",
-  "if promo and num(redis.call('HGET', KEYS[3], 'expiresAt')) > now and redis.call('HGET', KEYS[3], 'used') ~= promo then",
-  "  return {'holding', redis.call('HGETALL', KEYS[3])}",
-  'end',
   "if num(redis.call('GET', KEYS[1])) >= tonumber(ARGV[1]) then return {'limit'} end",
   "if num(redis.call('GET', KEYS[2])) >= tonumber(ARGV[2]) then return {'ip_limit'} end",
   "local started = num(redis.call('GET', KEYS[5]))",
   "if started == 0 then return {'too_early', -1} end",
   'local wait = started + tonumber(ARGV[6]) - now',
   "if wait > 0 then return {'too_early', wait} end",
+  'local tier = 0',
+  'local off = tonumber(ARGV[7])',
+  'local drawn = tonumber(ARGV[8])',
+  'for i = 9, #ARGV - 2, 3 do',
+  "  redis.call('HSETNX', KEYS[6], ARGV[i], ARGV[i + 1])",
+  "  if drawn > 0 and tier == 0 and tonumber(ARGV[i]) >= drawn and num(redis.call('HGET', KEYS[6], ARGV[i])) > 0 then",
+  '    tier = tonumber(ARGV[i])',
+  '    off = tonumber(ARGV[i + 2])',
+  '  end',
+  'end',
   "local used = redis.call('INCR', KEYS[1])",
   "redis.call('EXPIRE', KEYS[1], tonumber(ARGV[3]))",
   "redis.call('INCR', KEYS[2])",
   "redis.call('EXPIRE', KEYS[2], tonumber(ARGV[3]))",
+  "local promo = redis.call('HGET', KEYS[3], 'promo')",
+  "if promo and num(redis.call('HGET', KEYS[3], 'expiresAt')) > now and redis.call('HGET', KEYS[3], 'used') ~= promo then",
+  "  local held = num(redis.call('HGET', KEYS[3], 'off') or ARGV[7])",
+  '  if held > off or (tier > 0 and held == off) then',
+  "    redis.call('DEL', KEYS[5])",
+  "    return {'kept', used, tier, redis.call('HGETALL', KEYS[6]), redis.call('HGETALL', KEYS[3])}",
+  '  end',
+  'end',
+  "if tier > 0 then redis.call('HINCRBY', KEYS[6], tostring(tier), -1) end",
   "redis.call('SET', KEYS[4], '1', 'PX', tonumber(ARGV[4]))",
-  "return {'win', used}",
+  "redis.call('SET', KEYS[7], '1', 'PX', tonumber(ARGV[4]))",
+  "return {'win', used, tier, redis.call('HGETALL', KEYS[6])}",
 ].join('\n');
 
 const STATUS = {
-  bad_player: 400, bad_request: 400, closed: 403, limit: 409, holding: 409, too_early: 409, ip_limit: 429, try_again: 503, server_error: 500,
+  bad_player: 400, bad_request: 400, closed: 403, limit: 409, too_early: 409, ip_limit: 429, too_soon: 429,
+  try_again: 503, server_error: 500,
 };
 
 function fail(code, extra) { return { status: STATUS[code] || 400, body: Object.assign({ ok: false, error: code }, extra) }; }
@@ -144,8 +179,45 @@ function jstMidnight(ms, days) { return Date.parse(jstDate(ms + days * DAY_MS) +
 /** コードの期限: 回した日（日本時間）の codeDays 日後の 23:59:59（ms） */
 function codeExpiryMs(cfg, ms) { return jstMidnight(ms, cfg.codeDays + 1) - 1000; }
 
+/** 'YYYY-MM-DD' で、本当にある日か */
+function isDay(v) {
+  if (typeof v !== 'string' || !DAY_RE.test(v)) return false;
+  const ms = Date.parse(v + 'T00:00:00Z');
+  return !isNaN(ms) && new Date(ms).toISOString().slice(0, 10) === v;
+}
+
+/** 確率の文字（"1/100"）→ 1 万分の 1 刻み。切り上げ＝表示より不利にしない（1/30 → 334）。形が違う・刻みより細かい → 0 */
+function oddsToBp(text) {
+  const m = typeof text === 'string' ? ODDS_RE.exec(text) : null;
+  const n = m ? Number(m[1]) : 0;
+  return n && n <= ROLL_MAX ? Math.ceil(ROLL_MAX / n) : 0;
+}
+
+/** 設定の lottery（抽選・スロット B だけ）→ {from, to, boostDay, redeemByMs, prizes}。おかしければ null（設定ごと読めない扱い＝閉じる側）。
+ *  確変の日は期間の中・等は 1 からの連番・数は正の整数・確率は "1/n"（確変はふだんより高い・合計は 1 まで）・
+ *  額は大きい順で、ふだんの額より大きい・最低金額より小さい（¥0 にしない）・
+ *  クーポンの期限（redeemBy）は、最後の日に配るコードの期限より後（先に来ると Stripe がコードを作らせない） */
+function normalizeLottery(raw, usual, codeDays) {
+  const isPosInt = (v) => typeof v === 'number' && Number.isInteger(v) && v > 0;
+  if (typeof raw !== 'object' || Array.isArray(raw) || !Array.isArray(raw.prizes) || !raw.prizes.length) return null;
+  if (![raw.from, raw.to, raw.boostDay].every(isDay) || raw.from > raw.boostDay || raw.boostDay > raw.to) return null;
+  const redeemByMs = typeof raw.redeemBy === 'string' ? Date.parse(raw.redeemBy) : NaN;
+  if (!(redeemByMs > codeExpiryMs({ codeDays }, Date.parse(raw.to + 'T00:00:00+09:00')))) return null;
+  const list = raw.prizes;
+  const ok = list.every((p, i) => p && typeof p === 'object' && p.tier === i + 1 && isPosInt(p.stock) && isPosInt(p.amountOff) && isPosInt(p.minAmount)
+    && oddsToBp(p.prob) > 0 && oddsToBp(p.boost) > oddsToBp(p.prob)
+    && p.amountOff > usual.amountOff && p.amountOff < p.minAmount && (i === 0 || p.amountOff < list[i - 1].amountOff)
+    && typeof p.coupon === 'string' && p.coupon && (p.only == null || (typeof p.only === 'string' && SKU_RE.test(p.only))));
+  if (!ok || new Set(list.map((p) => p.coupon).concat(usual.coupon)).size !== list.length + 1) return null;
+  if (list.reduce((s, p) => s + oddsToBp(p.boost), 0) > ROLL_MAX) return null;
+  return { from: raw.from, to: raw.to, boostDay: raw.boostDay, redeemByMs, prizes: list.map((p) => ({
+    tier: p.tier, prob: p.prob, bp: oddsToBp(p.prob), boost: p.boost, boostBp: oddsToBp(p.boost),
+    stock: p.stock, amountOff: p.amountOff, minAmount: p.minAmount, only: p.only || null, coupon: p.coupon, name: String(p.name || ''),
+  })) };
+}
+
 /** 設定の JSON → 使う形。おかしければ null。確率は 1 万分の 1 刻み（bp）に。
- *  switch がある設定（スロット B）は期間を持たず、賞は「100%・在庫なし」の 1 つだけ（全員が同じ額でなければ値引きと言えないため） */
+ *  switch がある設定（スロット B）は期間を持たず、賞は「100%・在庫なし」の 1 つだけ（はずれなし＝当たらなかった全員に渡す額）。1等〜3等は lottery */
 function normalizeConfig(raw) {
   if (!raw || typeof raw !== 'object') return null;
   if (typeof raw.campaign !== 'string' || !CAMPAIGN_RE.test(raw.campaign)) return null;
@@ -185,6 +257,11 @@ function normalizeConfig(raw) {
     if (typeof g !== 'object' || Array.isArray(g) || !isPosInt(g.spin) || !isPosInt(g.rank) || g.rank > prizes.length) return null;
     guarantee = { spin: g.spin, rank: g.rank };
   }
+  let lottery = null;
+  if (raw.lottery != null) {
+    lottery = sure ? normalizeLottery(raw.lottery, prizes[0], raw.codeDays) : null;
+    if (!lottery) return null;
+  }
   return {
     raw,
     campaign: raw.campaign,
@@ -207,11 +284,13 @@ function normalizeConfig(raw) {
     codeDays: sure ? raw.codeDays : 0,
     minAmount: sure ? raw.minAmount : 0,
     videoSec: sure ? raw.videoSec : 0,
+    lottery,
   };
 }
 
-/** スイッチ（assets/market-campaign.json）の中身と見出し（slot）→ {on, start, end, startMs, endMs}。
- *  形が違えば null。一番上の on と見出しの on の両方が true のときだけ on。日時がおかしければ off（閉じる側に倒す）。end は null なら期限なし */
+/** スイッチ（assets/market-campaign.json）の中身と見出し（slot）→ {on, start, end, startMs, endMs, special, lottery}。
+ *  形が違えば null。一番上の on と見出しの on の両方が true のときだけ on。日時がおかしければ off（閉じる側に倒す）。end は null なら期限なし。
+ *  special は確変の日（YYYY-MM-DD・形が違えば null＝確変なし）。lottery は true のときだけ抽選（ほかは全員ふだんの額）。どちらもスロットは止めない */
 function normalizeSwitch(raw, key) {
   const part = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw[key] : null;
   if (!part || typeof part !== 'object' || Array.isArray(part)) return null;
@@ -224,6 +303,8 @@ function normalizeSwitch(raw, key) {
     end: typeof part.end === 'string' ? part.end : null,
     startMs,
     endMs,
+    special: isDay(part.special) ? part.special : null,
+    lottery: part.lottery === true,
   };
 }
 
@@ -273,12 +354,14 @@ function randomChars(n) {
 /** NENMATSU-<等>-<6 文字> */
 function makeCode(prefix, rank) { return prefix + '-' + rank + '-' + randomChars(6); }
 
-/** スロット B の 1 枚分（Stripe に渡す物）: SLOT-<8 文字>・3 日後 23:59:59・¥10,000 以上。API と stripe-setup.js の --e2e-code が同じ物を使う */
-function sureCode(cfg, t, metadata) {
-  const prize = cfg.prizes[0];
+/** スロット B の 1 枚分（Stripe に渡す物）: SLOT-<8 文字>・3 日後 23:59:59・最低金額は賞の物（ふだんは ¥10,000）。
+ *  prize は lottery の賞（省くと、ふだんの賞）。API と stripe-setup.js の --e2e-code が同じ物を使う */
+function sureCode(cfg, t, metadata, prize) {
+  const p = prize || cfg.prizes[0];
   return {
-    coupon: prize.coupon, code: cfg.codePrefix + '-' + randomChars(cfg.codeLength), expiresAt: codeExpiryMs(cfg, t) / 1000,
-    minAmount: cfg.minAmount, metadata: Object.assign({ campaign: cfg.campaign, rank: prize.rank }, metadata),
+    coupon: p.coupon, code: cfg.codePrefix + '-' + randomChars(cfg.codeLength), expiresAt: codeExpiryMs(cfg, t) / 1000,
+    minAmount: p.minAmount || cfg.minAmount,
+    metadata: Object.assign({ campaign: cfg.campaign, rank: 1 }, p.tier ? { tier: p.tier } : null, metadata),
   };
 }
 
@@ -290,8 +373,8 @@ function clientIp(headers) {
   return IP_RE.test(ip) ? ip : 'unknown';
 }
 
-/** epoch は在庫の鍵の版（1 は今の名前のまま・2 以上は stock:<epoch>） */
-function keys(campaign, day, player, ip, epoch) {
+/** epoch は在庫の鍵の版（1 は今の名前のまま・2 以上は stock:<epoch>）。from は抽選の始まりの日（スロット B だけ） */
+function keys(campaign, day, player, ip, epoch, from) {
   const b = 'slot:' + campaign + ':';
   return {
     spins: b + 'spins:' + day + ':' + player,
@@ -303,6 +386,9 @@ function keys(campaign, day, player, ip, epoch) {
     orphans: b + 'orphans',
     start: b + 'start:' + player,
     days: b + 'days',
+    lot: b + 'lot:' + (from || '-'),
+    undo: b + 'undo:' + player,
+    selftest: b + 'selftest',
   };
 }
 
@@ -324,16 +410,17 @@ function shapeStock(cfg, flat) {
   return out;
 }
 
-/** best HASH → ページに出す形 {rank, code, expiresAt}（promo は出さない） */
+/** best HASH → ページに出す形 {rank, code, expiresAt}（promo は出さない）。スロット B の記録（off がある）だけ {amountOff, tier, only} も */
 function shapeBest(flat) {
   const b = flatToObject(flat);
   const rank = Number(b.rank) || 0;
   if (!rank || !b.code) return null;
-  return { rank, code: b.code, expiresAt: Number(b.expiresAt) || 0 };
+  const out = { rank, code: b.code, expiresAt: Number(b.expiresAt) || 0 };
+  return b.off ? Object.assign(out, { amountOff: Number(b.off), tier: Number(b.tier) || 0, only: b.only || null }) : out;
 }
 
-/** コードを Stripe で作る → best に保存してロックを外す（more は一緒に送る命令）。作れない・保存できないときは戻して {error} */
-async function issueCode({ redis, stripe }, { k, rank, t, keepTtl, create, more, refund }) {
+/** コードを Stripe で作る → best に保存してロックを外す（extra は best に足す項目・more は一緒に送る命令）。作れない・保存できないときは戻して {error} */
+async function issueCode({ redis, stripe }, { k, rank, t, keepTtl, create, extra, more, refund }) {
   let pc;
   try {
     pc = await stripe.createPromotionCode(create);
@@ -342,10 +429,10 @@ async function issueCode({ redis, stripe }, { k, rank, t, keepTtl, create, more,
     await refund();
     return { error: 'try_again' };
   }
-  const best = { rank, code: pc.code || create.code, expiresAt: create.expiresAt * 1000 };
+  const flat = ['rank', String(rank), 'code', pc.code || create.code, 'promo', pc.id, 'expiresAt', String(create.expiresAt * 1000), 'at', String(t)].concat(extra || []);
   try {
     await redis.pipeline([
-      ['HSET', k.best, 'rank', String(rank), 'code', best.code, 'promo', pc.id, 'expiresAt', String(best.expiresAt), 'at', String(t)],
+      ['HSET', k.best].concat(flat),
       ['EXPIRE', k.best, String(keepTtl)],
       ['DEL', k.lock],
     ].concat(more || []));
@@ -355,11 +442,11 @@ async function issueCode({ redis, stripe }, { k, rank, t, keepTtl, create, more,
     try { await refund(); } catch (e3) { return { error: 'server_error' }; }
     return { error: 'try_again' };
   }
-  return { best };
+  return { best: shapeBest(flat) };
 }
 
 /**
- * 設定に switch があればスロット B（makeSureService）、無ければ抽選（年末）
+ * 設定に switch があればスロット B（makeSureService）、無ければ年末
  * @param {{config:object, redis:{eval:Function, pipeline:Function}, stripe:{createPromotionCode:Function, deactivatePromotionCode:Function},
  *          now?:()=>number, roll?:()=>number, switch?:object|null}} deps
  */
@@ -443,26 +530,50 @@ function makeService(deps) {
   return { state, spin, config: cfg };
 }
 
-/** スロット B: 動画を見て（start）→ 回す（spin）と、全員が同じ額のコードを 1 つ。返りの形は年末の物＋ページが使う項目 */
+/** スロット B: 動画を見て（start）→ 回す（spin）。抽選の期間は 1等〜3等を引く（当たらなければ、ふだんの額）・ほかの日は全員ふだんの額。
+ *  返りの形は年末の物＋ページが使う項目 */
 function makeSureService(deps) {
   const cfg = deps.config;
   const redis = deps.redis;
   const stripe = deps.stripe;
   const now = deps.now || Date.now;
+  const roll = deps.roll || (() => crypto.randomInt(ROLL_MAX));
   const sw = deps.switch || { on: false, start: null, end: null };
   const isClosed = (t) => !sw.on || t < sw.startMs || t > sw.endMs;
-  const prize = cfg.prizes[0];
+  const usual = cfg.prizes[0];
+  const lottery = cfg.lottery;
   const waitAll = cfg.videoSec * 1000 - WATCH_SLACK_MS;
-  const keysOf = (t, player, ip) => keys(cfg.campaign, jstDate(t), player.toLowerCase(), ip || 'unknown', 1);
-  const facts = (t) => ({ nextAt: jstMidnight(t, 1), amountOff: prize.amountOff, minAmount: cfg.minAmount });
+  const keysOf = (t, player, ip) => keys(cfg.campaign, jstDate(t), player.toLowerCase(), ip || 'unknown', 1, lottery && lottery.from);
+  const facts = (t) => ({ nextAt: jstMidnight(t, 1), amountOff: usual.amountOff, minAmount: cfg.minAmount });
+
+  /** その時刻の抽選: {list, boost}。list は賞（確率つき）・抽選しない日は空。boost は、設定の boostDay とスイッチの special と今日（日本時間）が同じ日だけ */
+  const lotteryAt = (t) => {
+    const day = jstDate(t);
+    if (!lottery || !sw.lottery || day < lottery.from || day > lottery.to) return { list: [], boost: false };
+    const boost = day === lottery.boostDay && sw.special === day;
+    return { boost, list: lottery.prizes.map((p) => Object.assign({}, p, { odds: boost ? p.boost : p.prob, rank: p.tier, bp: boost ? p.boostBp : p.bp })) };
+  };
+  /** 残り（Redis に無ければ初めの数）と確率 → ページに出す形。prob は今日の確率・usual はふだんの確率 */
+  const shapeTiers = (list, flat) => {
+    const have = flatToObject(flat);
+    return list.map((p) => {
+      const v = have[String(p.tier)];
+      return { tier: p.tier, amountOff: p.amountOff, total: p.stock, left: Math.max(0, v == null ? p.stock : Number(v) || 0), prob: p.odds, usual: p.prob };
+    });
+  };
+  /** 持っている札。額の無い古い記録は、ふだんの額 */
+  const heldBest = (flat) => {
+    const b = shapeBest(flat);
+    return b && Object.assign({ amountOff: usual.amountOff, tier: 0, only: null }, b);
+  };
 
   /** 期限内のコードを持っていれば、Stripe でまだ使えるかを見る。使った後なら印を付ける。読めなければ生きている扱い。
    *  返す物: {best, gone}（gone は前のコードがなぜ無いか。どちらも null なら、はじめから持っていない） */
   async function readHeld(k, bestFlat, t) {
-    const best = shapeBest(bestFlat);
+    const best = heldBest(bestFlat);
     if (!best) return { best: null, gone: null };
     const { promo, used } = flatToObject(bestFlat);
-    const gone = (reason) => ({ best: null, gone: { reason, expiresAt: best.expiresAt } });
+    const gone = (reason) => ({ best: null, gone: { reason, expiresAt: best.expiresAt, amountOff: best.amountOff } });
     if (used && used === promo) return gone('used');
     if (best.expiresAt <= t) return gone('expired');
     try {
@@ -480,25 +591,25 @@ function makeSureService(deps) {
     if (!isValidPlayer(player)) return fail('bad_player');
     const t = now();
     const k = keysOf(t, player);
-    const out = await redis.pipeline([['GET', k.spins], ['HGETALL', k.best]]);
+    const { list, boost } = lotteryAt(t);
+    const out = await redis.pipeline([['GET', k.spins], ['HGETALL', k.best]].concat(list.length ? [['HGETALL', k.lot]] : []));
     const held = await readHeld(k, out[1], t);
     return { status: 200, body: Object.assign({
       ok: true, closed: isClosed(t), start: sw.start, end: sw.end, daily: cfg.dailySpins,
       left: Math.max(0, cfg.dailySpins - (Number(out[0]) || 0)), stock: {}, best: held.best, gone: held.gone,
-    }, facts(t), { videoSec: cfg.videoSec }) };
+    }, facts(t), { videoSec: cfg.videoSec, tiers: shapeTiers(list, out[2]), boost }) };
   }
 
-  /** 動画を見始めた。回せない人には見る前に知らせる */
+  /** 動画を見始めた。回せない人には見る前に知らせる。持っている札を使ったかも、ここで確かめておく（spin の「持っている札」の比べのため） */
   async function start(b, ip) {
     if (!isValidPlayer(b.player)) return fail('bad_player');
     const t = now();
     if (isClosed(t)) return fail('closed');
     const k = keysOf(t, b.player, ip);
     const out = await redis.pipeline([['GET', k.spins], ['GET', k.ipspins], ['HGETALL', k.best]]);
-    const held = await readHeld(k, out[2], t);
-    if (held.best) return fail('holding', { best: held.best });
     if ((Number(out[0]) || 0) >= cfg.dailySpins) return fail('limit');
     if ((Number(out[1]) || 0) >= cfg.ipDailySpins) return fail('ip_limit');
+    await readHeld(k, out[2], t);
     await redis.pipeline([['SET', k.start, String(t), 'EX', String(START_TTL)]]);
     return { status: 200, body: { ok: true, videoSec: cfg.videoSec, waitMs: waitAll } };
   }
@@ -509,28 +620,63 @@ function makeSureService(deps) {
     if (isClosed(t)) return fail('closed');
     const player = b.player.toLowerCase();
     const k = keysOf(t, player, ip);
-    const res = await redis.eval(SURE_LUA, [k.spins, k.ipspins, k.best, k.lock, k.start],
-      [cfg.dailySpins, cfg.ipDailySpins, COUNT_TTL, LOCK_MS, t, waitAll].map(String));
+    const { list, boost } = lotteryAt(t);
+    const drawn = list.length ? rankFromRoll({ prizes: list }, roll()) : 0;
+    const res = await redis.eval(DRAW_LUA, [k.spins, k.ipspins, k.best, k.lock, k.start, k.lot, k.undo],
+      [cfg.dailySpins, cfg.ipDailySpins, COUNT_TTL, LOCK_MS, t, waitAll, usual.amountOff, drawn]
+        .concat(...list.map((p) => [p.tier, p.stock, p.amountOff])).map(String));
     if (!Array.isArray(res)) throw new Error('unexpected eval result');
     if (res[0] === 'busy') return fail('try_again');
-    if (res[0] === 'holding') return fail('holding', { best: shapeBest(res[1]) });
     if (res[0] === 'too_early') return fail('too_early', { waitMs: Number(res[1]) < 0 ? null : Number(res[1]) });
-    if (res[0] !== 'win') return fail(res[0]);
+    if (res[0] !== 'win' && res[0] !== 'kept') return fail(res[0]);
 
-    const create = sureCode(cfg, t, { player });
+    const tier = Number(res[2]) || 0;
+    const reply = (best, kept) => ({ status: 200, body: Object.assign({
+      ok: true, rank: usual.rank, left: Math.max(0, cfg.dailySpins - (Number(res[1]) || 0)), stock: {}, best, replaced: null, kept,
+    }, facts(t), { tier, tiers: shapeTiers(list, res[3]), boost }) });
+    if (res[0] === 'kept') return reply(heldBest(res[4]), true);
+
+    const prize = tier ? list[tier - 1] : usual;
+    const create = sureCode(cfg, t, { player }, prize);
+    const doRefund = () => redis.eval(REFUND_LUA, [k.spins, k.ipspins, k.lot, k.lock, k.total, k.undo], [String(tier)]);
     const issued = await issueCode(deps, {
-      k, rank: prize.rank, t, create,
+      k, rank: usual.rank, t, create,
+      extra: ['off', String(prize.amountOff), 'tier', String(tier), 'only', prize.only || ''],
       keepTtl: Math.ceil((create.expiresAt * 1000 + BEST_KEEP_MS - t) / 1000), // 期限のあと 7 日は「期限が切れました」を出せるように
       more: [['DEL', k.start], ['HINCRBY', k.days, jstDate(t), '1']],
-      refund: () => redis.eval(REFUND_LUA, [k.spins, k.ipspins, k.stock, k.lock, k.total], [String(prize.rank)]),
+      refund: () => doRefund().catch(doRefund), // 在庫を失わないように、落ちたらもう 1 回（印があるので 2 回は戻らない）
     });
-    if (issued.error) return fail(issued.error);
-    return { status: 200, body: Object.assign({
-      ok: true, rank: prize.rank, left: Math.max(0, cfg.dailySpins - (Number(res[1]) || 0)), stock: {}, best: issued.best, replaced: null, kept: false,
-    }, facts(t)) };
+    return issued.error ? fail(issued.error) : reply(issued.best, false);
   }
 
-  return { state, start, spin, config: cfg };
+  /** 本番の鍵で発行できるかの試し（だれでも呼べる入口なので 60 秒に 1 回だけ）。在庫も回数も変えない・スイッチが off でも動く。
+   *  SLOTTEST-<8 文字>（SLOT- の形でないので、決済の自動適用には乗らない）・120 秒のコードを作って、すぐ無効にする。コードも ID も返さない。
+   *  出切った等は試さない（もう発行しない・使い切った Stripe のクーポンでは作れないのが正しい）。failed は だめだった等（0＝ふだん） */
+  async function selftest() {
+    const t = now();
+    const list = lottery && jstDate(t) <= lottery.to ? lottery.prizes : [];
+    const k = keysOf(t, 'selftest');
+    const out = await redis.pipeline([['SET', k.selftest, String(t), 'NX', 'EX', String(SELFTEST_TTL)]].concat(list.length ? [['HGETALL', k.lot]] : []));
+    if (!out[0]) return fail('too_soon');
+    const tiers = shapeTiers(list, out[1]);
+    const failed = (await Promise.all([usual].concat(list.filter((p, i) => tiers[i].left > 0)).map(async (p) => {
+      const create = Object.assign(sureCode(cfg, t, { player: 'selftest' }, p), {
+        code: cfg.codePrefix + 'TEST-' + randomChars(cfg.codeLength), expiresAt: Math.floor(t / 1000) + SELFTEST_CODE_SEC,
+      });
+      try {
+        const pc = await stripe.createPromotionCode(create);
+        const usable = pc.active !== false; // できた時点で使えないコード＝クーポンが無効
+        await stripe.deactivatePromotionCode(pc.id);
+        return usable ? null : p.tier || 0;
+      } catch (e) {
+        console.error('[slot] selftest failed:', e && e.message);
+        return p.tier || 0;
+      }
+    }))).filter((x) => x !== null);
+    return failed.length ? fail('server_error', { failed }) : { status: 200, body: { ok: true } };
+  }
+
+  return { state, start, spin, selftest, config: cfg };
 }
 
 function parseBody(body) {
@@ -555,6 +701,7 @@ async function handle(svc, req) {
       if (!b) return fail('bad_request');
       if (b.action === 'spin') return await svc.spin(b, req.ip);
       if (b.action === 'start' && svc.start) return await svc.start(b, req.ip);
+      if (b.action === 'selftest' && svc.selftest) return await svc.selftest();
       return fail('bad_request');
     }
     return { status: 405, body: { ok: false, error: 'bad_request' } };
@@ -630,13 +777,20 @@ function redisEnv(env) {
 }
 
 module.exports = {
-  SPIN_LUA, SURE_LUA, REFUND_LUA, STRIPE_VERSION, CODE_CHARS, ROLL_MAX,
+  SPIN_LUA, DRAW_LUA, REFUND_LUA, STRIPE_VERSION, CODE_CHARS, ROLL_MAX,
   isValidPlayer, jstDate, codeExpiryMs, normalizeConfig, loadConfig, normalizeSwitch, loadSwitch, rankFromRoll, makeCode, sureCode, clientIp,
   makeService, parseBody, handle, formEncode, stripeRest, redisEnv,
 };
 
 /*
 Version History
+- ver1.4 (2026-12-26): スロット B を抽選に（計画 market-slot-lottery-plan.md の L1）: SURE_LUA → DRAW_LUA（引いた等の在庫が無ければ下の等・
+  持っている札の方が大きいか同じ等なら kept）・設定の lottery（確率の文字が正本・1 万分の 1 刻みに切り上げ）・スイッチの lottery・
+  返りに tiers の prob／usual と boost。消した物: 先に回した順（firstCome）・expect／changed・now・ipHeld・回線の印・holding。
+  REFUND_LUA の KEYS[6] は「まだ戻していない印」に（渡さない年末の動きは変えない）
+- ver1.3 (2026-12-25): スロット B: 持っていても毎日回せる（holding は、持っている額の方が大きいときだけ）・先着の日（firstCome と special）だけ
+  回した順に 1等 → 2等 → 3等・1 回線 1 枚・見せた額（expect）と違えば changed・返りに now／tiers／best と gone の額・selftest。
+  SURE_LUA の KEYS に先着の残りと回線の印、ARGV にふだんの額・expect・先着の組。REFUND_LUA に回線の印（年末の動きと返りの形は変えない）
 - ver1.2 (2026-12-24): スロット B（キャンペーン market）: makeSureService（start → spin・抽選なし・持っている間は holding・使ったかを Stripe で確かめる）・
   SURE_LUA・スイッチ（assets/market-campaign.json）・期限は 3 日後 23:59:59・最低金額つきのコード。コードを作って保存する所を issueCode に分けて
   年末と共用（年末の動きと返りの形は変えない）

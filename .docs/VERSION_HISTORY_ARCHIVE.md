@@ -1,5 +1,49 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-27 クーポンスロット（抽選・1/1 だけ確変・紹介動画 10 本）を main に（スイッチは off のまま・ゆうさん 12/26 OK）
+- 下の「main に入れていない」と書いた 6 つの節は、これで全部 main に入った。Irodori のアイコン（12/26）と合わせ、トップの部品は `?v=20261227a`
+
+## 2026-12-26 紹介動画を 10 本に・1 人ずつ順番に（branch: `feature/slot-daily-kakuhen`・main に入れていない）
+- `slot/index.html` ver2.2: `VIDEOS` の上から 1 日 1 本。見た物はブラウザが覚え、全部見るまで同じ物は出ない（覚えられない端末は日替わり）。30 秒より長い物は 30 秒で回せて、回すまで続きが流れる
+- `assets/video/slot-*.mp4`・`.jpg`: 9 本を足した（1280x720・計 27 MB。元のファイルと切った所は 10_ClaudeCompany `outputs/99_ops/2026-12-26_slot-videos/src.txt`）
+- `tests/slot/browser_check.py` ver2.2: 部品 `order`・`tail`・`.docs/slot-design.md` ver1.9
+
+## 2026-12-26 `/slot/` の見せる前のレビュー（Fable）の直し 8 つ（branch: `feature/slot-daily-kakuhen`・main に入れていない）
+- `slot/index.html` ver2.1: 3等・¥2,000 の券に使える額の 2 行／お年玉の行に製品名／見る前の「30秒の紹介動画のあと…」を消した／賞の一覧の説明は 2 行（430px 以下は絵の下に置く）／前の札の行に期限・¥2,000 の札も（1等か 2等が出たとき）／「1/1だけ」の決まりは API の `boost` の日だけ／抽選しない日の決まりと賞の一覧。`coupon.js` は変えていないので `?v=` はそのまま
+- `tests/slot/browser_check.py` ver2.1（行を分ける所まで見る）・`.docs/slot-design.md`
+
+## 2026-12-26 `/slot/` を前の年末スロットの画面で作り直し（branch: `feature/slot-daily-kakuhen`・main に入れていない）
+- 計画は 10_ClaudeCompany `.docs/market-slot-lottery-plan.md` の L2。一番上のスイッチは off のまま（off・期間の外・始まる前・設定が読めないとき、トップ・/xtp3/・/spike/ は main と 1 画素も変わらない）
+- `slot/index.html` ver2.0: `xtp3/slot/index.html` ver1.4 が土台（CSS・機械・リーチ・音・券は同じ）。30 秒の動画は機械の中・1/1 の確変中・¥2,000 のはんこ・賞の一覧に確率と 4 行目・持っている札のままの文・抽選しない日・お休み中
+- `assets/js/coupon.js` ver1.4（4 ページ `?v=20261226a`）: 「（先に回した順の 1等）」→「（1等）」・`kakuhen()` は確率アップ中で残りがあるときだけ
+- `components-amazon.jsx` ver3.17: 1/1 の下の帯「クーポンスロット（1/1 だけ 当たる確率アップ）」・640px 未満「スロット・1/1 は確率アップ」
+- `vercel.json`: `/xtp3/slot/` → `/slot/`（年末の URL から来た人のため）
+- テスト: `tests/slot/browser_check.py` ver2.0（作り直し・16 部品）・`tests/coupon/browser_check.py` ver1.2・`same_check.py` ver1.2
+
+## 2026-12-26 クーポンスロットを「先に回した順」から抽選に（API・設定・道具）（branch: `feature/slot-daily-kakuhen`・main に入れていない）
+- 計画は 10_ClaudeCompany `.docs/market-slot-lottery-plan.md` の L1。**画面（L2）はまだ**＝この枝の `/slot/` は、新しい API とは合わない。一番上のスイッチは off のまま・年末スロットは変えていない
+- `api/_lib/slot.js` ver1.4: 1/1〜1/31 に 1等 1/100・2等 1/30・3等 1/10（1/1 は 1/10・1/5・1/3）を `crypto.randomInt` で抽選・1 月の合計 3・5・30・無ければ下の等・当たらなくても ¥2,000・持っている札の方が大きいか同じ等なら `kept`・返りに `tiers`（残りと確率）と `boost`
+- 消した物: 先に回した順（`firstCome`）・`expect`／`changed`・`now`・`ipHeld`・1 回線 1 枚の印・`holding`
+- `slot/config/market.json`: `firstCome` → `lottery`・1 回線 1 日 5 → 3 回。`assets/market-campaign.json`: `slot.lottery: true`
+- `scripts/slot/stripe-setup.js` ver1.3（3等の上限 30・期限 2/4 0:00）・`probe.js` ver1.1（確率と確変が日付どおりか）・`tests/slot/dev_server.js` ver1.6（スロット B でも `seq:`・`/__dev/left`）・`api/slot.js` ver1.3 は頭のコメントだけ
+- テスト: `slot.test.js` 107 件（年末 45 はそのまま）・`lua_check.py` 74 項目
+
+## 2026-12-25 クーポンスロットの画面を毎日回せる形に・1/1 だけ「確変中」（branch: `feature/slot-daily-kakuhen`・main に入れていない）
+- 計画の K3。スイッチは off のまま（off・期間の外・始まる前・設定が読めないときは、main と 1 画素も変わらない。/slot/ も比べた）
+- `slot/index.html` ver1.2: 今日の分を回す・今日は回した・先着の表・いま回すと・`changed`・等の札・決まり 6 行（1/1 は 10 行）・20 秒ごとの読み直し・開きっぱなしの人の読み直し・`expect`
+- `assets/js/coupon.js` ver1.2（4 ページ `?v=20261225a`）: 額・等・使える商品を覚える。「引きが入ります」は、決済で本当に入る商品だけ・開いている間に始まる物も出す・`kakuhen()`
+- `xtp3/index.html` ver3.11: フルとセットの下の 1 行（1等・2等を持つ人）・セットの文と最後の CTA の額を、その人の決済の額に。`components-amazon.jsx` ver3.15・`index.html` ver3.17: 先着が残る間だけ、下の帯が「確変中」。`spike/index.html` ver1.5 は `?v=` だけ
+- 見せる前のレビュー（Fable）の直し 9 か所: slot ver1.3・coupon.js ver1.3・components-amazon.jsx ver3.16・xtp3（4 ページ `?v=20261225b`）。文は計画 5 章の追記が正
+- `tests/slot/dev_server.js` ver1.5: `ny`（2027/1/1 にする）・`pre`（始まる前）・`/__dev/fc`・`/__dev/reset`
+- テスト: slot の画面 12 部品・coupon の画面 8 部品・画素の比べ（4 ページ × 3 幅）・node 100・Lua 69
+
+## 2026-12-25 クーポンスロットを毎日回せるように・1/1 だけ先着（API・Stripe の道具・見張り）（branch: `feature/slot-daily-kakuhen`・main に入れていない）
+- 計画は 10_ClaudeCompany `.docs/market-slot-kakuhen-plan.md` の K2。画面（K3）はまだ。スイッチは off のまま・年末スロットの動きは変えない
+- `api/_lib/slot.js` ver1.3: 持っていても 1 日 1 回（`holding` は、持っている額の方が大きいときだけ）・先着の日だけ回した順に 1等 3 名 → 2等 5 名 → 3等 22 名 → ¥2,000（乱数は使わない）・1 回線 1 枚・`expect` と違えば `changed`・返りに `now`／`tiers`／額・`selftest`
+- `slot/config/market.json` に `firstCome`・`assets/market-campaign.json` の `slot` に `special` と `xtp3_full`・`api/slot.js` は頭のコメントだけ
+- `scripts/slot/stripe-setup.js` ver1.2: 先着のクーポン 3 つ（上限・期限・フルだけ）と `--tier`・新 `scripts/slot/probe.js`（夜の見張り）
+- テスト: `slot.test.js` 100 件（年末 45 はそのまま）・`lua_check.py` 69 項目
+
 ## 2026-12-27 使わなくなった Irodori の画面のスクショを削除（branch: `feature/irodori-shots-cleanup`・ゆうさん OK）
 - `thumbs/irodori-shots.webp` と、それを撮る `scripts/shoot_irodori.py` を消した（12/26 にカードの絵をアイコンに替えてから、どこからも読まれていない）。戻すときは git の `d3e3666` から
 - 札「先行登録 受付中」がアイコンの左上の角に少し重なるのは、このまま（ゆうさん OK）
