@@ -44,6 +44,10 @@
 - `scripts/slot/stripe-setup.js` ver1.2: 先着のクーポン 3 つ（上限・期限・フルだけ）と `--tier`・新 `scripts/slot/probe.js`（夜の見張り）
 - テスト: `slot.test.js` 100 件（年末 45 はそのまま）・`lua_check.py` 69 項目
 
+## 2026-12-27 使わなくなった Irodori の画面のスクショを削除（branch: `feature/irodori-shots-cleanup`・ゆうさん OK）
+- `thumbs/irodori-shots.webp` と、それを撮る `scripts/shoot_irodori.py` を消した（12/26 にカードの絵をアイコンに替えてから、どこからも読まれていない）。戻すときは git の `d3e3666` から
+- 札「先行登録 受付中」がアイコンの左上の角に少し重なるのは、このまま（ゆうさん OK）
+
 ## 2026-12-26 棚の Irodori のカードの絵をアイコンに（branch: `feature/irodori-card-icon`・ゆうさん OK）
 - `components-amazon.jsx` ver3.15・`index.html` ver3.17: カードの絵を画面のスクショ（`thumbs/irodori-shots.webp`）→ アイコン（`thumbs/irodori.webp`）に。絵を押すと先行登録の LP へ行く動き・札・値札・ボタンはそのまま
 - `thumbs/irodori-shots.webp` と `scripts/shoot_irodori.py` は残してある（トップからは読まない）
