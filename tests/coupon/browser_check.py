@@ -243,6 +243,9 @@ def part_ny(kit: Kit, w: int) -> None:
         page.reload(wait_until="domcontentloaded")
         kit.settle(page)
         need(nav(page) == flat("確変中 クーポンスロット") and len(got) == 1, f"1/1 {w} トップ: 下の帯 {nav(page)}（読むのは {len(got)} 回）")
+        g = page.evaluate("""() => { const a = document.querySelector('.nav-gold'), t = document.querySelector('.nav-gold-tag'), n = document.querySelector('.nav-scroll');
+            return a && t && { tag: t.innerText, right: Math.round(a.getBoundingClientRect().right), size: parseFloat(getComputedStyle(t).fontSize), over: n.scrollHeight - n.clientHeight, bar: n.clientHeight } }""")
+        need(bool(g) and g["tag"] == "確変中" and g["size"] >= 15 and g["right"] <= w and g["over"] <= 0 and g["bar"] == 40, f"1/1 {w} トップ: 確変中は金の札・横に動かさずに見える・帯の高さは同じ {g}")
         check(page, f"1/1 {w} トップ")
         spot(kit, page, "top", f"ny{w}_top")
         dev(url, "left?n=0,0,0")
@@ -253,7 +256,7 @@ def part_ny(kit: Kit, w: int) -> None:
         page.route("**/api/slot?*", lambda r: r.fulfill(json=dict(r.fetch().json(), boost=False)))
         page.reload(wait_until="domcontentloaded")
         kit.settle(page)
-        need(nav(page) == "お年玉クーポンスロット", f"1/1 {w} トップ: 確率アップを止めていたら出さない（special と API が合わない）")
+        need(nav(page) == "お年玉クーポンスロット" and page.locator(".nav-gold").count() == 0, f"1/1 {w} トップ: 確率アップを止めていたら出さない（special と API が合わない）")
         page.unroute("**/api/slot?*")
         page.reload(wait_until="domcontentloaded")
         kit.settle(page)
@@ -614,6 +617,7 @@ if __name__ == "__main__":
     raise SystemExit(main())
 
 # Version History
+# - ver1.4 (2026-12-27): 1/1 の「確変中」は金の札（大きさ・はみ出し・帯の高さ・確変でない日は出さない）
 # - ver1.3 (2026-12-27): 1/1 のトップの下の帯は、札「確変中」＋「クーポンスロット」だけ（ゆうさん）
 # - ver1.2 (2026-12-26): 抽選に（「（1等）」・トップの「当たる確率アップ」・確率アップを止めていたら出さない）・/slot/ の新しい部品の名前
 # - ver1.1 (2026-12-25): 1/1 の先着（ny360／ny390／ny1280: 決済の表と画面の額が同じか・トップの「確変中」）・開いている間に始まる

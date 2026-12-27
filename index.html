@@ -296,6 +296,11 @@
   ::selection { background: #F1DDB8; color: #1F1B16; }
   :focus-visible { outline: 2px solid #C2533C; outline-offset: 2px; }
   .nav-scroll::-webkit-scrollbar { display: none; }
+  /* 1/1 の確変中だけ: 上のメニューの「確変中 クーポンスロット」。動きを減らす設定の人には光ったまま止める */
+  .nav-gold { display: inline-flex; align-items: center; height: 34px; color: #FFD76A; font-size: 14px; font-weight: 700; }
+  .nav-gold-tag { margin-right: 8px; padding: 6px 11px; border-radius: 4px; background: linear-gradient(180deg, #FFF0B8, #F2C14A 55%, #D99A22); color: #A80F1C; font-size: 15px; font-weight: 900; line-height: 1; letter-spacing: .06em; box-shadow: 0 0 12px 2px rgba(255,205,80,.75); animation: nav-gold 2.4s ease-in-out infinite; }
+  @keyframes nav-gold { 50% { box-shadow: 0 0 4px 0 rgba(255,205,80,.3); } }
+  @media (prefers-reduced-motion: reduce) { .nav-gold-tag { animation: none; } }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
   #fallback { max-width: 720px; margin: 40px auto; padding: 0 16px; }
   #fallback a { color: #1B7670; }
@@ -341,12 +346,13 @@
 <script src="assets/js/market-track.js?v=20261223a" defer></script>
 <script src="assets/js/ref.js?v=20261114" defer></script>
 <script src="assets/js/coupon.js?v=20261226a" defer></script>
-<script type="text/babel" src="components-amazon.jsx?v=20261227b"></script>
+<script type="text/babel" src="components-amazon.jsx?v=20261227c"></script>
 
 </body>
 </html>
 <!--
 Version History
+- ver3.21 (2026-12-27): 1/1 の「確変中」の札の見た目（.nav-gold）・components ver3.20（?v=20261227c）。スイッチが off の間は見た目の変更なし
 - ver3.20 (2026-12-27): components ver3.19（?v=20261227b・1/1 の下の帯は「確変中」＋「クーポンスロット」だけ）。スイッチが off の間は見た目の変更なし
 - ver3.19 (2026-12-27): components ver3.18（?v=20261227a）。main の Irodori のアイコンと合わせた。ver3.17 の番号は、枝と main で 2 つある
 - ver3.18 (2026-12-26): components ver3.17・coupon.js ver1.4 を読む（?v=20261226a・1/1 の下の帯「当たる確率アップ」）。スイッチが off の間は見た目の変更なし
