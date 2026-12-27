@@ -440,7 +440,7 @@ def ticket(page, L: str, tier: int, best: dict, bulk: bool = True) -> None:
     t = seen(page, "#ticket")
     end = datetime.fromtimestamp(best["expiresAt"] / 1000, JST)
     need(f"{end:%H:%M}" == "23:59" and flat(f"{end.month}/{end.day} 23:59 で使えなくなります") in t and flat("このクーポンが使えるのは あと") in t, f"{L}: 券の期限 {end.month}/{end.day}")
-    need(bool(re.fullmatch(r"\d{2,3}:\d\d:\d\d", seen(page, "#tLeft"))), f"{L}: 残り時間 {seen(page, '#tLeft')}")
+    need(bool(re.fullmatch(r"\d{1,3}:\d\d:\d\d", seen(page, "#tLeft"))), f"{L}: 残り時間 {seen(page, '#tLeft')}")
     need(flat(T_CODE_L) in t and seen(page, "#copy") == T_COPY, f"{L}: コードの見出しとボタン")
     need(seen(page, ".price") == flat(T_PRICE[tier]), f"{L}: 値段 {seen(page, '.price')}")
     need(seen(page, "#buyFull" if full else "#buyTools") == T_BUY[full] and not page.is_visible("#buyTools" if full else "#buyFull"), f"{L}: ボタンは 1 つ")
@@ -1205,6 +1205,7 @@ if __name__ == "__main__":
     raise SystemExit(main())
 
 # Version History
+# - ver2.3 (2026-12-27): 残り時間が 10 時間を切ると 1 桁（9:17:22）になるのを正しい表示として扱う（14 時より後に流すと落ちていた）
 # - ver2.2 (2026-12-26): 紹介動画の順番（order）と、30 秒より長い動画の続き（tail）
 # - ver2.1 (2026-12-26): 見せる前のレビューの直し 8 つ（値段の上の 2 行・お年玉の行・賞の一覧は 2 行・前の札の行と ¥2,000・決まりは 1/1 と 1/2 からと抽選しない日で替わる）。行を分ける所まで見る
 # - ver2.0 (2026-12-26): 抽選と前の画面（黒×金）に合わせて作り直し（文は market-slot-lottery-plan.md の 4-2）。先に回した順の筋書きは消した
