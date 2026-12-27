@@ -41,8 +41,12 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+class Server(http.server.ThreadingHTTPServer):
+    request_queue_size = 256   # 既定の 5 だと、同時に走らせたときに絵を読み落とす
+
+
 def serve(folder: Path) -> str:
-    s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(folder)))
+    s = Server(("127.0.0.1", 0), functools.partial(Quiet, directory=str(folder)))
     threading.Thread(target=s.serve_forever, daemon=True).start()
     return f"http://127.0.0.1:{s.server_address[1]}"
 
@@ -69,6 +73,15 @@ def gate(url: str):
 
 
 def shot(browser, url: str, where: str, w: int, sw=None) -> Image.Image:
+    """読めなかった絵があれば撮り直す（3 回まで）。それでもだめなら止める＝比べない"""
+    for _ in range(3):
+        im, broken = take(browser, url, where, w, sw)
+        if not broken:
+            return im
+    raise SystemExit(f"絵が読めない: {where} {broken[:3]}")
+
+
+def take(browser, url: str, where: str, w: int, sw=None):
     page = browser.new_page(viewport={"width": w, "height": 900}, locale="ja-JP", timezone_id="Asia/Tokyo", reduced_motion="reduce")
     page.route("**/*", gate(url))
     if sw:
@@ -86,9 +99,10 @@ def shot(browser, url: str, where: str, w: int, sw=None) -> Image.Image:
     }""")
     page.wait_for_load_state("networkidle")
     page.wait_for_timeout(500)
+    broken = page.evaluate("[...document.images].filter((i) => i.currentSrc.startsWith(location.origin) && !i.naturalWidth).map((i) => i.currentSrc)")
     im = Image.open(io.BytesIO(page.screenshot(full_page=True))).convert("RGB")
     page.close()
-    return im
+    return im, broken
 
 
 def main() -> int:
@@ -143,6 +157,7 @@ if __name__ == "__main__":
     raise SystemExit(main())
 
 # Version History
+# - ver1.3 (2026-12-27): 手元のサーバーが混むと絵を読み落として NG になっていた → 受け付けを 256 に・読めない絵があれば撮り直す
 # - ver1.2 (2026-12-26): /slot/ を外す（作り直したので main と違う）・API の返りを抽選の形に
 # - ver1.1 (2026-12-25): /slot/（お休み中）と「始まる前」を足す
 # - ver1.0 (2026-12-24): 新規
