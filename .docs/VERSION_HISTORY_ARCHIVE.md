@@ -1,5 +1,8 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-27 1/1 の下の帯を「確変中」＋「クーポンスロット」だけに（branch: `feature/slot-nav-label`・ゆうさん指示）
+- `components-amazon.jsx` ver3.19・`index.html` ver3.20（`?v=20261227b`）・`tests/coupon/browser_check.py` ver1.3。「（1/1 だけ 当たる確率アップ）」と、スマホの短い文を外した。スロットのページの中の文は変えていない
+
 ## 2026-12-27 クーポンスロット（抽選・1/1 だけ確変・紹介動画 10 本）を main に（スイッチは off のまま・ゆうさん 12/26 OK）
 - 下の「main に入れていない」と書いた 6 つの節は、これで全部 main に入った。Irodori のアイコン（12/26）と合わせ、トップの部品は `?v=20261227a`
 

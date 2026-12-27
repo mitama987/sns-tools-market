@@ -242,7 +242,7 @@ def part_ny(kit: Kit, w: int) -> None:
         page.on("request", lambda r: got.append(r.url) if "/api/slot" in r.url else None)
         page.reload(wait_until="domcontentloaded")
         kit.settle(page)
-        need(nav(page) == flat("確変中 クーポンスロット（1/1 だけ 当たる確率アップ）" if w >= 640 else "確変中 スロット・1/1 は確率アップ") and len(got) == 1, f"1/1 {w} トップ: 下の帯 {nav(page)}（読むのは {len(got)} 回）")
+        need(nav(page) == flat("確変中 クーポンスロット") and len(got) == 1, f"1/1 {w} トップ: 下の帯 {nav(page)}（読むのは {len(got)} 回）")
         check(page, f"1/1 {w} トップ")
         spot(kit, page, "top", f"ny{w}_top")
         dev(url, "left?n=0,0,0")
@@ -614,6 +614,7 @@ if __name__ == "__main__":
     raise SystemExit(main())
 
 # Version History
+# - ver1.3 (2026-12-27): 1/1 のトップの下の帯は、札「確変中」＋「クーポンスロット」だけ（ゆうさん）
 # - ver1.2 (2026-12-26): 抽選に（「（1等）」・トップの「当たる確率アップ」・確率アップを止めていたら出さない）・/slot/ の新しい部品の名前
 # - ver1.1 (2026-12-25): 1/1 の先着（ny360／ny390／ny1280: 決済の表と画面の額が同じか・トップの「確変中」）・開いている間に始まる
 # - ver1.0 (2026-12-24): 新規（トップ・/xtp3/・/spike/ のクーポンの表示）

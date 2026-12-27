@@ -329,7 +329,7 @@ function TopNav() {
     document.getElementById('products').scrollIntoView({ behavior: 'smooth' });
   };
   const sub = [
-    ...(slot ? [{ l: ny ? `クーポンスロット（${ny.day} だけ 当たる確率アップ）` : 'クーポンスロット', short: ny ? `スロット・${ny.day} は確率アップ` : '', href: B('/slot/'), hot: true, tag: ny ? '確変中' : bulk ? 'お年玉' : '' }] : []),
+    ...(slot ? [{ l: 'クーポンスロット', href: B('/slot/'), hot: true, tag: ny ? '確変中' : bulk ? 'お年玉' : '' }] : []),
     { l: 'X', href: '#shelf-x' },
     { l: 'Threads・Bluesky・Yay!', href: '#shelf-text' },
     { l: 'Facebook・Instagram', href: '#shelf-meta' },
@@ -394,7 +394,7 @@ function TopNav() {
             すべてのツール
           </a>
           {sub.map((s) => (
-            <a key={s.href} href={s.href} className={"px-3 py-1.5 rounded border border-transparent hover:border-white/60 transition-colors " + (s.hot ? 'text-[#E8A87C] font-medium' : '')}>{s.tag ? <span className="inline-block mr-1.5 px-1.5 rounded-sm bg-[#FBEDD9] text-[#A8432F] text-[11px] font-bold leading-[18px] align-[1px]">{s.tag}</span> : null}{s.short ? <><span className="sm:hidden">{s.short}</span><span className="hidden sm:inline">{s.l}</span></> : s.l}</a>
+            <a key={s.href} href={s.href} className={"px-3 py-1.5 rounded border border-transparent hover:border-white/60 transition-colors " + (s.hot ? 'text-[#E8A87C] font-medium' : '')}>{s.tag ? <span className="inline-block mr-1.5 px-1.5 rounded-sm bg-[#FBEDD9] text-[#A8432F] text-[11px] font-bold leading-[18px] align-[1px]">{s.tag}</span> : null}{s.l}</a>
           ))}
           <span className="flex-1"></span>
           <a href={NOTE} target="_blank" rel="noopener" className="px-3 py-1.5 rounded border border-transparent hover:border-white/60 transition-colors hidden lg:block">開発者の note</a>
@@ -957,6 +957,7 @@ else start(false);
 
 /*
 Version History
+- ver3.19 (2026-12-27): 1/1 の下の帯は、札「確変中」＋「クーポンスロット」だけに（「当たる確率アップ」を外した・ゆうさん）。スマホも同じ文
 - ver3.18 (2026-12-27): main の Irodori のアイコン（下の「ver3.15 (2026-12-26)」）と合わせた。ver3.15 の番号は、枝と main で 2 つある
 - ver3.17 (2026-12-26): 1/1 の下の帯の文を抽選に（「1/1 だけ 当たる確率アップ」・640px 未満は「スロット・1/1 は確率アップ」）。ほかの日は変更なし
 - ver3.16 (2026-12-25): 先着の札の文を、640px 未満だけ短く（「先着 30 名」が切れないように）
