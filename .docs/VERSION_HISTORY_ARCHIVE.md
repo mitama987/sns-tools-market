@@ -1,5 +1,8 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-27 クーポンスロット（抽選・1/1 だけ確変・紹介動画 10 本）を main に（スイッチは off のまま・ゆうさん 12/26 OK）
+- 下の「main に入れていない」と書いた 6 つの節は、これで全部 main に入った。Irodori のアイコン（12/26）と合わせ、トップの部品は `?v=20261227a`
+
 ## 2026-12-26 紹介動画を 10 本に・1 人ずつ順番に（branch: `feature/slot-daily-kakuhen`・main に入れていない）
 - `slot/index.html` ver2.2: `VIDEOS` の上から 1 日 1 本。見た物はブラウザが覚え、全部見るまで同じ物は出ない（覚えられない端末は日替わり）。30 秒より長い物は 30 秒で回せて、回すまで続きが流れる
 - `assets/video/slot-*.mp4`・`.jpg`: 9 本を足した（1280x720・計 27 MB。元のファイルと切った所は 10_ClaudeCompany `outputs/99_ops/2026-12-26_slot-videos/src.txt`）
@@ -40,6 +43,11 @@
 - `slot/config/market.json` に `firstCome`・`assets/market-campaign.json` の `slot` に `special` と `xtp3_full`・`api/slot.js` は頭のコメントだけ
 - `scripts/slot/stripe-setup.js` ver1.2: 先着のクーポン 3 つ（上限・期限・フルだけ）と `--tier`・新 `scripts/slot/probe.js`（夜の見張り）
 - テスト: `slot.test.js` 100 件（年末 45 はそのまま）・`lua_check.py` 69 項目
+
+## 2026-12-26 棚の Irodori のカードの絵をアイコンに（branch: `feature/irodori-card-icon`・ゆうさん OK）
+- `components-amazon.jsx` ver3.15・`index.html` ver3.17: カードの絵を画面のスクショ（`thumbs/irodori-shots.webp`）→ アイコン（`thumbs/irodori.webp`）に。絵を押すと先行登録の LP へ行く動き・札・値札・ボタンはそのまま
+- `thumbs/irodori-shots.webp` と `scripts/shoot_irodori.py` は残してある（トップからは読まない）
+- `tests/top/products.test.js`: Irodori に `shot` が無いことを見る
 
 ## 2026-12-25 プライバシーポリシーに公式LINE の 1 行（branch: `feature/privacy-line`・ゆうさん 12/24 OK）
 - `privacy/index.html` ver1.3: 公式LINE で記録する物（表示名・プロフィール画像・友だち追加の日時・メニューの操作）。受け口は 13_xtools-docs-auth の functions-line
