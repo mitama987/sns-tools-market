@@ -30,7 +30,7 @@ const XDIAG_URL = 'https://x-operation-diagnosis.web.app/?utm_source=market&utm_
 const SHIFT_CAFE = 'https://shift-cafe.pages.dev/?utm_source=market&utm_medium=hub';
 const SHIFT_YAKIN = 'https://shift-kumiawase.pages.dev/?utm_source=market&utm_medium=hub';
 const SHORTS_COCONALA = 'https://coconala.com/services/4346113';
-const NEW_YEAR = '2027-01-01T00:00:00+09:00'; // シフト表（カフェ版）の抽選の札を消す時刻
+const SHIFT_LOT_END = '2027-02-01T00:00:00+09:00'; // シフト表（カフェ版）の抽選の札を消す時刻
 
 // 価格の一次情報: XTP3＝xtp3/index.html（¥10,000〜・フル ¥30,000）、XTP6＝27_XTP6 limits.ts（無料 1 垢・1 日 10 件／ベース 月¥3,000・年¥12,000・20 垢／プレミアム 100 垢）、
 // XTP4＝xtp-compare、TTP2＝theapps、単機能ツール＝10/24 決定の ¥3,000 税込・買い切り（.docs/market-other-tools-lp-stripe.md）
@@ -224,14 +224,14 @@ const PRODUCTS = [
     env: 'ブラウザ（見本のページ）',
     bullets: [
       'カフェ版と夜勤版の見本を、ブラウザでそのまま触れます',
-      { t: 'カフェ版: 抽選で 1 店舗に無料でプレゼント（登録は 12/31 まで）', until: NEW_YEAR },
+      { t: 'カフェ版: 抽選で 1 店舗に無料でプレゼント（登録は 1/31 まで）', until: SHIFT_LOT_END },
       '夜勤版: 希望の方が 1 名でもいれば、無料でお配りします',
       '登録は、それぞれの見本のページのフォームから',
     ],
     kind: 'gift', price: 0, priceNote: '売り物ではありません（見本は無料）',
     tag: '見本', priceText: '無料で触れる', tileLabel: '見本',
     free: null,
-    badges: [{ t: 'カフェ版 抽選中', until: NEW_YEAR }],
+    badges: [{ t: 'カフェ版 抽選中', until: SHIFT_LOT_END }],
     cta: 'カフェ版の見本を触る', ctaHref: SHIFT_CAFE, ctaType: 'sample',
     secondary: { label: '夜勤版の見本を触る', href: SHIFT_YAKIN, ctaType: 'sample' },
   },
@@ -957,6 +957,7 @@ else start(false);
 
 /*
 Version History
+- ver3.21 (2026-12-30): シフト表（カフェ版）の抽選の締切を 1/31 にのばした（札と行は 2/1 0:00 に消える・ゆうさん）
 - ver3.20 (2026-12-27): 1/1 の「確変中」の札を金に（赤い文字・まわりがゆっくり光る・見た目は index.html の .nav-gold・ゆうさん「B」）
 - ver3.19 (2026-12-27): 1/1 の下の帯は、札「確変中」＋「クーポンスロット」だけに（「当たる確率アップ」を外した・ゆうさん）。スマホも同じ文
 - ver3.18 (2026-12-27): main の Irodori のアイコン（下の「ver3.15 (2026-12-26)」）と合わせた。ver3.15 の番号は、枝と main で 2 つある
