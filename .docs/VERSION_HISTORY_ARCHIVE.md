@@ -1,5 +1,8 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-30 シフト表（カフェ版）の抽選の締切を 1/31 に（branch: `fix/shift-lottery-deadline`・ゆうさん決定）
+- `components-amazon.jsx` ver3.21（`NEW_YEAR` → `SHIFT_LOT_END`＝2027-02-01 0:00 に札と行が消える）・`index.html` ver3.22（`?v=20261230a`）・`tests/top/` の期待する日付
+
 ## 2026-12-27 1/1 の「確変中」の札を金に（branch: `feature/slot-kakuhen-gold`・ゆうさんが 3 案から B を選んだ）
 - `index.html` ver3.21（`.nav-gold`・`.nav-gold-tag`・まわりが 2.4 秒でゆっくり光る・動きを減らす設定では止める）・`components-amazon.jsx` ver3.20（`?v=20261227c`）・`tests/coupon/browser_check.py` ver1.4。1/2 からは前の「お年玉」の札
 

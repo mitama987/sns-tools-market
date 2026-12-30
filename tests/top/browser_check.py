@@ -136,7 +136,7 @@ def main() -> int:
                 line.setdefault((c["shelf"], c["top"]), set()).add((c["tag"], c["tagH"]))
             need(all(len(v) == 1 for v in line.values()), f"{w}: 同じ段の値札の上端と高さがそろう")
             shift = next((c for c in d["cards"] if c["id"] == "shift"), {"text": ""})
-            if datetime.now().timestamp() < datetime.fromisoformat("2027-01-01T00:00:00+09:00").timestamp():
+            if datetime.now().timestamp() < datetime.fromisoformat("2027-02-01T00:00:00+09:00").timestamp():
                 need("カフェ版 抽選中" in shift["text"], f"{w}: 抽選の札が出ている")
             # (i) を全部開いて、中身がカードからはみ出さないか
             over = page.evaluate("""async () => {
@@ -163,10 +163,10 @@ def main() -> int:
             page.wait_for_timeout(1500)
             need(page.url.endswith("#p-shift"), "シフト表のマスは棚のカードへ")
             page.close()
-            page, _ = open_page(1280, "2027-01-01T00:00:00+09:00")
+            page, _ = open_page(1280, "2027-02-01T00:00:00+09:00")
             page.click("#p-shift button")
             t = page.inner_text("#p-shift")
-            need("抽選" not in t and "夜勤版: 希望の方が" in t, "2027-01-01 に抽選の札と行が消える")
+            need("抽選" not in t and "夜勤版: 希望の方が" in t, "2027-02-01 に抽選の札と行が消える")
             page.close()
         browser.close()
     if server:

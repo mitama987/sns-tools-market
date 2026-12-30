@@ -79,16 +79,16 @@ test('シフト表: マスは棚のカードへ・見本のボタン 2 つ', () 
   assert.equal(s.secondary.ctaType, 'sample');
 });
 
-test('抽選の札と行は 2027-01-01 00:00 JST に消える・夜勤版に「抽選」と書かない', () => {
+test('抽選の札と行は 2027-02-01 00:00 JST に消える・夜勤版に「抽選」と書かない', () => {
   const s = by('shift');
   const timed = [...s.badges, ...s.bullets].filter((x) => typeof x === 'object');
   assert.equal(timed.length, 2);
   for (const x of timed) {
-    assert.equal(Date.parse(x.until), Date.parse('2027-01-01T00:00:00+09:00'));
+    assert.equal(Date.parse(x.until), Date.parse('2027-02-01T00:00:00+09:00'));
     assert.match(x.t, /カフェ版/);
     assert.match(x.t, /抽選/);
     assert.equal(D.alive(x, Date.parse('2026-12-31T23:59:59+09:00')), true);
-    assert.equal(D.alive(x, Date.parse('2027-01-01T00:00:00+09:00')), false);
+    assert.equal(D.alive(x, Date.parse('2027-02-01T00:00:00+09:00')), false);
   }
   assert.equal(D.alive('文字だけ'), true);
   assert.equal(D.txt('文字だけ'), '文字だけ');
