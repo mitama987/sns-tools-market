@@ -1,5 +1,10 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2026-12-31 お年玉値引き・クーポンスロットのスイッチを on に（branch: `feature/market-campaign-on`・ゆうさん 12/26 OK）
+- `assets/market-campaign.json` の一番上の `on` だけ false → true。期間は変えていない（2027-01-01 0:00 に自動で始まる。それまで画面は前と同じ）
+- on の前の確かめ: `slot.test.js` 107 件・本番の `selftest`・本番の Stripe の読み取り（クーポン 4 つ・違い 0・使われた 0）どれも OK
+- 戻し方: 一番上の `on` を false にして push（約 1 分）
+
 ## 2026-12-30 シフト表（カフェ版）の抽選の締切を 1/31 に（branch: `fix/shift-lottery-deadline`・ゆうさん決定）
 - `components-amazon.jsx` ver3.21（`NEW_YEAR` → `SHIFT_LOT_END`＝2027-02-01 0:00 に札と行が消える）・`index.html` ver3.22（`?v=20261230a`）・`tests/top/` の期待する日付
 
