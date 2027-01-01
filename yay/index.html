@@ -20,9 +20,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/lp.css?v=20261031">
+<link rel="stylesheet" href="../assets/css/lp.css?v=20270101">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"YayToolsPro","url":"https://market.youpapatools.com/yay/","applicationCategory":"BusinessApplication","description":"YayToolsPro（Yay!）— リストにしたユーザーや、そのフォロワーをまとめてフォローする Chrome 拡張機能 2 本セットです。 ¥3,000（税込）の買い切り。","offers":{"@type":"Offer","price":"3000","priceCurrency":"JPY"},"publisher":{"@type":"Person","name":"Youパパ"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"YayToolsPro","url":"https://market.youpapatools.com/yay/","applicationCategory":"BusinessApplication","description":"YayToolsPro（Yay!）— リストにしたユーザーや、そのフォロワーをまとめてフォローする Chrome 拡張機能 2 本セットです。 ¥3,000（税込）の買い切り。","offers":{"@type":"Offer","price":"3000","priceCurrency":"JPY","availability":"https://schema.org/Discontinued"},"publisher":{"@type":"Person","name":"Youパパ"}}
 </script>
 </head>
 <body id="top">
@@ -38,9 +38,10 @@
     <p>リストにしたユーザーや、そのフォロワーをまとめてフォローする Chrome 拡張機能 2 本セットです。</p>
     <div class="price-line"><span class="yen">¥3,000</span><span class="note">税込・買い切り（月額なし）</span></div>
     <div class="btns">
-      <a class="btn" href="https://stripe-webhook-r260221-01.web.app/api/buy/yay_tools_base">購入する</a>
+      <span class="btn off" role="button" aria-disabled="true">販売を終了しました</span>
       <a class="btn sub" href="#howto">使い方を見る</a>
     </div>
+    <p class="off-note">新しいご購入の受け付けは終了しました。ご購入済みの方のご質問は、これまでどおりお問い合わせフォームでお受けします。</p>
     <div class="safe">作った本人が販売・サポート ／ クレジットカード（分割可）・Apple Pay・Google Pay・銀行振込・PayPay（決済は Stripe）</div>
   </div>
   <img class="thumb" src="../thumbs/yay.webp" alt="YayToolsPro" width="640" height="640">
@@ -112,19 +113,20 @@
     <div class="card final">
       <div class="small">YayToolsPro（Yay!）</div>
       <div class="yen">¥3,000 <span class="small">税込・買い切り</span></div>
-      <p><a class="btn" href="https://stripe-webhook-r260221-01.web.app/api/buy/yay_tools_base">購入する</a></p>
+      <p><span class="btn off" role="button" aria-disabled="true">販売を終了しました</span></p>
       <p class="small"><a href="../#tools">ほかのツールも見る ›</a></p>
     </div>
   </div></section>
 </main>
 
 <div data-mk-footer></div>
-<script src="../assets/js/market-footer.js?v=20261101c"></script>
+<script src="../assets/js/market-footer.js?v=20270101"></script>
 <script src="../assets/js/ref.js?v=20261114"></script>
 </body>
 </html>
 <!--
 Version History
+- ver1.2 (2027-01-01): 販売を終了しました（購入ボタンを押せない表示に・ゆうさん OK）
 - ver1.1 (2026-11-01): フッターをマーケット共通フッター（assets/js/market-footer.js）に
 - ver1.0 (2026-10-31): 新規。scripts/build_tool_lps.py で生成（yay_tools_base・¥3,000 買い切り・購入は /api/buy）
 -->

@@ -19,12 +19,13 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
-N_TILES, N_SHELVES, COLS_LG = 16, 5, 8
+N_TILES, N_SHELVES, COLS_LG = 15, 5, 8
 EXPECT = {  # data-pid → 棚のカードのボタンの data-cta（上から）
     "spike": ["free", "paid"],
     "affilia": ["free"],
     "xdiag": ["free"],
     "irodori": ["waitlist"],
+    "bsky": [], "fb": [], "ameblo": [],  # 販売お休み中
     "relist": ["free", "paid"],
     "shift": ["sample", "sample"],
     "shorts": ["external"],
@@ -130,7 +131,7 @@ def main() -> int:
                 c = next((x for x in d["cards"] if x["id"] == pid), None)
                 need(bool(c) and c["ctas"] == ctas, f"{w}: {pid} の data-cta {c and c['ctas']}")
             if w == 1280:
-                need(d["rows"] == [COLS_LG, COLS_LG], f"{w}: マスの段 {d['rows']}")
+                need(d["rows"] == [COLS_LG, N_TILES - COLS_LG], f"{w}: マスの段 {d['rows']}")
             line: dict = {}
             for c in d["cards"]:
                 line.setdefault((c["shelf"], c["top"]), set()).add((c["tag"], c["tagH"]))

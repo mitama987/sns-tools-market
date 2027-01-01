@@ -18,7 +18,6 @@
     { title: 'ほかの SNS・ツール', items: [
       ['ThreadsToolsPro2（Threads）', 'https://ttp2.youpapatools.com/'],
       ['BskyToolsPro2（Bluesky）', M + 'bluesky/'],
-      ['YayToolsPro（Yay!）', M + 'yay/'],
       ['FacebookToolsPro', M + 'fb-like/'],
       ['AmebloToolsPro（アメブロ）', M + 'ameblo-like/'],
       ['noteToolsPro（note）', M + 'note-bot/'],

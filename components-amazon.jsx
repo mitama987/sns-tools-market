@@ -115,7 +115,7 @@ const PRODUCTS = [
     href: XDIAG_URL, cta: '無料で診断する', ctaHref: XDIAG_URL,
     mobile: true, noPc: true,
   },
-  // ── Threads・Bluesky・Yay! の棚 ──
+  // ── Threads・Bluesky の棚 ──
   {
     id: 'ttp2', shelf: 'text', sns: 'Threads',
     name: 'ThreadsToolsPro2 — Threads 公式 API で予約・定期・ランダム投稿',
@@ -134,23 +134,13 @@ const PRODUCTS = [
     name: 'BskyToolsPro2 — Bluesky の予約・定期投稿（スプレッドシート）',
     short: 'BskyToolsPro2',
     env: 'Google スプレッドシート（PC 不要）',
-    bullets: ['スプレッドシートに書くだけで予約・定期投稿', 'Google のサーバーで動くので PC は閉じて OK', '手順書（初期設定・機能別・Q&A）つき'],
+    bullets: ['定期投稿の動きを直しています', '直ったら、販売を再開します', 'ご購入済みの方のご質問は、お問い合わせフォームへ'],
+    comingSoon: true, paused: true, // 2027-01-01 販売お休み中（戻すときは、この行を消して bullets を前の版に）
     kind: 'buy', price: 3000, priceNote: '買い切り（税込）',
     free: null,
     badges: [],
     href: B('bluesky/'), cta: '製品ページを見る',
     noPc: true,
-  },
-  {
-    id: 'yay', shelf: 'text', sns: 'Yay!',
-    name: 'YayToolsPro — Yay! のフォロー・リプライを時短（Chrome 拡張）',
-    short: 'YayToolsPro',
-    env: 'PC の Chrome（拡張機能）',
-    bullets: ['気になるユーザーをまとめてフォロー', 'ユーザーのフォロワーをフォロー', 'リプライの時短（拡張 3 本セット）'],
-    kind: 'buy', price: 3000, priceNote: '買い切り（税込）',
-    free: null,
-    badges: [],
-    href: B('yay/'), cta: '製品ページを見る',
   },
   // ── Facebook・Instagram の棚 ──
   {
@@ -158,7 +148,8 @@ const PRODUCTS = [
     name: 'FacebookToolsPro — Facebook の交流づくりを時短（Windows）',
     short: 'FacebookToolsPro',
     env: 'Windows PC',
-    bullets: ['投稿へのいいねを自動化して交流のきっかけに', '件数と間隔は自分で設定', '手順書 PDF・手順動画つき'],
+    bullets: ['ログインのしくみを直しています', '直ったら、販売を再開します', 'ご購入済みの方のご質問は、お問い合わせフォームへ'],
+    comingSoon: true, paused: true, // 2027-01-01 販売お休み中（戻すときは、この行を消して bullets を前の版に）
     kind: 'buy', price: 3000, priceNote: '買い切り（税込）',
     free: null,
     badges: [],
@@ -184,7 +175,8 @@ const PRODUCTS = [
     name: 'AmebloToolsPro — アメブロの読者さんとの交流を時短（Windows）',
     short: 'AmebloToolsPro',
     env: 'Windows PC（最初に Ameba へログイン）',
-    bullets: ['キーワードで見つけた記事にいいね', '1 日の件数と間隔を設定（既定 1 日 300 件）', '端末 1 台で使うライセンス'],
+    bullets: ['ログインのしくみを直しています', '直ったら、販売を再開します', 'ご購入済みの方のご質問は、お問い合わせフォームへ'],
+    comingSoon: true, paused: true, // 2027-01-01 販売お休み中（戻すときは、この行を消して bullets を前の版に）
     kind: 'buy', price: 3000, priceNote: '買い切り（税込）',
     free: null,
     badges: [],
@@ -252,9 +244,9 @@ const PRODUCTS = [
 
 const SHELVES = [
   { id: 'x', title: 'X（旧 Twitter）の棚', pop: '無料の XTP6 で始めて、本格的に回すなら強化版の XTP3。公式 API 派は XTP4。CSV から予約をまとめて入れるなら Spike。', wide: true, compare: true },
-  { id: 'text', title: 'Threads・Bluesky・Yay! の棚', pop: 'Threads は公式 API の月額、Bluesky と Yay! は買い切り ¥3,000。', wide: true },
-  { id: 'meta', title: 'Facebook・Instagram の棚', pop: 'Facebook は買い切り ¥3,000。Instagram の予約投稿 Irodori は先行登録を受付中。' },
-  { id: 'blog', title: 'ブログの棚（アメブロ・note）', pop: 'どちらも買い切り ¥3,000。読者さんとの交流を時短。' },
+  { id: 'text', title: 'Threads・Bluesky の棚', pop: 'Threads は公式 API の月額。Bluesky のツールは販売をお休みしています。', wide: true },
+  { id: 'meta', title: 'Facebook・Instagram の棚', pop: 'Facebook のツールは販売をお休みしています。Instagram の予約投稿 Irodori は先行登録を受付中。' },
+  { id: 'blog', title: 'ブログの棚（アメブロ・note）', pop: 'note は買い切り ¥3,000。アメブロのツールは販売をお休みしています。' },
   { id: 'other', title: 'メルカリ・シフト表・動画の棚', pop: 'SNS 以外の道具です。メルカリ再出品は買い切り ¥3,000。シフト表は見本を無料で触れます。AIショート動画スキルはココナラで販売中。', wide: true },
 ];
 
@@ -263,6 +255,7 @@ const LISTED = PRODUCTS.filter((p) => !p.comingSoon);                 // 準備�
 const FREE = LISTED.filter((p) => p.kind === 'gift');                 // 無料で使える物（お試し版・診断・見本）
 const FOR_SALE = LISTED.filter((p) => p.kind !== 'gift');             // 販売中
 // 期限つきの札・行（{ t, until }）
+const offLabel = (p) => (p.paused ? '販売お休み中' : '準備中');        // 買えない物の札の字
 const alive = (x, now = Date.now()) => typeof x === 'string' || !x.until || now < Date.parse(x.until);
 const txt = (x) => (typeof x === 'string' ? x : x.t);
 const ext = (p) => (p.external ? { target: '_blank', rel: 'noopener' } : {});
@@ -331,7 +324,7 @@ function TopNav() {
   const sub = [
     ...(slot ? [{ l: 'クーポンスロット', href: B('/slot/'), hot: true, gold: !!ny, tag: ny ? '確変中' : bulk ? 'お年玉' : '' }] : []),
     { l: 'X', href: '#shelf-x' },
-    { l: 'Threads・Bluesky・Yay!', href: '#shelf-text' },
+    { l: 'Threads・Bluesky', href: '#shelf-text' },
     { l: 'Facebook・Instagram', href: '#shelf-meta' },
     { l: 'アメブロ・note', href: '#shelf-blog' },
     { l: 'メルカリ・シフト表・動画', href: '#shelf-other' },
@@ -438,7 +431,7 @@ function ShortName({ s }) {
 
 function ToolIndex() {
   const label = (p) => p.tileLabel ? p.tileLabel
-    : p.comingSoon ? '準備中'
+    : p.comingSoon ? offLabel(p)
     : p.kind === 'gift' ? '無料'
     : p.kind === 'free' ? '無料〜'
     : p.kind === 'monthly' ? '月¥' + p.price.toLocaleString('ja-JP')
@@ -489,7 +482,7 @@ function PriceTag({ p }) {
   if (p.comingSoon && !p.ctaHref) {
     return (
       <div className="rounded-sm border border-dashed border-gray-300 bg-[#FAF7F2] px-3 py-2.5">
-        <span className="inline-block text-[13px] font-bold tracking-[0.06em] text-gray-600 bg-gray-200 px-2 py-0.5 rounded-sm">準備中</span>
+        <span className="inline-block text-[13px] font-bold tracking-[0.06em] text-gray-600 bg-gray-200 px-2 py-0.5 rounded-sm">{offLabel(p)}</span>
         <div className="mt-1.5 text-[28px] font-medium text-gray-400 h-7 leading-none">—</div>
       </div>
     );
@@ -553,7 +546,7 @@ function ShelfCard({ p }) {
             {badges.map((b, i) => <span key={b} className={(i === 0 ? 'bg-[#A8392A]' : 'bg-[#7A4A20]') + ' text-white text-[12px] font-bold px-2 py-0.5 rounded-sm'}>{b}</span>)}
           </span>
         )}
-        {p.comingSoon && !p.ctaHref && <span className="absolute inset-0 flex items-center justify-center"><span className="bg-[#1F1B16]/80 text-white text-[14px] font-bold px-3 py-1 rounded-sm">準備中</span></span>}
+        {p.comingSoon && !p.ctaHref && <span className="absolute inset-0 flex items-center justify-center"><span className="bg-[#1F1B16]/80 text-white text-[14px] font-bold px-3 py-1 rounded-sm">{offLabel(p)}</span></span>}
       </a>
       {/* 名前＋何をするかの 1 行。高さを固定 → 値札がどのカードでも同じ高さに来る */}
       <div className="flex items-start gap-2 mb-2.5">
@@ -566,7 +559,7 @@ function ShelfCard({ p }) {
       <PriceTag p={p} />
       <div className="mt-auto pt-3 flex flex-col gap-2">
         {p.comingSoon && !p.ctaHref ? (
-          <span className="h-11 inline-flex items-center justify-center rounded-full bg-gray-100 border border-gray-200 text-gray-500 text-[15px]">近日公開</span>
+          <span className="h-11 inline-flex items-center justify-center rounded-full bg-gray-100 border border-gray-200 text-gray-500 text-[15px]">{p.paused ? '販売お休み中' : '近日公開'}</span>
         ) : (
           <a href={p.ctaHref || p.href} {...ext(p)} data-pid={p.id} data-cta={p.ctaType || (p.ctaHref ? 'free' : 'product_page')} className="h-11 inline-flex items-center justify-center rounded-full bg-[#C2533C] hover:bg-[#A8432F] border border-[#A8432F] text-[#FBEDD9] text-[15px] font-bold transition-colors">{p.cta}</a>
         )}
@@ -626,7 +619,7 @@ function Shelf({ shelf, items }) {
 }
 
 const FILTERS = {
-  sns: ['X', 'Threads', 'Bluesky', 'Yay!', 'Facebook', 'アメブロ', 'note'].map((s) => ({ l: s, test: (p) => p.sns === s })),
+  sns: ['X', 'Threads', 'Bluesky', 'Facebook', 'アメブロ', 'note'].filter((s) => LISTED.some((p) => p.sns === s)).map((s) => ({ l: s, test: (p) => p.sns === s })),
   license: [
     { l: '買い切り', test: (p) => p.kind === 'buy' },
     { l: '無料で試せる', test: (p) => !!p.free || p.kind === 'gift' },
@@ -848,10 +841,10 @@ function Steps() {
 // ─── FAQ ──────────────────────────────────────────────────────────────────
 
 const FAQS = [
-  { q: '買い切りと月額、どちらを選べばいい？', a: 'X なら、まず無料の XToolsPro6 で試すのがおすすめです。アカウントや投稿を増やしたくなったら、PC をつけっぱなしにできる方は買い切りの XToolsPro3（¥10,000〜・月額なし）、スマホだけで続けたい方は XToolsPro6 のベース（月 ¥3,000・年払いは月 ¥1,000）。X 以外のツール（Bluesky・Yay!・Facebook・アメブロ・note）とメルカリ再出品は各 ¥3,000 の買い切り、X の予約をまとめて入れる Spike は ¥10,000 の買い切りです。' },
+  { q: '買い切りと月額、どちらを選べばいい？', a: 'X なら、まず無料の XToolsPro6 で試すのがおすすめです。アカウントや投稿を増やしたくなったら、PC をつけっぱなしにできる方は買い切りの XToolsPro3（¥10,000〜・月額なし）、スマホだけで続けたい方は XToolsPro6 のベース（月 ¥3,000・年払いは月 ¥1,000）。note のツールとメルカリ再出品は各 ¥3,000 の買い切り、X の予約をまとめて入れる Spike は ¥10,000 の買い切りです。' },
   { q: 'XToolsPro6 から XToolsPro3 に乗り換えられる？', a: 'はい。XToolsPro6 は無料版のまま残せるので、XToolsPro3 を買ってからしばらく並べて使い、慣れたら移る形がおすすめです。投稿データの自動引き継ぎはないので、XToolsPro3 には投稿文を入れ直してください（一括で入れるならスプレッドシート取込のアドオンが便利です）。' },
   { q: 'アカウント凍結のリスクは？', a: 'どのツールも、間隔や 1 日の件数を安全側の既定値にしていますが、凍結しないことは保証できません。ご自身の運用ルールの範囲で件数と頻度を決めてください。XToolsPro4 と ThreadsToolsPro2 は各 SNS の公式 API で動きます。' },
-  { q: 'スマホで使える？', a: 'XToolsPro6・XToolsPro4・ThreadsToolsPro2 はスマホのブラウザで使えます（XToolsPro6 は最初の X アカウント登録だけ PC の Chrome）。BskyToolsPro2 はスプレッドシートなのでスマホからも書けます。XToolsPro3・FacebookToolsPro・AmebloToolsPro・noteToolsPro は Windows PC、YayToolsPro・Spike・メルカリ再出品は PC の Chrome で使います。' },
+  { q: 'スマホで使える？', a: 'XToolsPro6・XToolsPro4・ThreadsToolsPro2 はスマホのブラウザで使えます（XToolsPro6 は最初の X アカウント登録だけ PC の Chrome）。XToolsPro3・noteToolsPro は Windows PC、Spike・メルカリ再出品は PC の Chrome で使います。' },
   { q: '支払い方法は？', a: '買い切り（XToolsPro3・Spike・各 ¥3,000 のツール）と、XToolsPro4・ThreadsToolsPro2 の月額は Stripe でクレジットカードなどに対応しています（買い切りは銀行振込も可）。XToolsPro6 の有料版はアプリ内で登録します。AIショート動画スキルは、ココナラでのお支払いです。' },
   { q: '困ったときの連絡先は？', a: 'お問い合わせフォームからご連絡ください。開発者本人が返信します。購入後のセットアップは手順書にまとめています。' },
   { q: 'シフト表は買える？', a: 'シフト表は、まだ売り物ではありません。夜勤版とカフェ版の見本を、無料で触れます。配布や抽選のお知らせは、それぞれの見本のページに書いてあります。' },
@@ -957,6 +950,7 @@ else start(false);
 
 /*
 Version History
+- ver3.22 (2027-01-01): Facebook・アメブロ・Bluesky を「販売お休み中」に、Yay! は販売終了で外した（15 個・ゆうさん OK）
 - ver3.21 (2026-12-30): シフト表（カフェ版）の抽選の締切を 1/31 にのばした（札と行は 2/1 0:00 に消える・ゆうさん）
 - ver3.20 (2026-12-27): 1/1 の「確変中」の札を金に（赤い文字・まわりがゆっくり光る・見た目は index.html の .nav-gold・ゆうさん「B」）
 - ver3.19 (2026-12-27): 1/1 の下の帯は、札「確変中」＋「クーポンスロット」だけに（「当たる確率アップ」を外した・ゆうさん）。スマホも同じ文
