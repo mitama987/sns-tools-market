@@ -20,9 +20,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/lp.css?v=20261031">
+<link rel="stylesheet" href="../assets/css/lp.css?v=20270101">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"BskyToolsPro2","url":"https://market.youpapatools.com/bluesky/","applicationCategory":"BusinessApplication","description":"BskyToolsPro2（Bluesky）— Google スプレッドシートに書いた投稿を、決めた間隔で Bluesky へ自動投稿します。PC の電源は不要です。 ¥3,000（税込）の買い切り。","offers":{"@type":"Offer","price":"3000","priceCurrency":"JPY"},"publisher":{"@type":"Person","name":"Youパパ"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"BskyToolsPro2","url":"https://market.youpapatools.com/bluesky/","applicationCategory":"BusinessApplication","description":"BskyToolsPro2（Bluesky）— Google スプレッドシートに書いた投稿を、決めた間隔で Bluesky へ自動投稿します。PC の電源は不要です。 ¥3,000（税込）の買い切り。","offers":{"@type":"Offer","price":"3000","priceCurrency":"JPY","availability":"https://schema.org/OutOfStock"},"publisher":{"@type":"Person","name":"Youパパ"}}
 </script>
 </head>
 <body id="top">
@@ -38,9 +38,10 @@
     <p>Google スプレッドシートに書いた投稿を、決めた間隔で Bluesky へ自動投稿します。PC の電源は不要です。</p>
     <div class="price-line"><span class="yen">¥3,000</span><span class="note">税込・買い切り（月額なし）</span></div>
     <div class="btns">
-      <a class="btn" href="https://stripe-webhook-r260221-01.web.app/api/buy/bsky_tools_base">購入する</a>
+      <span class="btn off" role="button" aria-disabled="true">販売をお休みしています</span>
       <a class="btn sub" href="#howto">使い方を見る</a>
     </div>
+    <p class="off-note">中身を直しています。直ったら、販売を再開します。ご購入済みの方のご質問は、これまでどおりお問い合わせフォームでお受けします。</p>
     <div class="safe">作った本人が販売・サポート ／ クレジットカード（分割可）・Apple Pay・Google Pay・銀行振込・PayPay（決済は Stripe）</div>
   </div>
   <img class="thumb" src="../thumbs/bsky.webp" alt="BskyToolsPro2" width="640" height="640">
@@ -113,19 +114,20 @@
     <div class="card final">
       <div class="small">BskyToolsPro2（Bluesky）</div>
       <div class="yen">¥3,000 <span class="small">税込・買い切り</span></div>
-      <p><a class="btn" href="https://stripe-webhook-r260221-01.web.app/api/buy/bsky_tools_base">購入する</a></p>
+      <p><span class="btn off" role="button" aria-disabled="true">販売をお休みしています</span></p>
       <p class="small"><a href="../#tools">ほかのツールも見る ›</a></p>
     </div>
   </div></section>
 </main>
 
 <div data-mk-footer></div>
-<script src="../assets/js/market-footer.js?v=20261101c"></script>
+<script src="../assets/js/market-footer.js?v=20270101"></script>
 <script src="../assets/js/ref.js?v=20261114"></script>
 </body>
 </html>
 <!--
 Version History
+- ver1.2 (2027-01-01): 販売をお休みしています（購入ボタンを押せない表示に・ゆうさん OK）
 - ver1.1 (2026-11-01): フッターをマーケット共通フッター（assets/js/market-footer.js）に
 - ver1.0 (2026-10-31): 新規。scripts/build_tool_lps.py で生成（bsky_tools_base・¥3,000 買い切り・購入は /api/buy）
 -->

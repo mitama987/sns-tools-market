@@ -54,6 +54,8 @@ img { max-width: 100%; display: block; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 28px; border-radius: 999px; background: var(--persimmon); border: 1px solid var(--persimmon-dark); color: #FBEDD9; font-weight: 700; font-size: 16px; text-decoration: none; }
 .btn:hover { background: var(--persimmon-dark); }
+.btn.off, .btn.off:hover { background: #E6E1D8; border-color: #CFC7BA; color: #5B534A; cursor: default; } /* 販売お休み・終了 */
+.hero .off-note { margin: 14px 0 0; font-size: 14px; line-height: 1.7; }
 .btn.sub { background: transparent; border-color: rgba(255,255,255,.35); color: #fff; font-weight: 500; font-size: 14px; min-height: 44px; }
 .btns { display: flex; flex-wrap: wrap; gap: 10px; }
 .safe { margin-top: 12px; font-size: 12px; color: #CFC6B8; }

@@ -1,5 +1,11 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2027-01-01 Facebook・アメブロ・Bluesky の販売をお休み・Yay! は販売終了（branch: `feature/pause-sns-tools`・ゆうさん OK）
+- 製品ページ 4 つ: 購入ボタン 2 か所を押せない表示に・理由の 1 行・JSON-LD の `availability`。ページと使い方は残す（買った人が見るため）
+- トップ: 3 つは「販売お休み中」（`comingSoon: true, paused: true`）、Yay! は一覧・棚・フッター・FAQ・JSON-LD から外した（15 個・販売中 8）。絞り込みは、買える物がある SNS だけ出る
+- 理由: Facebook・アメブロ＝exe に入っている鍵を外すまで／Bluesky＝定期実行が動かない見込み／Yay!＝売るのをやめる
+- 戻し方: 製品ページは前の版の購入ボタンに戻す。トップは `comingSoon`・`paused` の行を消して bullets を戻す。`/api/buy/…` の入口（12）は止めていない
+
 ## 2026-12-31 お年玉値引き・クーポンスロットのスイッチを on に（branch: `feature/market-campaign-on`・ゆうさん 12/26 OK）
 - `assets/market-campaign.json` の一番上の `on` だけ false → true。期間は変えていない（2027-01-01 0:00 に自動で始まる。それまで画面は前と同じ）
 - on の前の確かめ: `slot.test.js` 107 件・本番の `selftest`・本番の Stripe の読み取り（クーポン 4 つ・違い 0・使われた 0）どれも OK
