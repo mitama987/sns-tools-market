@@ -1,5 +1,10 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2027-01-01 /xtp3/: 購入のメールアドレスの案内を料金カードの上に 1 行（branch: `feature/xtp3-purchase-email-note`・ゆうさん OK）
+- 「ご購入のメールアドレスは、アプリにログインする Google アカウントのものをお使いください。」＋理由は i の中（ver3.15）。別のメールで買って、ログインで止まったお客さんがいたため
+- 同じ日に、AI 連携パックの 0 円クーポンの 1 行を外した（ver3.14・コードは 2026-12-31 で終了）
+- 確かめ: 1280／390／360px で横のはみ出し 0・i の開け閉め
+
 ## 2027-01-01 Facebook・アメブロ・Bluesky の販売をお休み・Yay! は販売終了（branch: `feature/pause-sns-tools`・ゆうさん OK）
 - 製品ページ 4 つ: 購入ボタン 2 か所を押せない表示に・理由の 1 行・JSON-LD の `availability`。ページと使い方は残す（買った人が見るため）
 - トップ: 3 つは「販売お休み中」（`comingSoon: true, paused: true`）、Yay! は一覧・棚・フッター・FAQ・JSON-LD から外した（15 個・販売中 8）。絞り込みは、買える物がある SNS だけ出る

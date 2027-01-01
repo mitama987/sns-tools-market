@@ -210,6 +210,8 @@
 .mc-i:hover{background:var(--paper-2)}
 .mc-i[aria-expanded="true"]{background:var(--deep);color:#fff}
 .mc-pop{margin:10px 0 0;padding:10px 12px;border-radius:var(--r-s);background:var(--paper-2);font-size:12.5px;line-height:1.7;color:var(--ink-2);text-align:left;word-break:auto-phrase;text-wrap:pretty}
+.buy-mail{margin-top:20px;font-weight:700;word-break:auto-phrase;text-wrap:balance}
+.buy-mail-pop{max-width:520px;margin:10px auto 0;text-align:center}
 .plan-set{grid-column:1/-1}
 .plan-set .set-sum{margin:0 0 14px;font-size:16px;font-weight:700;line-height:1.7;color:var(--ink)}
 .plan-set .mc-off{margin:0 0 10px}
@@ -464,6 +466,9 @@
     <p class="eyebrow center">料金プラン</p>
     <h2 class="serif center">あなたに合う、<br class="sp-only">買い切りプランを。</h2>
     <p class="center muted">有料プランには、ビデオ通話の導入サポートが付きます。<br class="br-pc">月額・サブスクは一切ありません。一度買えば、ずっと使えます。</p>
+
+    <p class="center buy-mail">ご購入のメールアドレスは、アプリにログインする Google アカウントのものをお使いください。<button type="button" class="mc-i" data-mc-info aria-expanded="false" aria-controls="mcMail" aria-label="購入のメールアドレスの補足" title="購入のメールアドレスの補足">i</button></p>
+    <p class="mc-pop buy-mail-pop" id="mcMail" hidden>同じメールアドレスでログインしたときに、有料版になります。</p>
 
     <div class="plan-grid" id="plans" data-mc-hold>
       <article class="plan">
@@ -903,6 +908,7 @@ Version History
 - ver3.9 (2026-12-24): クーポン・期間の値引き・セットのカードの出し入れ（../assets/js/coupon.js）。フルのカード（値引き・クーポンコードの道）・ベースのボタンの下（クーポンスロット）・セットのカード・最後の CTA。スイッチは ../assets/market-campaign.json（off の間は見た目の変更なし）。料金プランに id="plans"
 - ver3.8 (2026-12-23): マーケットへ戻る帯の小さい字を、トップのヘッダーと同じ「Tools · 12 items」に
 - ver3.7 (2026-12-22): プラン比較のランダム投稿の行: 買い切り＋アドオンの列を「○」→「AI 生成パックで ○」（ランダム投稿は AI 生成パックの機能のため）
+- ver3.15 (2027-01-01): 料金カードの上に、購入のメールアドレスの案内を 1 行（ログインする Google アカウントのものを・理由は i の中）
 - ver3.14 (2027-01-01): 「AI 連携パック」（#ai-link）のクーポンの 1 行を外した（コードは 2026-12-31 で終了・決済側で無効を確認）
 - ver3.6 (2026-12-20): 「AI 連携パック」（#ai-link）のクーポンの期限を 2026年12月31日に訂正（「（2027年1月31日まで）」→「（2026年12月31日まで）」・ほかの文は変えていない・ゆうさん OK）
 - ver3.4 (2026-12-20): 「AI 連携パック」（#ai-link）の中で、行の終わりの 1〜2 字（「ム）」「た。」「5件」「て」「れて」「る）」「ん。」「す」）が次の行に落ちないように、折れる所だけを直した（文字は変えていない）。できること 2 行・AI の返事・見本の下の注記・.ailink-fine・クーポンの 1 文を `.ib` の固まりに分けた。ストックの見出しは `.demo-head`（flex）で件数の札を 1 行目の右に固定し、文は「XTP3 の」「定期投稿ストック」で折る。打たれる頼む文は `[data-demo-ask]{word-break:keep-all;overflow-wrap:anywhere}`＋「5」と「件」の間を NBSP（ailink.js ver1.1・?v=20261220b）にして「、」と空白でだけ折る。確かめ: 1440〜320px の 14 幅で 1〜2 字の行 0・はみ出し 0・横スクロールなし
