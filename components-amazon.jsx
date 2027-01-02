@@ -36,6 +36,7 @@ const SHIFT_LOT_END = '2027-02-01T00:00:00+09:00'; // シフト表（カフェ�
 // XTP4＝xtp-compare、TTP2＝theapps、単機能ツール＝10/24 決定の ¥3,000 税込・買い切り（.docs/market-other-tools-lp-stripe.md）
 // kind: free＝無料から（有料あり）／buy＝買い切り／monthly＝月額／gift＝無料で使える物（売り物ではない）
 // 任意の項目: tag＝値札の札の字・priceText＝値札の大きい字・tileLabel＝一覧のマスの字・ctaType／secondary.ctaType＝計測の data-cta
+// thumbFit（tile＝一覧のマス・card＝棚のカード）・thumbBg＝横長の絵の収め方と地の色（無ければ object-cover）
 // badges・bullets は文字のほかに { t, until } も書ける（until の時刻を過ぎると出ない）
 const PRODUCTS = [
   // ── X の棚 ──
@@ -89,6 +90,17 @@ const PRODUCTS = [
     badges: ['新登場'],
     href: B('spike/'), cta: '無料で試す', ctaHref: SPIKE_STORE,
     secondary: { label: '有料版を購入する', href: B('spike/') },
+  },
+  {
+    id: 'set', shelf: 'x', sns: 'X',
+    name: '発信セット — Spike ＋ AIショート動画スキル',
+    short: '発信セット',
+    env: 'PC の Chrome・Claude Code（Windows／Mac）',
+    bullets: ['Spike のライセンスキーと、AIショート動画スキル一式', '2 つは別々の道具です。作った動画を、Spike で X に予約することはできません', 'スキルはレクチャーなしの版です。Claude Pro 以上の契約（月 約3,000円）が別に要ります', 'Spike は X の運営会社とは関係のない拡張です'],
+    kind: 'buy', price: 13000, priceNote: '買い切り。単品の合計より ¥4,000 安い',
+    badges: ['合計より ¥4,000 安い'],
+    thumbBg: '#23252B', thumbFit: { tile: 'object-cover object-right', card: 'object-contain' },
+    href: B('set/'), cta: '製品ページを見る',
   },
   {
     id: 'affilia', shelf: 'x', sns: 'X',
@@ -474,7 +486,7 @@ function Thumb({ p, small }) {
       </div>
     );
   }
-  return <img src={B(`thumbs/${p.id}.webp`)} alt="" className={"w-full h-full object-cover block " + (p.comingSoon && !p.ctaHref ? 'grayscale opacity-60' : '')} loading="lazy" />;
+  return <img src={B(`thumbs/${p.id}.webp`)} alt="" className={"w-full h-full " + (p.thumbFit ? p.thumbFit[small ? 'tile' : 'card'] : 'object-cover') + " block " + (p.comingSoon && !p.ctaHref ? 'grayscale opacity-60' : '')} style={p.thumbBg ? { background: p.thumbBg } : undefined} loading="lazy" />;
 }
 
 // 値札: 札（無料から／買い切り／月額）と価格だけ。補足は (i) へ
@@ -950,6 +962,7 @@ else start(false);
 
 /*
 Version History
+- ver3.23 (2027-01-02): X の棚の Spike の次に「発信セット」（Spike＋AIショート動画スキル・買い切り 13,000 円・/set/）を足した（16 個）。横長の絵のための thumbFit・thumbBg（ほかの製品の見た目は変更なし）
 - ver3.22 (2027-01-01): Facebook・アメブロ・Bluesky を「販売お休み中」に、Yay! は販売終了で外した（15 個・ゆうさん OK）
 - ver3.21 (2026-12-30): シフト表（カフェ版）の抽選の締切を 1/31 にのばした（札と行は 2/1 0:00 に消える・ゆうさん）
 - ver3.20 (2026-12-27): 1/1 の「確変中」の札を金に（赤い文字・まわりがゆっくり光る・見た目は index.html の .nav-gold・ゆうさん「B」）

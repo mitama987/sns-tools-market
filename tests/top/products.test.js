@@ -24,16 +24,16 @@ const by = (id) => D.PRODUCTS.find((p) => p.id === id);
 const J = (x) => JSON.parse(JSON.stringify(x)); // 別コンテキストの配列を手元の配列に
 const noHistory = (s, mark) => s.slice(0, s.lastIndexOf(mark)); // 履歴の欄は検査から外す
 
-const ORDER = ['xtp6', 'xtp4', 'xtp3', 'spike', 'affilia', 'xdiag', 'ttp2', 'bsky', 'fb', 'irodori', 'ameblo', 'note', 'relist', 'shift', 'shorts'];
+const ORDER = ['xtp6', 'xtp4', 'xtp3', 'spike', 'set', 'affilia', 'xdiag', 'ttp2', 'bsky', 'fb', 'irodori', 'ameblo', 'note', 'relist', 'shift', 'shorts'];
 
-test('15 個が決めた順に並ぶ', () => {
+test('16 個が決めた順に並ぶ', () => {
   assert.deepEqual(J(D.PRODUCTS.map((p) => p.id)), ORDER);
 });
 
 test('棚ごとの中身', () => {
   const shelf = Object.fromEntries(D.SHELVES.map((s) => [s.id, J(D.PRODUCTS.filter((p) => p.shelf === s.id).map((p) => p.id))]));
   assert.deepEqual(shelf, {
-    x: ['xtp6', 'xtp4', 'xtp3', 'spike', 'affilia', 'xdiag'],
+    x: ['xtp6', 'xtp4', 'xtp3', 'spike', 'set', 'affilia', 'xdiag'],
     text: ['ttp2', 'bsky'],
     meta: ['fb', 'irodori'],
     blog: ['ameblo', 'note'],
@@ -41,11 +41,11 @@ test('棚ごとの中身', () => {
   });
 });
 
-test('件数: 販売中 8・無料 3・準備中 4（お休み中 3 を含む）・絞り込みの分母 11', () => {
-  assert.equal(D.FOR_SALE.length, 8);
+test('件数: 販売中 9・無料 3・準備中 4（お休み中 3 を含む）・絞り込みの分母 12', () => {
+  assert.equal(D.FOR_SALE.length, 9);
   assert.deepEqual(J(D.FREE.map((p) => p.id)), ['affilia', 'xdiag', 'shift']);
   assert.deepEqual(J(D.SOON.map((p) => p.id)), ['bsky', 'fb', 'irodori', 'ameblo']);
-  assert.equal(D.LISTED.length, 11);
+  assert.equal(D.LISTED.length, 12);
 });
 
 test('準備中以外はボタンと行き先がある', () => {
@@ -64,6 +64,9 @@ test('準備中以外はボタンと行き先がある', () => {
 test('値段と行き先', () => {
   assert.equal(by('spike').price, 10000);
   assert.equal(by('spike').secondary.href, 'spike/');
+  assert.equal(by('set').price, 13000);
+  assert.equal(by('set').href, 'set/');
+  assert.equal(by('set').ctaHref, undefined, '発信セットのボタンは製品ページへ');
   assert.equal(by('relist').price, 3000);
   assert.equal(by('relist').secondary.href, 'relist/');
   assert.equal(by('shorts').price, 10000);
@@ -101,7 +104,7 @@ test('お休み中・終了の 4 つは、製品ページに購入ボタンが�
     assert.ok(!h.includes('/api/buy/'), d + ' に購入のリンクが残っている');
     assert.equal(h.split(label).length - 1, 2, d + ' の押せないボタン');
   }
-  for (const d of ['note-bot', 'relist', 'spike']) assert.ok(read(d + '/index.html').includes('/api/buy/'), d + ' は買える');
+  for (const d of ['note-bot', 'relist', 'spike', 'set']) assert.ok(read(d + '/index.html').includes('/api/buy/'), d + ' は買える');
   for (const id of ['bsky', 'fb', 'ameblo']) assert.ok(by(id).paused && !by(id).ctaHref, id);
   assert.ok(!noHistory(JSX, 'Version History').includes('Yay'));
 });
@@ -126,15 +129,15 @@ test('サムネが全部ある（640px の WebP・200KB 未満）', () => {
   }
 });
 
-test('index.html: 数を直に書かない・JSON-LD 10 個・noscript', () => {
+test('index.html: 数を直に書かない・JSON-LD 11 個・noscript', () => {
   const body = noHistory(HTML, 'Version History');
   assert.ok(!/9 ?種/.test(body));
   const ld = JSON.parse(HTML.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   const list = ld['@graph'].find((x) => x['@type'] === 'ItemList').itemListElement;
-  assert.deepEqual(list.map((x) => x.position), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-  assert.deepEqual(list.slice(8).map((x) => [x.item.name, x.item.offers.price]), [['Spike', '10000'], ['メルカリ再出品', '3000']]);
+  assert.deepEqual(list.map((x) => x.position), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+  assert.deepEqual(list.slice(8).map((x) => [x.item.name, x.item.offers.price]), [['Spike', '10000'], ['メルカリ再出品', '3000'], ['発信セット', '13000']]);
   const ns = HTML.match(/<noscript>([\s\S]*?)<\/noscript>/)[1];
-  for (const h of ['"spike/"', '"relist/"', 'x-operation-diagnosis', 'shift-cafe', 'shift-kumiawase', 'coconala.com']) assert.ok(ns.includes(h), h);
+  for (const h of ['"spike/"', '"set/"', '"relist/"', 'x-operation-diagnosis', 'shift-cafe', 'shift-kumiawase', 'coconala.com']) assert.ok(ns.includes(h), h);
 });
 
 test('共通フッターに Spike・診断・メルカリ再出品・ショート動画', () => {
@@ -144,12 +147,19 @@ test('共通フッターに Spike・診断・メルカリ再出品・ショー�
   for (const u of ['/spike/"', '/relist/"', 'x-operation-diagnosis.web.app', 'coconala.com/services/4346113']) assert.ok(h.includes(u), u);
 });
 
+test('サムネの出し方を変えるのは発信セットだけ（横長の絵。マスは右側・札は全体）', () => {
+  assert.deepEqual(J(D.PRODUCTS.filter((p) => p.thumbFit || p.thumbBg).map((p) => p.id)), ['set']);
+  assert.deepEqual(J(by('set').thumbFit), { tile: 'object-cover object-right', card: 'object-contain' });
+  assert.equal(by('set').thumbBg, '#23252B');
+});
+
 test('計測が新しい棚を見ている', () => {
   assert.ok(read('assets/js/market-track.js').includes("'shelf-other'"));
 });
 
 /*
 Version History
+- ver1.1 (2027-01-02): 発信セットを足して 16 個に
 - ver1.0 (2026-12-23): 新規（トップに 7 つ足したとき）
 */
 

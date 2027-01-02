@@ -1,4 +1,4 @@
-"""トップを実際の Chrome で開いて確かめる（390px・1280px）。
+"""トップを実際の Chrome で開いて確かめる（360px〜1280px）。
 
 使い方:
     uv run --no-project --with playwright python tests/top/browser_check.py --out <フォルダ>
@@ -19,9 +19,10 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
-N_TILES, N_SHELVES, COLS_LG = 15, 5, 8
+N_TILES, N_SHELVES, COLS_LG = 16, 5, 8
 EXPECT = {  # data-pid → 棚のカードのボタンの data-cta（上から）
     "spike": ["free", "paid"],
+    "set": ["product_page"],
     "affilia": ["free"],
     "xdiag": ["free"],
     "irodori": ["waitlist"],
@@ -77,7 +78,7 @@ def main() -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--prefix", default="after")
     ap.add_argument("--shots-only", action="store_true")
-    ap.add_argument("--part", choices=["390", "768", "1024", "1280", "moves"], help="1 つだけ回す（5 つを同時に走らせると速い）。付けなければ全部")
+    ap.add_argument("--part", choices=["360", "390", "768", "1024", "1280", "moves"], help="1 つだけ回す（6 つを同時に走らせると速い）。付けなければ全部")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -111,7 +112,7 @@ def main() -> int:
             page.wait_for_timeout(600)
             return page, errs
 
-        for w in [x for x in (390, 768, 1024, 1280) if a.part in (None, str(x))]:
+        for w in [x for x in (360, 390, 768, 1024, 1280) if a.part in (None, str(x))]:
             page, errs = open_page(w)
             page.screenshot(path=str(out / f"{a.prefix}_{w}.png"), full_page=True)
             if a.shots_only:
@@ -182,3 +183,4 @@ if __name__ == "__main__":
 
 # Version History
 # - ver1.0 (2026-12-23): 新規（トップに 7 つ足したとき）
+# - ver1.1 (2027-01-02): 発信セットを足して 16 個に・幅 360 を足した
