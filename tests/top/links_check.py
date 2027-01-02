@@ -45,7 +45,7 @@ def main() -> int:
     for u, s in zip(todo, got):
         ng += s != 200
         print(("OK  " if s == 200 else "NG  ") + f"{s} {u}")
-    for sku in ("spike_base", "relist_base"):
+    for sku in ("spike_base", "relist_base", "hasshin_set_base"):
         s = status(BUY + sku, follow=False)
         ng += s != 303
         print(("OK  " if s == 303 else "NG  ") + f"{s} 決済 {sku}")
@@ -59,3 +59,4 @@ if __name__ == "__main__":
 
 # Version History
 # - ver1.0 (2026-12-23): 新規（トップに 7 つ足したとき）
+# - ver1.1 (2027-01-02): 発信セットの購入 URL を足した（本番の商品ができてから回す。前に回すと 404 が 10 分残る）

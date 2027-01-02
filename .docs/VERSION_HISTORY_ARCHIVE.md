@@ -1,5 +1,11 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2027-01-02 トップに「発信セット」の札（branch: `feature/set-card`・見本はゆうさん OK・まだ本番に出していない）
+- `components-amazon.jsx` ver3.23: X の棚の Spike の次に 1 つ（16 個・販売中 9）。横長の絵のために `thumbFit`・`thumbBg`（マスは右側・札は絵の全体・地は #23252B）。ほかの 15 個はマスもカードも HTML が前と同じ（X運用かんたん診断だけ、1 枚で 3 段めに移り、ボタン 1 つ分の高さになる）
+- `thumbs/set.webp`（640×335）・`index.html` ver3.24（noscript・JSON-LD 11 個め・`?v=20270102a`）・`tests/top/` の数・幅 360 を追加・`links_check.py` に購入 URL
+- 確かめ（手元）: `products.test.js` 15 件・`browser_check.py` 360／390／768／1024／1280／moves すべて OK。`links_check.py` は本番の商品ができて push したあとに回す
+- 出す順: 本番の Stripe の商品 → `/set/`（`feature/set-page`）→ この札。フッターと棚の説明は変えていない
+
 ## 2027-01-02 発信セット（Spike＋AIショート動画スキル・13,000 円）の販売ページ `/set/`（branch: `feature/set-page`・見本はゆうさん OK・まだ本番に出していない）
 - 新規 `set/index.html`・`set/img/set.webp`・`set/img/og.jpg`・`.docs/tests/check_set_lp.py`。文と並びは見本（10_ClaudeCompany `outputs/99_ops/2027-01-01_market-set/mock.html` の見本 3）のまま。`lp.css` と Spike のページの型・共通フッター・`ref.js`。`coupon.js` は読まない
 - 見本と違う所: 一番下は 1 行の仮のフッター → 共通フッター。幅 360 で 1〜2 字だけ落ちる 3 か所に折り返しの印（字は同じ）
