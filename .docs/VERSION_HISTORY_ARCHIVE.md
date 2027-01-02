@@ -1,5 +1,11 @@
 # VERSION_HISTORY_ARCHIVE — sns-tools-market
 
+## 2027-01-02 発信セット（Spike＋AIショート動画スキル・13,000 円）の販売ページ `/set/`（branch: `feature/set-page`・見本はゆうさん OK・まだ本番に出していない）
+- 新規 `set/index.html`・`set/img/set.webp`・`set/img/og.jpg`・`.docs/tests/check_set_lp.py`。文と並びは見本（10_ClaudeCompany `outputs/99_ops/2027-01-01_market-set/mock.html` の見本 3）のまま。`lp.css` と Spike のページの型・共通フッター・`ref.js`。`coupon.js` は読まない
+- 見本と違う所: 一番下は 1 行の仮のフッター → 共通フッター。幅 360 で 1〜2 字だけ落ちる 3 か所に折り返しの印（字は同じ）
+- 購入ボタンの行き先 `/api/buy/hasshin_set_base` は、本番の商品ができてから使える。**それより前に push しない・開かない**（404 が 10 分残る）
+- 確かめ（手元）: `check_set_lp.py` 幅 360・1280 とも OK（はみ出し 0・1〜2 字落ち 0・エラー 0・購入ボタン 3 つ・JSON-LD 13000 JPY）。見本と文字が全部同じ・各段の高さも同じ
+
 ## 2027-01-01 /xtp3/: AI 連携パックの終わったクーポンの案内を外す（commit `1e984bf`）
 
 - 0 円クーポンが 2026-12-31 23:59 で終わったため、販売ページの「¥0 になります（2026年12月31日まで）」を外した。値段（¥5,000・買い切り）は変えていない
